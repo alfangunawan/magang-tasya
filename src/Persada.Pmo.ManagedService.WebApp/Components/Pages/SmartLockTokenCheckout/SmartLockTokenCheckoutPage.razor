@@ -1,0 +1,148 @@
+@page "/smartlock-token-checkout"
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.SmartLockTokenCheckout.TabPanels
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Smart Lock Token Checkout</PageTitle>
+
+<RequireAuth Redirect=true>
+
+    <div class="@_loginStyle">
+
+        <HxTabPanel InitialActiveTabId="@_initTab" NavVariant="NavVariant.Pills">
+
+            @if(_hasViewListAccess)
+            {
+                <HxTab Id="List">
+                    <TitleTemplate>
+                        <div>
+                            <div class="nav-group">
+                                <i class="bi bi-list-task"></i>
+                                <span class="nav-title-menu">Checkout Token List</span>
+                            </div>
+
+                            <div class="nav-desc">
+                                Review, manage, and process all site smartlock token checkout requests.
+                            </div>
+                        </div>
+                    </TitleTemplate>
+
+                    <Content>
+                        <SmartLockTokenCheckoutListTabPanel @ref="_listTabPanel"
+                            HasElevatedPrivilege="@_hasViewListAccess" />
+                    </Content>
+                </HxTab>
+            }
+            else
+            {
+                <HxTab Id="List">
+                    <TitleTemplate>
+                        <div>
+                            <div class="nav-group">
+                                <i class="bi bi-list-task"></i>
+                                <span class="nav-title-menu">Checkout Token List</span>
+                            </div>
+
+                            <div class="nav-desc">
+                                View smartlock token checkout requests.
+                            </div>
+                        </div>
+                    </TitleTemplate>
+
+                    <Content>
+                        <SmartLockTokenCheckoutListTabPanel @ref="_listTabPanel"
+                            HasElevatedPrivilege="false" />
+                    </Content>
+                </HxTab>
+            }
+
+            <HxTab Id="Request">
+                <TitleTemplate>
+                    <div>
+                        <div class="nav-group">
+                            <i class="bi bi-clipboard"></i>
+                            <span class="nav-title-menu">Request</span>
+                        </div>
+
+                        <div class="nav-desc">
+                            Submit a new site smart lock token request.
+                        </div>
+                    </div>
+                </TitleTemplate>
+
+                <Content>
+                    <SmartLockTokenCheckoutRequestTabPanel OnRequestcreated="RefreshListTabAsync" />
+                </Content>
+            </HxTab>
+
+            @* <HxTab Id="View">
+                <TitleTemplate>
+                    <div>
+                        <div class="nav-group">
+                            <i class="bi bi-search"></i>
+                            <span class="nav-title-menu">View Request</span>
+                        </div>
+
+                        <div class="nav-desc">
+                            Search and track submitted smart lock token checkout requests.
+                        </div>
+                    </div>
+                </TitleTemplate>
+
+                <Content>
+                    <SmartLockTokenCheckoutViewerTabPanel />
+                </Content>
+            </HxTab> *@
+
+        </HxTabPanel>
+
+    </div>
+
+</RequireAuth>
+
+@code {
+
+    [Inject] private ILogger<SmartLockTokenCheckoutPage> Logger { get; set; } = default!;
+    [Inject] private WhoIAm WhoIAm { get; set; } = default!;
+
+    private SmartLockTokenCheckoutListTabPanel? _listTabPanel;
+
+    private string _loginStyle = string.Empty;
+    private bool _hasViewListAccess = false;
+    private string _initTab = "List";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Guid userId = await WhoIAm.GetUserAccountIdAsync();
+
+        _loginStyle = userId == Guid.Empty
+            ? "not-login-layout"
+            : string.Empty;
+
+        Task<bool>[] tasks = new[]
+        {
+            WhoIAm.AmIDeveloper(),
+            WhoIAm.HasAccessGroupAsync("permit_and_access")
+        };
+
+
+        bool[] results = await Task.WhenAll(tasks);
+
+        _hasViewListAccess = results.Any(access => access);
+
+        //if(_hasViewListAccess)
+        //    _initTab = "List";
+        //else
+        //    _initTab = "Request";
+    }
+
+    private async Task RefreshListTabAsync()
+    {
+        if (_listTabPanel is not null)
+        {
+            await _listTabPanel.RefreshGridAsync();
+        }
+    }
+}

@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE pmo_ms.task
+ADD COLUMN IF NOT EXISTS delegated_spv_to UUID[] NOT NULL DEFAULT '{}';
+
+COMMIT;

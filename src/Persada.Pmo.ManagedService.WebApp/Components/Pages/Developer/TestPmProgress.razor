@@ -1,0 +1,40 @@
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+
+<h3>PM PROGRESS</h3>
+
+@foreach(var item in _pmChecklists)
+{
+    <div>PM Section: @item.Key</div>
+}
+
+@code
+{
+    [Inject] PreventiveMaintenanceHandler PmHandler { get; set; } = default!;
+
+    Dictionary<string, PmChecklistDto[]> _pmChecklists = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var filter = new PmChecklistFilter(
+            ScopeSection: null,
+            MaintenanceCycle: null);
+
+        var result = await PmHandler
+            .GetPmChecklistAsync(filter);
+
+        result.Match(
+            onSuccess: checklists =>
+            {
+                _pmChecklists = checklists
+                    .GroupBy(x => x.ScopeSection)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.ToArray()
+                    );
+            },
+            onError: error => { });
+    }
+}

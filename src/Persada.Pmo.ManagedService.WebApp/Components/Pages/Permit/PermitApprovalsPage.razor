@@ -1,0 +1,113 @@
+@page "/permit/approvals"
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.Permit.Components
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Permit Approval</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.HasElevatedPrivilege" Redirect=true>
+    <div class="page-header">
+        <h2>Permit Approval</h2>
+        <p>Manage pending permit</p>
+    </div>
+
+    <HxGrid TItem="SitePermitDetailDto"
+        @ref="_grid"
+        DataProvider="GetGridData"
+        SelectedDataItem="@_selectedPermit"
+        SelectedDataItemChanged="@OnSelectedPermitAsync"
+        PageSize="_pageSize"
+        Responsive="true">
+        <Columns>
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Permit Number">
+                <ItemTemplate Context="permit">
+                    <div>@permit.PermitNumber</div>
+                    <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                        @permit.SiteId
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Status">
+                <ItemTemplate Context="permit">
+                    <div class="status-badge @GetStatusClass(permit.GetPermitStatus())">
+                        <i class="@GetStatusIcon(permit.GetPermitStatus()) me-1"></i>
+                        @permit.GetPermitStatus().ToNameCase()
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Category"
+                ItemTextSelector="permit => permit.PermitCategory" />
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Sender Name"
+                ItemTextSelector="permit => permit.FullName" />
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Requested At"
+                ItemTextSelector="permit => permit.GetRequestedAt()" />
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Valid Date"
+                ItemTextSelector="permit => permit.GetValidDate()" />
+        </Columns>
+    </HxGrid>
+
+    <br>
+
+    <PermitDetailViewer PermitDetail="_selectedPermit"
+        IsApproval="true"
+        OnActionSuccess="RefreshGridAsync" />
+
+    <br>
+
+</RequireAuth>
+
+@code{
+    private string GetStatusIcon(string status)
+    {
+        return status.ToLowerInvariant() switch
+        {
+            "pending"   => "bi bi-clock-history",
+            "active"  => "bi bi-check-circle",
+            "rejected"  => "bi bi-x-circle",
+            "cancelled" => "bi bi-slash-circle",
+            "expired"   => "bi bi-calendar-x",
+            "invalid"   => "bi bi-exclamation-triangle",
+            _           => "bi bi-question-circle"
+        };
+    }
+
+    private string GetStatusClass(string status)
+    {
+        return status.ToLower() switch
+        {
+            "active" => "status-approved",
+            "pending" => "status-pending",
+            "rejected" => "status-rejected",
+            "invalid" => "status-invalid",
+            "expired" => "status-expired",
+            _ => "status-default"
+        };
+    }
+}

@@ -1,0 +1,91 @@
+@page "/permit/inspect/{PermitId:guid}"
+@rendermode InteractiveServer
+
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.Permit.Components
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+
+<PageTitle>Permit Approval</PageTitle>
+
+<RequireAuth Redirect=true>
+
+    @if (_isLoading)
+    {
+        <div class="state-wrapper">
+            <div class="state-card">
+                <div class="loading-spinner"></div>
+                <div class="state-title">
+                    Loading Permit Detail
+                </div>
+                <div class="state-description">
+                    Please wait while we retrieve the permit information.
+                </div>
+            </div>
+        </div>
+    }
+    else if (_permitDetail is null)
+    {
+        <div class="state-wrapper">
+            <div class="state-card not-found-card">
+                <div class="state-icon">
+                    <i class="bi bi-file-earmark-x"></i>
+                </div>
+                <div class="state-title">
+                    Permit Not Found
+                </div>
+                <div class="state-description">
+                    The requested permit data could not be found or may have been removed.
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <PermitDetailViewer PermitDetail="_permitDetail"/>
+    }
+</RequireAuth>
+
+<br>
+
+@code {
+
+    [Parameter]
+    public Guid PermitId { get; set; }
+
+    [Inject] ILogger<PermitInspectPage> Logger { get; init; } = default!;
+    [Inject] SitePermitHandler SitePermitHandler { get; init; } = default!;
+
+    private bool _isLoading = true;
+    private SitePermitDetailDto? _permitDetail;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Either<IError, SitePermitDetailDto> result = await SitePermitHandler
+            .GetSitePermitDetailByIdAsync(PermitId);
+
+        result.Match(
+            onSuccess: permit =>
+            {
+                _permitDetail = permit;
+
+                for (int i = 0; i < _permitDetail.PermitAssessments.Length; i++)
+                {
+                    Logger.LogWarning("ASSESSMENT L{number}: {name} - {status}",
+                        i+1,
+                        _permitDetail.PermitAssessments[i].AssessorName,
+                        _permitDetail.PermitAssessments[i].AssessmentResult);
+                }
+
+            },
+            onError: _ =>
+            {
+                _permitDetail = null;
+            });
+
+        _isLoading = false;
+
+    }
+}

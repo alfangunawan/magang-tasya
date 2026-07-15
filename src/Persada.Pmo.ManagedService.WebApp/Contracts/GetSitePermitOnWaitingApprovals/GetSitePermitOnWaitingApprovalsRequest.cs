@@ -1,0 +1,3 @@
+namespace Persada.Pmo.ManagedService.WebApp.Contracts.GetSitePermitOnWaitingApprovals;
+
+public record GetSitePermitOnWaitingApprovalsRequest(Guid ApproverUserId);

@@ -1,0 +1,195 @@
+.form-card {
+    padding: 1.5rem;
+    border: 1px solid #a2a2a2;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.form-layout {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.section{
+    display: grid;
+    gap: 10px;
+}
+
+.label {
+    font-size: 8pt;
+    color: #a2a2a2;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.left {
+    display: grid;
+    gap: 12px;
+}
+
+.right {
+    display: flex;
+    gap: 60px;
+    align-items: center;
+    padding-left: 2rem;
+}
+
+.review-search-group {
+    display: grid;
+    gap: 4px;
+}
+
+.review-group {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.review-group i {
+    font-size: 1.5rem;
+    color: #6b7280;
+}
+
+.review-value {
+    font-size: 13pt;
+    color: #4b5563;
+    font-weight: 600;
+}
+
+.review-desc {
+    font-size: 9pt;
+    color: #9ca3af;
+}
+
+.right-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    gap: 16px;
+}
+
+.task-form,
+.assign-to-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.assigned-list {
+    display: grid;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.assigned-user {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fafafa;
+    transition: all 0.15s ease;
+}
+
+.assigned-user:hover {
+    background: #f3f4f6;
+}
+
+.assigned-user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.assigned-user-info i {
+    font-size: 16px;
+    color: #6b7280;
+}
+
+.assign-to-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.confirmation-layout {
+    display: grid;
+    gap: 18px;
+}
+
+.confirmation-header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+}
+
+.confirmation-header i {
+    font-size: 20px;
+    color: #10b981;
+}
+
+.confirmation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.confirmation-card {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    display: grid;
+    gap: 6px;
+}
+
+.confirmation-title {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 600;
+    color: #374151;
+}
+
+.confirmation-value {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.confirmation-desc {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.confirmation-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.confirmation-assigned {
+    display: grid;
+    gap: 6px;
+}
+
+.confirmation-user {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 13px;
+}
+
+.confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}

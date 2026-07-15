@@ -1,0 +1,693 @@
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+@using Persada.Pmo.ManagedService.WebApp.Services
+
+@inject IConfiguration Configuration
+@inject AccordionFilterStateService AccordionFilterState
+@inject ManageTaskStateService ManageTaskState
+
+<HxAccordion CssClass="mb-3 accordion-filter"
+    ExpandedItemId="@(AccordionFilterState.IsExpanded ? "filter" : null)"
+    ExpandedItemIdChanged="OnAccordionChanged">
+	<HxAccordionItem Id="filter">
+		<HeaderTemplate>
+            <div class="header-layout">
+                <div class="filter-header-content">
+                    <div class="title">Filter History Review PM Task</div>
+
+                    <div class="subtitle">
+                        @(_filterForm.HasFilter() &&
+                            !new[] { "completed", "cancelled" }.Contains(_filterForm.Status)
+                                ? $"{_filterForm.GetActiveFilterCount()} filters applied"
+                                : "No filter used")
+                    </div>
+
+                    @if (_filterForm.HasFilter())
+                    {
+                        <div class="filter-chips">
+                            @foreach (var filter in _filterForm.GetActiveFilters())
+                            {
+                                @if(filter.Key != "Status")
+                                {
+                                    <div class="chip">
+                                        <span>@filter.Label</span>
+
+                                        <i class="bi bi-x remove-icon"
+                                        @onclick="() => RemoveFilterAsync(filter.Key)">
+                                        </i>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </HeaderTemplate>
+		<BodyTemplate>
+			<div class="filter-wrapper">
+
+                @if(_userRole != "supervisor")
+                {
+                    <div class="filter-row">
+                        <div class="filter-col grow">
+                            <HxAutosuggest Label="Supervisor"
+                                Placeholder="Start typing to search by name"
+                                TItem="UserAccount"
+                                TValue="Guid?"
+                                Value="@_spvId"
+                                ValueChanged="OnSpvFilterChangedAsync"
+                                ValueExpression="() => _spvId"
+                                DataProvider="SpvsProviderResults"
+                                ValueSelector="employee => employee.Id"
+                                TextSelector="employee => employee.FullName"
+                                ItemFromValueResolver="ResolveAutosuggestItemFromValue">
+                                <EmptyTemplate>
+                                    <div class="autosuggest-empty">
+                                        <i class="bi bi-search"></i>
+                                        <div class="mt-1 fw-semibold">
+                                            No supervisor found
+                                        </div>
+                                        <div class="text-muted small">
+                                            Try typing a different name or check spelling
+                                        </div>
+                                    </div>
+                                </EmptyTemplate>
+                            </HxAutosuggest>
+                        </div>
+                    </div>
+                }
+
+                <div class="filter-row">
+                    <div class="filter-col grow">
+                        <HxInputDateRange Label="Created At"
+                            Value="_filterForm.CreatedAtRange"
+                            ValueChanged="OnFilterDateRangeChangedAsync"
+                            ValueExpression="() => _filterForm.CreatedAtRange"
+                            CalendarIcon="BootstrapIcon.Calendar"/>
+                    </div>
+
+                    <div class="filter-col auto d-flex align-items-end gap-2">
+                        <HxButton Text="Last 3 Days" OnClick="SetLast3Days" Color="ThemeColor.Primary" Outline="true"/>
+                        <HxButton Text="This Week" OnClick="SetThisWeek" Color="ThemeColor.Primary" Outline="true"/>
+                        <HxButton Text="Last 30 Days" OnClick="SetLast30Days" Color="ThemeColor.Primary" Outline="true"/>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-col">
+                        <HxInputText Label="Task ID"
+                            Value="@_filterForm.IdTask"
+                            ValueExpression="() => _filterForm.IdTask"
+                            ValueChanged="OnFilterIdTaskChangedAsync"/>
+                    </div>
+
+                    <div class="filter-col">
+                        <HxInputText Label="Site ID"
+                            Value="@_filterForm.SiteId"
+                            ValueExpression="() => _filterForm.SiteId"
+                            ValueChanged="OnFilterSiteIdChangedAsync"/>
+                    </div>
+
+                    <div class="filter-col">
+                        <HxAutosuggest Label="Site Name"
+                            TItem="SiteSnippetDto"
+                            TValue="string"
+                            Value="@_filterForm.SiteName"
+                            ValueExpression="() => _filterForm.SiteName"
+                            ValueChanged="OnFilterSiteNameChangedAsync"
+                            DataProvider="ProvideSuggestions"
+                            MinimumLength="0"
+                            ValueSelector="option => option.SiteName"
+                            TextSelector="option => option.SiteName"
+                            ItemFromValueResolver="ResolveSiteNameFromValue">
+                            <EmptyTemplate>
+                                <span class="p-2">No matching site</span>
+                            </EmptyTemplate>
+                        </HxAutosuggest>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-end">
+                    <div class="filter-row align-center">
+                        <div class="filter-col col">
+                            <HxRadioButtonList Label="Status"
+                                TItem="string"
+                                TValue="string"
+                                Data="@_statusOption"
+                                RenderMode="RadioButtonListRenderMode.ButtonGroup"
+                                Color="ThemeColor.Secondary"
+                                Outline="true"
+                                Value="@_filterForm.Status"
+                                ValueChanged="OnFilterStatusChangedAsync"
+                                ValueExpression="() => _filterForm.Status"
+                                ItemTextSelector="@(option => option)"
+                                ItemValueSelector="@(option => option)"
+                                Inline="true"
+                                AutoSort="false" />
+                        </div>
+
+                        <div class="filter-col auto">
+                            <HxRadioButtonList
+                                Label="Priority"
+                                TItem="string"
+                                TValue="string"
+                                AutoSort="false"
+                                Value="_filterForm.Priority"
+                                ValueExpression="() => _filterForm.Priority"
+                                ValueChanged="OnFilterPriorityChangedAsync"
+                                Data="_filterForm.PriorityOption"
+                                Inline="true"
+                                RenderMode="RadioButtonListRenderMode.ButtonGroup"
+                                Color="ThemeColor.Primary"
+                                Outline="true"/>
+                        </div>
+                    </div>
+
+                    <HxButton Text="Reset Filter"
+                        Color="ThemeColor.Danger"
+                        OnClick="ResetFilterAsync"/>
+                </div>
+
+            </div>
+		</BodyTemplate>
+	</HxAccordionItem>
+</HxAccordion>
+
+@if(_spvId is not null)
+{
+    <HxGrid TItem="TaskDetailDto"
+        @ref="_grid"
+        DataProvider="GetGridData"
+        SelectedDataItem="@_selectedTaskDetail"
+        SelectedDataItemChanged="@OnSelectedTaskDetail"
+        PageSize="_pageSize"
+        Responsive="true">
+        <Columns>
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Site Id"
+                ItemTextSelector="task => task.SiteId" />
+
+            <HxGridColumn
+                HeaderText="Site Name"
+                HeaderCssClass="header-cell"
+                ItemCssClass="site-cell">
+                <ItemTemplate Context="task">
+                    <div>
+                        <div>@task.SiteName</div>
+                        <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                            @task.GetFormatCycle()
+                        </div>
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Priority">
+
+                <ItemTemplate Context="task">
+                    <div class="priority-badge @task.Priority?.ToLower()">
+                        <i class="@GetPriorityIcon(task.Priority) priority-icon"></i>
+                        @FormatPriority(task.Priority!)
+                    </div>
+                </ItemTemplate>
+
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Status">
+                <ItemTemplate Context="task">
+                    <div class="status-badge @task.Status">
+                        <i class="@GetStatusIcon(task.Status) me-1"></i>
+                        @FormatStatus(task.Status)
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Progress">
+                <ItemTemplate Context="task">
+                    <div>
+                        @GetTaskProgress(task)
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Due Date">
+                <ItemTemplate Context="task">
+                    <div>
+                        <div>@task.DueDate.ToString()</div>
+                        <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                            @task.GetRangeDateSimply()
+                        </div>
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Created At"
+                ItemTextSelector="task => task.GetCreatedAt()" />
+        </Columns>
+        <PaginationTemplate Context="pagination">
+            @{
+                int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+                int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+                int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+            }
+            <div class="row">
+                <div class="col d-flex gap-2 align-items-center">
+                    Rows per page:
+                    <HxSelect @bind-Value="@_pageSize"
+                        Data="_pageSizes"
+                        Nullable="false"
+                        AutoSort="false"
+                        InputSize="InputSize.Small" />
+                </div>
+                <div class="col d-flex justify-content-center align-items-center">
+                    Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+                </div>
+                <div class="col d-flex align-items-center justify-content-end">
+                    <HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+                </div>
+            </div>
+        </PaginationTemplate>
+    </HxGrid>
+}else{
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="bi bi-funnel"></i>
+        </div>
+
+        <div class="empty-title">
+            No Supervisor Selected
+        </div>
+
+        <div class="empty-desc">
+            Please select a supervisor from the filter above to display task data and monitoring information.
+        </div>
+    </div>
+}
+
+<br>
+
+@if (_selectedTaskDetail is not null)
+{
+    <div class="task-detail-card mb-3">
+
+        <div class="task-detail-header">
+            <div>
+                <div class="task-title">@_selectedTaskDetail.Title</div>
+                <div class="task-subtitle">
+                    @_selectedTaskDetail.GetCreatedAt()
+                </div>
+            </div>
+
+            <div class="status-badge @_selectedTaskDetail.Status">
+                @FormatStatus(_selectedTaskDetail.Status)
+            </div>
+        </div>
+
+        <div class="task-meta">
+            <div class="meta-item">
+                <span>Priority</span>
+                <strong>@_selectedTaskDetail.Priority</strong>
+            </div>
+
+            <div class="meta-item">
+                <span>Due Date</span>
+                <strong>@_selectedTaskDetail.DueDate.ToString("dd MMM yyyy")</strong>
+            </div>
+
+            <div class="meta-item">
+                <span>Cycle</span>
+                <strong>@_selectedTaskDetail.GetFormatCycle()</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <HxGrid TItem="PmSectionDto"
+        @ref="_gridPm"
+        DataProvider="GetPmGridData"
+        PageSize="_pageSizePmGrid"
+        Responsive="true">
+
+        <Columns>
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Section"
+                ItemTextSelector="pm => pm.ScopeSection" />
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Progress"
+                ItemTextSelector="pm => PmProgressResolver.ResolvePmSectionProgress(_selectedTaskDetail, pm)" />
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="comment-cell"
+                HeaderText="Comment">
+                <ItemTemplate Context="pm">
+                @if (!string.IsNullOrWhiteSpace(pm.ApprovalRemark))
+                {
+                    <div class="comment-text" title="@pm.ApprovalRemark">
+                        @pm.ApprovalRemark
+                    </div>
+                }
+                else
+                {
+                    <em style="font-weight: 300;">There is no comment</em>
+                }
+            </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Status">
+                <ItemTemplate Context="pm">
+                    <div class="status-badge @pm.ApprovalStatus">
+                        <i class="@GetStatusIcon(pm.ApprovalStatus) me-1"></i>
+                        @FormatStatus(pm.ApprovalStatus)
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Created At"
+                ItemTextSelector="pm => pm.CreatedAt.ToJakartaTimeFormatted()" />
+
+            <HxGridColumn
+                HeaderCssClass="header-cell text-center"
+                ItemCssClass="item-cell text-center"
+                HeaderText="Action">
+
+                <ItemTemplate Context="pm">
+                    <i class="bi bi-eye action-icon"
+                    role="button"
+                    @onclick="() => ViewDetail(pm)"
+                    @onclick:stopPropagation></i>
+                </ItemTemplate>
+            </HxGridColumn>
+        </Columns>
+
+    </HxGrid>
+
+    <HxModal Title="@($"{_selectedPm?.ScopeSection} Detail")"
+        @ref="_modalDetailPm"
+        Size="ModalSize.Large"
+        Animated="true"
+        Centered="true">
+
+        <BodyTemplate>
+            <div class="modal-body-template" style="grid-template-columns: @(CanReview() ? "1fr .5fr" : "1fr")">
+
+                <div class="detail-pm">
+                    <div class="pm-section-header">
+                        Created by
+                        <span class="fw-semibold">@_selectedPm?.CreatedByFullName</span>
+                        <span class="mx-1">•</span>
+                        @_selectedPm?.CreatedAt.ToJakartaTime().ToString("yyyy MMM dd HH:mm")
+                    </div>
+
+                    @if(!string.IsNullOrWhiteSpace(_selectedPm?.ApprovalRemark))
+                    {
+                        <div class="pm-remark">
+                            <div class="pm-remark-label">Remark</div>
+                            <div class="pm-remark-content">
+                                @_selectedPm.ApprovalRemark
+                            </div>
+                        </div>
+                    }
+
+                    @{
+                        IReadOnlyList<MaintenanceDetailFlatDto> maintenanceDetails = _selectedPm!
+                            .GetMaintenanceDetails()
+                            .Flatten();
+                    }
+                    <div class="pm-section-body">
+                        @foreach (var detail in maintenanceDetails)
+                        {
+                            <div class="card pm-card mb-3">
+                                <div class="card-body">
+
+                                    <div class="pm-meta">
+                                        <div class="pm-meta-block">
+                                            <div class="pm-meta-label">STEP</div>
+                                            <div class="pm-meta-value">@detail.Step</div>
+                                        </div>
+
+                                        <div class="pm-meta-block text-end">
+                                            <div class="pm-meta-label">CYCLE</div>
+                                            <div class="pm-meta-value">@detail.MaintenanceCycle Month</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pm-divider"></div>
+
+                                    <div class="pm-report-list">
+
+                                        @if (detail.IsStepAvailable())
+                                        {
+                                            int index = 1;
+
+                                            foreach (MaintenanceReportDto report in detail.Reports)
+                                            {
+                                                <div class="pm-report-row">
+
+                                                    <div class="pm-report-label">
+                                                        Report @index
+                                                    </div>
+
+                                                    <div class="pm-report-value">
+
+                                                        @if (report.IsImage)
+                                                        {
+                                                            var url = GetImageUrl(report.Value);
+
+                                                            <div class="pm-image-container">
+                                                                <img src="@url"
+                                                                    class="pm-image-preview"
+                                                                    @onclick="() => OpenImage(url)" />
+                                                            </div>
+                                                        }
+                                                        else if (report.IsArrayImage)
+                                                        {
+                                                            <div class="pm-image-list">
+                                                                @foreach (var item in report.GetArrayReport())
+                                                                {
+                                                                    var url = GetImageUrl(item);
+
+                                                                    <img src="@url"
+                                                                        class="pm-image-preview multi"
+                                                                        @onclick="() => OpenImage(url)" />
+                                                                }
+                                                            </div>
+                                                        }
+                                                        else if (report.IsArrayText)
+                                                        {
+                                                            <ul class="pm-text-list">
+                                                                @foreach (var item in report.GetArrayReport())
+                                                                {
+                                                                    <div>@item</div>
+                                                                }
+                                                            </ul>
+                                                        }
+                                                        else
+                                                        {
+                                                            @report.Value
+                                                        }
+
+                                                    </div>
+
+                                                </div>
+
+                                                index++;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="pm-empty-inline">
+                                                <i class="bi bi-info-circle"></i>
+                                                <span>Not Available</span>
+                                            </div>
+                                        }
+
+                                    </div>
+
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </BodyTemplate>
+
+        <FooterTemplate>
+            <div class="w-100 d-flex justify-content-between">
+                <div class="d-flex gap-2">
+                    <HxButton Text="Back"
+                        Color="ThemeColor.Secondary"
+                        OnClick="HideDetail"/>
+                </div>
+            </div>
+        </FooterTemplate>
+
+    </HxModal>
+}
+
+<HxModal @ref="_imageModal"
+    Size="ModalSize.Large"
+    Centered="true"
+    Title="Preview Image">
+
+    <BodyTemplate>
+        @if (!string.IsNullOrEmpty(_previewImageUrl))
+        {
+            <div class="image-preview-wrapper">
+                <img src="@_previewImageUrl" class="image-preview-full" />
+            </div>
+        }
+    </BodyTemplate>
+
+</HxModal>
+
+@code
+{
+    private HxModal? _modalDetailPm;
+    private HxModal? _imageModal;
+
+    private string? _previewImageUrl;
+
+    private void OnAccordionChanged(string? value)
+    {
+        AccordionFilterState.Set(value != null);
+    }
+
+    private string GetPriorityIcon(string? priority)
+    {
+        return priority?.ToLower() switch
+        {
+            "critical" => "bi bi-exclamation-octagon-fill",
+            _ => "bi bi-bar-chart-fill"
+        };
+    }
+
+    private string FormatPriority(string priority)
+    {
+        return priority switch
+        {
+            "low" => "Low",
+            "medium" => "Medium",
+            "high" => "High",
+            "critical" => "Critical",
+            _ => priority
+        };
+    }
+
+    private string GetStatusIcon(string status)
+    {
+        return status switch
+        {
+            "pending" => "bi bi-clock",
+            "in_progress" => "bi bi-arrow-repeat",
+            "completed" => "bi bi-check-circle",
+            "cancelled" => "bi bi-x-circle",
+            "approved" => "bi bi-check2-square",
+            "rejected" => "bi bi-x-square",
+            _ => "bi bi-question-circle"
+        };
+    }
+
+    private string FormatStatus(string status)
+    {
+        return status switch
+        {
+            "pending" => "Pending",
+            "in_progress" => "In Progress",
+            "completed" => "Completed",
+            "cancelled" => "Cancelled",
+            "approved" => "Approved",
+            "rejected" => "Rejected",
+            _ => status
+        };
+    }
+
+    private async Task ViewDetail(PmSectionDto pm)
+    {
+        _selectedPm = pm;
+
+        bool? IsApproved = _selectedPm.ApprovalStatus switch
+        {
+            "approved" => true,
+            "rejected" => false,
+            "pending" => null,
+            _ => null
+        };
+
+        bool IsReview = !String.IsNullOrWhiteSpace(_selectedPm.ApprovalRemark);
+
+        if (_modalDetailPm is not null)
+            await _modalDetailPm.ShowAsync();
+    }
+
+    private async Task HideDetail()
+    {
+        if (_modalDetailPm is not null)
+            await _modalDetailPm.HideAsync();
+    }
+
+    private string GetImageUrl(string fileName)
+    {
+        string host = Configuration["S3:ManagedService:Endpoint"]!;
+        string bucket = Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+            ? Configuration["S3:ManagedService:Bucket"]!
+            : Configuration["S3:ManagedService:BucketProdDebug"]!;
+
+        return $"https://{host}/{bucket}/{fileName}";
+    }
+
+    private async Task OpenImage(string url)
+    {
+        _previewImageUrl = url;
+
+        if (_imageModal is not null)
+            await _imageModal.ShowAsync();
+    }
+
+    private bool CanReview()
+    {
+        return _selectedPm?.ApprovalStatus != "approved";
+    }
+
+    private string GetTextButtonFilter()
+    {
+        if(_filterForm.HasFilter())
+            return "Generate Filtered PM Report";
+
+        return "Generate PM Report";
+    }
+}

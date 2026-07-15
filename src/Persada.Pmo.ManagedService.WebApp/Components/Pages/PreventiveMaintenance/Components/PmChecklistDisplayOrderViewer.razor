@@ -1,0 +1,235 @@
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+
+@if (_pmChecklists?.Any() == true)
+{
+    <div class="reorder-board">
+
+        <div class="reorder-board-header">
+
+            <div>
+                <div class="reorder-board-title">
+                    Reorder Checklist Display
+                </div>
+
+                <div class="reorder-board-subtitle">
+                    Drag checklist cards to rearrange display order visually.
+                </div>
+            </div>
+
+            <div class="reorder-board-actions">
+
+                <div class="reorder-count-badge">
+                    @_pmChecklists.Count Items
+                </div>
+
+                <HxButton Text="Save Changes"
+                    Color="ThemeColor.Success"
+                    Icon="BootstrapIcon.Check2Circle"
+                    OnClick="ShowModalSaveOrderAsync"/>
+            </div>
+
+        </div>
+
+        <div class="reorder-dropzone">
+
+            @foreach (PmChecklistDto item in _pmChecklists)
+            {
+                <div class="reorder-card"
+                    draggable="true"
+                    @ondragstart="@(() => StartDrag(item))"
+                    @ondragover:preventDefault
+                    @ondrop="@(() => DropItem(item))">
+
+                    <div class="reorder-card-left">
+
+                        <div class="reorder-position">
+                            @item.DisplayOrder
+                        </div>
+
+                        <div class="reorder-content">
+
+                            <div class="reorder-step">
+                                @item.Step
+                            </div>
+
+                            <div class="reorder-meta">
+
+                                <span class="reorder-meta-item">
+                                    <i class="bi bi-diagram-3 me-1"></i>
+                                    @item.ScopeSection
+                                </span>
+
+                                <span class="reorder-meta-divider">
+                                    •
+                                </span>
+
+                                <span class="reorder-meta-item">
+                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                    @item.MaintenanceCycle Month
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="reorder-drag-handle">
+                        <i class="bi bi-grip-vertical"></i>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+}
+else
+{
+    <div class="reorder-empty">
+
+        <div class="reorder-empty-icon">
+            <i class="bi bi-inbox"></i>
+        </div>
+
+        <div class="reorder-empty-title">
+            No Checklist Found
+        </div>
+
+        <div class="reorder-empty-subtitle">
+            Enter a scope section to load checklist data.
+        </div>
+
+    </div>
+}
+
+<HxModal Title="Confirmation Order"
+    @ref="_modalConfirmation"
+    Size="ModalSize.Large"
+    Animated="true"
+    Centered="true"
+    Backdrop="ModalBackdrop.Static">
+
+    <BodyTemplate>
+
+        <div class="reorder-confirmation">
+
+            <div class="reorder-confirmation-icon">
+                <i class="bi bi-arrow-down-up"></i>
+            </div>
+
+            <div class="reorder-confirmation-title">
+                Save New Display Order?
+            </div>
+
+            <div class="reorder-confirmation-description">
+                You are about to update the checklist display order.
+                Make sure the sequence is correct before continuing.
+            </div>
+
+            @if (_pmChecklists?.Any() == true)
+            {
+                <div class="reorder-preview-list">
+
+                    @foreach (PmChecklistDto item in _pmChecklists)
+                    {
+                        <div class="reorder-preview-item">
+
+                            <div class="reorder-preview-order">
+                                @item.DisplayOrder
+                            </div>
+
+                            <div class="reorder-preview-content">
+
+                                <div class="reorder-preview-step">
+                                    @item.Step
+                                </div>
+
+                                <div class="reorder-preview-section">
+                                    @item.ScopeSection
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </BodyTemplate>
+
+    <FooterTemplate>
+
+        <div class="d-flex justify-content-end gap-2 w-100">
+
+            <HxButton Text="Cancel"
+                Color="ThemeColor.Secondary"
+                OnClick="HideModalSaveOrderAsync"/>
+
+            <HxButton Text="Confirm Save"
+                Color="ThemeColor.Success"
+                Icon="BootstrapIcon.Check2Circle"
+                OnClick="SaveOrderAsync"/>
+
+        </div>
+
+    </FooterTemplate>
+
+</HxModal>
+
+@code{
+    private HxModal? _modalConfirmation;
+    private PmChecklistDto? _draggingItem;
+
+    private void StartDrag(PmChecklistDto item)
+    {
+        _draggingItem = item;
+    }
+
+    private void DropItem(PmChecklistDto targetItem)
+    {
+        if (_draggingItem is null)
+            return;
+
+        if (_draggingItem == targetItem)
+            return;
+
+        List<PmChecklistDto> items = _pmChecklists!.ToList();
+
+        int draggingIndex = items.IndexOf(_draggingItem);
+        int targetIndex = items.IndexOf(targetItem);
+
+        if (draggingIndex < 0 || targetIndex < 0)
+            return;
+
+        items.Remove(_draggingItem);
+
+        items.Insert(targetIndex, _draggingItem);
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            items[i].DisplayOrder = i + 1;
+        }
+
+        _pmChecklists = items;
+
+        StateHasChanged();
+    }
+
+    private async Task ShowModalSaveOrderAsync()
+    {
+        if(_modalConfirmation is not null)
+            await _modalConfirmation.ShowAsync();
+    }
+
+    private async Task HideModalSaveOrderAsync()
+    {
+        if(_modalConfirmation is not null)
+            await _modalConfirmation.HideAsync();
+    }
+}

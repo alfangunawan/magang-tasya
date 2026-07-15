@@ -1,0 +1,87 @@
+.filter-header-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.filter-header-content .title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.filter-header-content .subtitle {
+    font-size: 14px;
+    color: #9b9b9b;
+}
+
+.accordion-button:not(.collapsed) .subtitle {
+    color: #1B6EC2;
+    font-weight: 500;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    background: rgba(27,110,194,0.1);
+    color: #1B6EC2;
+
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.chip .remove-icon {
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.chip .remove-icon:hover {
+    opacity: 1;
+}
+
+.filter-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filter-col {
+    flex: 1;
+    min-width: 220px;
+}
+
+.filter-col.auto {
+    flex: unset;
+}
+
+.filter-col.grow {
+    flex: 2;
+}
+
+.filter-row.align-center {
+    align-items: center;
+}

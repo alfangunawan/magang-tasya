@@ -1,0 +1,236 @@
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.AuditIspAcquisition.Components
+
+<PageTitle>Audit ISP Acquisition</PageTitle>
+
+<HxAccordion CssClass="mb-3 accordion-filter">
+	<HxAccordionItem>
+		<HeaderTemplate>
+            <div class="filter-header-content">
+                <div class="title">Filter Audit Task</div>
+                <div class="subtitle">
+                    @_taskFormFilter.GetActiveFilterLabel()
+                </div>
+                @if (_taskFormFilter.HasFilter())
+                {
+                    <div class="filter-chips">
+                        @foreach (var filter in _taskFormFilter.GetActiveFilters())
+                        {
+                            <div class="chip">
+                                <span>@filter.Label</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </HeaderTemplate>
+		<BodyTemplate>
+			<div class="filter-wrapper">
+
+                <div class="filter-row">
+                    <div class="filter-col grow">
+                        <HxInputDateRange Label="Created At"
+                            Value="_taskFormFilter.CreatedAtRange"
+                            ValueChanged="OnFilterCreatedAtRangeChangedAsync"
+                            ValueExpression="() => _taskFormFilter.CreatedAtRange"
+                            CalendarIcon="BootstrapIcon.Calendar"/>
+                    </div>
+
+                    <div class="filter-col auto d-flex align-items-end gap-2">
+                        <HxButton Text="Last 3 Days" OnClick="SetCreatedAtFilterLast3Days" Color="ThemeColor.Primary" Outline="true"/>
+                        <HxButton Text="This Week" OnClick="SetCreatedAtFilterThisWeek" Color="ThemeColor.Primary" Outline="true"/>
+                        <HxButton Text="Last 30 Days" OnClick="SetCreatedAtLastFilter30Days" Color="ThemeColor.Primary" Outline="true"/>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-col">
+                        <HxInputText Label="Task ID"
+                            Value="@_taskFormFilter.IdTask"
+                            ValueExpression="() => _taskFormFilter.IdTask"
+                            ValueChanged="OnFilterIdTaskChangedAsync"/>
+                    </div>
+
+                    <div class="filter-col">
+                        <HxAutosuggest Label="ISP Name"
+                            TItem="IspAcquisition"
+                            TValue="string"
+                            Value="@_taskFormFilter.IspName"
+                            ValueExpression="() => _taskFormFilter.IspName"
+                            ValueChanged="OnFilterIspNameChangedAsync"
+                            DataProvider="ProvideSuggestions"
+                            MinimumLength="0"
+                            ValueSelector="option => option.IspName"
+                            TextSelector="option => option.IspName"
+                            ItemFromValueResolver="ResolveIspFromValue">
+                            <EmptyTemplate>
+                                <span class="p-2">Couldn't find any matching employee</span>
+                            </EmptyTemplate>
+                        </HxAutosuggest>
+                    </div>
+
+                    <div class="filter-col">
+                        <HxInputText Label="Audit Area"
+                            Value="@_taskFormFilter.AuditArea"
+                            ValueExpression="() => _taskFormFilter.AuditArea"
+                            ValueChanged="OnFilterAuditAreaChangedAsync"
+                            CssClass="mb-2"/>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-end">
+                    <div class="filter-row align-center">
+                        <div class="filter-col auto">
+                            <HxRadioButtonList
+                                Label="Status"
+                                TItem="string"
+                                TValue="string"
+                                AutoSort="false"
+                                Value="_taskFormFilter.Status"
+                                ValueExpression="() => _taskFormFilter.Status"
+                                ValueChanged="OnFilterStatusChangedAsync"
+                                Data="_taskFormFilter.StatusOption"
+                                Inline="true"
+                                RenderMode="RadioButtonListRenderMode.ButtonGroup"
+                                Color="ThemeColor.Secondary"
+                                Outline="true"/>
+                        </div>
+
+                        <div class="filter-col auto">
+                            <HxRadioButtonList
+                                Label="Priority"
+                                TItem="string"
+                                TValue="string"
+                                AutoSort="false"
+                                Value="_taskFormFilter.Priority"
+                                ValueExpression="() => _taskFormFilter.Priority"
+                                ValueChanged="OnFilterPriorityChangedAsync"
+                                Data="_taskFormFilter.PriorityOption"
+                                Inline="true"
+                                RenderMode="RadioButtonListRenderMode.ButtonGroup"
+                                Color="ThemeColor.Primary"
+                                Outline="true"/>
+                        </div>
+                    </div>
+
+                    <HxButton Text="Reset Filter"
+                        Color="ThemeColor.Danger"
+                        OnClick="ResetFilterAsync"/>
+                </div>
+
+            </div>
+		</BodyTemplate>
+	</HxAccordionItem>
+</HxAccordion>
+
+<HxGrid TItem="TaskDetailDto"
+    @ref="_grid"
+    DataProvider="GetGridData"
+    SelectedDataItem="@_selectedTaskDetail"
+    SelectedDataItemChanged="@OnSelectedTaskDetail"
+    PageSize="_pageSize"
+    Responsive="true">
+	<Columns>
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="ISP">
+            <ItemTemplate Context="Isp">
+                <div>@Isp.IspName</div>
+                <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                    Id. @Isp.Id
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Audit Area"
+            ItemTextSelector="task => task.IspAcquisitionAreaName" />
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Priority">
+
+            <ItemTemplate Context="task">
+                <div class="priority-badge @task.Priority?.ToLower()">
+                    <i class="bi bi-bar-chart-fill priority-icon"></i>
+                    <span>@task.Priority</span>
+                </div>
+            </ItemTemplate>
+
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Status">
+            <ItemTemplate Context="task">
+                <div class="status-badge @task.Status">
+                    <i class="@GetStatusIcon(task.Status) me-1"></i>
+                    @FormatStatus(task.Status)
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Due Date">
+            <ItemTemplate Context="task">
+                <div>
+                    <div>@task.DueDate.ToString()</div>
+                    <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                        @task.GetRangeDateSimply()
+                    </div>
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Created At"
+            ItemTextSelector="task => task.GetCreatedAt()" />
+	</Columns>
+	<PaginationTemplate Context="pagination">
+		@{
+			int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+			int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+			int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+		}
+		<div class="row">
+			<div class="col d-flex gap-2 align-items-center">
+				Rows per page:
+                <HxSelect @bind-Value="@_pageSize"
+                    Data="_pageSizes"
+                    Nullable="false"
+                    AutoSort="false"
+                    InputSize="InputSize.Small" />
+			</div>
+			<div class="col d-flex justify-content-center align-items-center">
+				Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+			</div>
+			<div class="col d-flex align-items-center justify-content-end">
+				<HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+			</div>
+		</div>
+	</PaginationTemplate>
+</HxGrid>
+
+<br>
+
+<div>
+    <AuditTaskOverview
+        TaskDetail="_selectedTaskDetail"
+        DeviceAudits="_deviceAudits"
+        Grid="_grid" />
+</div>

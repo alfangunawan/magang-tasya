@@ -1,0 +1,882 @@
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Contracts.ObjectStorage
+@using Persada.Pmo.ManagedService.WebApp.Endpoints
+@using System.Net
+@using System.Text.Json
+@using System.ComponentModel.DataAnnotations
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+
+@inject IConfiguration Configuration
+
+<PageTitle>Smartlock Token Checkout</PageTitle>
+
+<div class="lookup-card">
+
+    <div class="lookup-header">
+        <div>
+            <h3>Pengajuan Smart Lock Token</h3>
+            <p>Akses site berdasarkan Permit</p>
+        </div>
+    </div>
+
+    <div class="lookup-form">
+
+        <div>
+            <div class="input-card">
+                <HxInputText
+                    Label="Nomor Permit"
+                    CssClass="input-text-custom"
+                    ValidationMessageMode="ValidationMessageMode.Regular"
+                    @bind-Value="_requestForm.PermitNumber"
+                    Placeholder="Masukkan nomor permit" />
+            </div>
+
+            @if(_hasSearchPermit)
+            {
+                <div class="form-hint">
+                    Pencarian terakhir :
+                    <strong>
+                        @_lastSearchPermit
+                    </strong>
+                </div>
+            }
+        </div>
+
+        <div class="button-wrapper">
+            <HxButton
+                Text="Cari Permit"
+                Icon="BootstrapIcon.Search"
+                Color="ThemeColor.Primary"
+                CssClass="lookup-button"
+                OnClick="GetPermitAsync"/>
+        </div>
+
+    </div>
+
+</div>
+
+@if(_hasSearchPermit)
+{
+    if(_permit is not null)
+    {
+        if(_permit.IsPending())
+        {
+            <div class="permit-state pending">
+                <i class="bi bi-clock-history"></i>
+                <h5>Permit Sedang Di-review</h5>
+                <p>
+                    Permit masih dalam proses review dan belum dapat digunakan
+                    untuk pengajuan key checkout.
+                </p>
+            </div>
+        }
+
+        if(_permit.IsReject())
+        {
+            <div class="permit-state rejected">
+                <i class="bi bi-x-circle-fill"></i>
+                <h5>Permit Ditolak</h5>
+                <p>
+                    Permit telah ditolak dan tidak dapat digunakan untuk
+                    pengajuan key checkout.
+                </p>
+            </div>
+        }
+
+        if(_permit.IsApproved())
+        {
+            if(_permit.IsValid())
+            {
+                <EditForm EditContext="_editContext" class="form-container">
+                    <DataAnnotationsValidator />
+
+                    <div id="site-section" class="form-card">
+                        <div class="card-title">
+                            <i class="bi bi-geo-alt"></i> Informasi Site
+                        </div>
+
+                        <br>
+
+                        <div class="site-header">
+
+                                <div class="site-title">
+                                    <div>
+                                        @_selectedSite!.SiteName
+                                    </div>
+
+                                    <div class="badge @GetStatusClass(_selectedSite.SiteStatus)">
+                                        @_selectedSite.GetSiteStatusToString()
+                                    </div>
+                                </div>
+
+                                <div class="site-id">
+                                    @_selectedSite.SiteId
+                                </div>
+
+                            </div>
+
+                            <div class="site-grid">
+
+                                <div class="site-item">
+                                    <span>Kategori</span>
+                                    <div>@_selectedSite.SiteCategory</div>
+                                </div>
+
+                                <div class="site-item">
+                                    <span>Wilayah</span>
+                                    <div>@_selectedSite.Region</div>
+                                </div>
+
+                                <div class="site-item">
+                                    <span>Cluster</span>
+                                    <div>@_selectedSite.ClusterName</div>
+                                </div>
+
+                                <div class="site-item">
+                                    <span>Alamat</span>
+                                    <div>@(_selectedSite.Address ?? "-")</div>
+                                </div>
+
+                            </div>
+
+                            <br>
+
+                            <div class="site-grid">
+
+                                <div class="site-item">
+                                    <span>Koordinator 1</span>
+                                    <div>@_selectedSite.GetName(_selectedSite.Fm1Name)</div>
+                                </div>
+
+                                <div class="site-item">
+                                    <span>Koordinator 2</span>
+                                    <div>@(_selectedSite.GetName(_selectedSite.Fm2Name) ?? "-")</div>
+                                </div>
+
+                            </div>
+
+                            <br>
+
+                            <a href="@_selectedSite.GetGoogleMapsUrl()"
+                            target="_blank"
+                            class="maps-link">
+
+                                <i class="bi bi-geo-alt"></i>
+                                Buka di Google Maps
+
+                            </a>
+                    </div>
+
+                    <div id="requester-section" class="form-card">
+
+                        <div class="card-title">
+                            <i class="bi bi-person"></i> Informasi Pemohon
+                        </div>
+
+                        <div class="form-grid mb-2">
+
+                            <HxInputText
+                                Label="Nama Lengkap"
+                                ValidationMessageMode="ValidationMessageMode.Regular"
+                                Enabled="false"
+                                @bind-Value="_requestForm.FullName" />
+
+                            <HxInputText
+                                Label="Email"
+                                ValidationMessageMode="ValidationMessageMode.Regular"
+                                Enabled="false"
+                                @bind-Value="_requestForm.Email" />
+
+                            <HxInputText
+                                Label="Nomor Telepon"
+                                ValidationMessageMode="ValidationMessageMode.Regular"
+                                Enabled="false"
+                                @bind-Value="_requestForm.PhoneNumber" />
+
+                        </div>
+
+                        <div class="mb-2" style="width: 50%;">
+
+                            <HxInputText
+                                Label="Perusahaan"
+                                ValidationMessageMode="ValidationMessageMode.Regular"
+                                Enabled="false"
+                                @bind-Value="_requestForm.CompanyName" />
+
+                        </div>
+
+                    </div>
+
+                    <div id="identity-section" class="form-card">
+
+                        <div class="card-title">
+                            <i class="bi bi-image"></i> Data Identitas
+                        </div>
+
+                        <HxInputText
+                            Label="NIK KTP"
+                            ValidationMessageMode="ValidationMessageMode.Regular"
+                            Enabled="false"
+                            @bind-Value="_requestForm.Nik" />
+
+                        <div class="identity-group">
+                            <div class="left">
+
+                                <div class="d-flex gap-3 align-items-end mt-3">
+
+                                    <HxInputFile @ref="_hxKtpInputFileComponent"
+                                        Enabled="false"
+                                        Label="Upload Scan/Foto KTP (Max 3 MB)"
+                                        UploadUrl="@ApiEndpoints.MediaPipeline.UploadStreamedSmartLockTokenCheckout"
+                                        OnFileUploaded="@(args => HandleFileUploadedAsync(args, "ktp"))"
+                                        MaxFileSize="@FileConstraint.Max3Mb"
+                                        OnChange="@(args => StartUploadAsync("ktp"))"
+                                        Accept="image/*"
+                                        CssClass="w-100" />
+
+                                    @if(_uploadKtpInProgress)
+                                    {
+                                        <div style="padding-bottom:0;">
+                                            <HxSpinner Color="ThemeColor.Primary" />
+                                        </div>
+                                    }
+
+                                </div>
+
+                                @if(!_hasUploadKtp)
+                                {
+                                    <HxValidationMessage For="() => _requestForm.KtpPhoto" Mode="ValidationMessageMode.Regular"/>
+                                }
+
+                                @if (_requestForm.KtpPhoto.IsNotEmptyString())
+                                {
+                                    <img src="@GetImageUrl(_requestForm.KtpPhoto)"
+                                        class="ktp-preview" />
+                                }
+                            </div>
+
+                            <div class="right">
+                                <div class="d-flex gap-3 align-items-end mt-3">
+
+                                    <HxInputFile @ref="_hxIdCardInputFileComponent"
+                                        Enabled="@(!_uploadIdCardInProgress && _requestForm.IsSelectedSite)"
+                                        Label="Upload Foto Selfie on Site (Max 3 MB)"
+                                        UploadUrl="@ApiEndpoints.MediaPipeline.UploadStreamedSmartLockTokenCheckout"
+                                        MaxFileSize="@FileConstraint.Max3Mb"
+                                        OnFileUploaded="@(args => HandleFileUploadedAsync(args, "selfie"))"
+                                        OnChange="@(args => StartUploadAsync("selfie"))"
+                                        Accept="image/*"
+                                        CssClass="w-100" />
+
+                                    @if(_uploadIdCardInProgress)
+                                    {
+                                        <div style="padding-bottom:0;">
+                                            <HxSpinner Color="ThemeColor.Primary" />
+                                        </div>
+                                    }
+
+                                </div>
+
+                                @if(!_hasUploadSelfieOnSite)
+                                {
+                                    <HxValidationMessage For="() => _requestForm.OnSiteSelfiePhoto" Mode="ValidationMessageMode.Regular" />
+                                }
+
+                                @if (_requestForm.OnSiteSelfiePhoto.IsNotEmptyString())
+                                {
+                                    <img src="@GetImageUrl(_requestForm.OnSiteSelfiePhoto)"
+                                        class="ktp-preview" />
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-card">
+
+                        <div class="card-title">
+                            <i class="bi bi-calendar-event"></i> Informasi Peminjaman
+                        </div>
+
+                        <div class="mb-3">
+                            <HxInputTextArea
+                                Label="Tujuan Kunjungan"
+                                Rows="3"
+                                @bind-Value="_requestForm.PurposeVisit"
+                                Enabled="_requestForm.IsSelectedSite"
+                                ValidationMessageMode="ValidationMessageMode.Regular"/>
+                        </div>
+
+                    </div>
+
+                    <div class="form-action">
+
+                        <HxButton Text="Kirim Pengajuan"
+                            Enabled="@(!_uploadKtpInProgress)"
+                            Color="ThemeColor.Primary"
+                            OnValidClick="OnSubmitAsync"
+                            OnInvalidClick="OnInvalidClickAsync"
+                            CssClass="submit-btn" />
+
+                    </div>
+
+                </EditForm>
+
+                <br>
+                <br>
+
+                <HxModal Title="Konfirmasi"
+                    @ref="_modalConfirmation"
+                    Size="ModalSize.Large"
+                    Centered="true"
+                    Animated="true">
+
+                    <BodyTemplate>
+
+                        <div class="confirm-wrapper">
+
+                            <div class="confirm-section">
+
+                                <div class="confirm-title">
+                                    Site
+                                </div>
+
+                                <div class="confirm-item">
+                                    <strong>@_selectedSite?.SiteName</strong>
+
+                                    <div class="muted">
+                                        @_selectedSite?.SiteId
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="confirm-section">
+
+                                <div class="confirm-title">
+                                    Pemohon
+                                </div>
+
+                                <div class="confirm-grid">
+
+                                    <div>
+                                        <span>Nama</span>
+                                        <strong>@_requestForm.FullName</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>NIK</span>
+                                        <strong>@_requestForm.Nik</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Email</span>
+                                        <strong>@_requestForm.Email</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Nomor Telepon</span>
+                                        <strong>@_requestForm.PhoneNumber</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Perusahaan</span>
+                                        <strong>@_requestForm.CompanyName</strong>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="confirm-section">
+
+                                <div class="confirm-title">
+                                    Tujuan Kunjungan
+                                </div>
+
+                                <div class="confirm-box">
+                                    @_requestForm.PurposeVisit
+                                </div>
+
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(_requestForm.KtpPhoto))
+                            {
+                                <div class="confirm-section">
+
+                                    <div class="confirm-grid">
+                                        <div>
+                                            <div class="confirm-title">
+                                                KTP
+                                            </div>
+
+                                            <img src="@GetImageUrl(_requestForm.KtpPhoto)"
+                                                class="ktp-preview" />
+                                        </div>
+
+                                        <div>
+                                            <div class="confirm-title">
+                                                Foto Selfie
+                                            </div>
+
+                                            <img src="@GetImageUrl(_requestForm.OnSiteSelfiePhoto)"
+                                                class="ktp-preview" />
+                                        </div>
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </BodyTemplate>
+
+                    <FooterTemplate>
+
+                        <div class="w-100 d-flex justify-content-between">
+
+                            <HxButton Text="Batal"
+                                Color="ThemeColor.Secondary"
+                                OnClick="HideModalConfirmationAsync" />
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <HxCheckbox Text="Data sudah benar"
+                                    @bind-Value="_isDataCorrect"/>
+
+                                <HxButton Text="Konfirmasi Pengajuan"
+                                    Color="ThemeColor.Primary"
+                                    Enabled="_isDataCorrect"
+                                    OnClick="CreateRequestAsync" />
+
+                            </div>
+
+                        </div>
+
+                    </FooterTemplate>
+
+                </HxModal>
+
+                <HxModal Title="Pengajuan Berhasil"
+                        @ref="_modalSuccess"
+                        OnHiding="HideModalSuccessAsync"
+                        Size="ModalSize.Regular"
+                        Backdrop="ModalBackdrop.Static"
+                        Centered="true"
+                        Animated="true">
+
+                    <BodyTemplate>
+
+                        @if (_createdRequest is not null)
+                        {
+                            <div class="success-modal" id="success-receipt">
+
+                                <div class="receipt-header smart-lock-header">
+
+                                    <div class="receipt-icon-wrapper">
+                                        <i class="bi bi-lock-fill"></i>
+                                    </div>
+
+                                    <div>
+                                        <div class="receipt-badge">
+                                            SMART LOCK TOKEN CHECKOUT
+                                        </div>
+
+                                        <h3 class="receipt-title-main">
+                                            Smart Lock Token Checkout Berhasil
+                                        </h3>
+
+                                        <div class="receipt-subtitle-main">
+                                            Simpan nomor checkout berikut untuk pengambilan dan pelacakan smart lock token.
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="success-info">
+
+                                    <div class="success-item">
+
+                                        <span class="label">
+                                            Email Pelacakan
+                                        </span>
+
+                                        <span class="value">
+                                            @_createdRequest.Email
+                                        </span>
+
+                                    </div>
+
+                                    <div class="receipt-permit-card">
+                                        <div class="receipt-permit-label">
+                                            Nomor Checkout
+                                        </div>
+
+                                        <div class="receipt-permit-number">
+                                            @_createdRequest.CheckoutNumber
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="success-actions receipt-ignore">
+
+                                    <button class="receipt-download-btn"
+                                            @onclick="DownloadReceiptAsync">
+
+                                        <div class="receipt-icon">
+                                            <i class="bi bi-download"></i>
+                                        </div>
+
+                                        <div class="receipt-content">
+
+                                            <span class="receipt-title">
+                                                Download Bukti Pengajuan
+                                            </span>
+
+                                            <span class="receipt-subtitle">
+                                                Simpan informasi pengajuan Anda
+                                            </span>
+
+                                        </div>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </BodyTemplate>
+
+                </HxModal>
+
+                <HxModal Title="Upload Gagal"
+                    @ref="_fileLimitModal"
+                    Size="ModalSize.Regular"
+                    Centered="true"
+                    Animated="true">
+
+                    <BodyTemplate>
+
+                        <div class="text-center py-3">
+
+                            <div class="upload-error-icon mb-3">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                            </div>
+
+                            <h5 class="fw-bold mb-2">
+                                File Melebihi Batas Maksimum
+                            </h5>
+
+                            <p class="text-muted mb-0">
+                                Maksimal ukuran file yang diizinkan adalah
+                                <strong>3 MB</strong>.
+                                <br />
+                                Silakan upload file dengan ukuran lebih kecil.
+                            </p>
+
+                        </div>
+
+                    </BodyTemplate>
+
+                    <FooterTemplate>
+
+                        <div class="w-100 d-flex justify-content-center">
+
+                            <HxButton Text="Mengerti"
+                                Color="ThemeColor.Danger"
+                                OnClick="CloseFileLimitModalAsync" />
+
+                        </div>
+
+                    </FooterTemplate>
+
+                </HxModal>
+
+            }else{
+                <div class="permit-state expired">
+                    <i class="bi bi-calendar-x"></i>
+                    <h5>Permit Kedaluarsa</h5>
+                    <p>
+                        Nomor permit yang dimasukkan telah kedaluarsa.
+                    </p>
+                </div>
+            }
+        }
+
+        if(_permit.IsCancelled())
+        {
+            <div class="permit-state rejected">
+                <i class="bi bi-slash-circle"></i>
+                <h5>Permit Dibatalkan</h5>
+                <p>
+                    Nomor permit yang dimasukkan telah dibatalkan.
+                </p>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="permit-state not-found">
+            <i class="bi bi-search"></i>
+            <h5>Permit Tidak Ditemukan</h5>
+            <p>
+                Nomor permit yang dimasukkan tidak ditemukan.
+            </p>
+        </div>
+    }
+}
+else
+{
+    <div class="permit-state search">
+        <i class="bi bi-file-earmark-text"></i>
+        <h5>Cari Permit Terlebih Dahulu</h5>
+        <p>
+            Masukkan nomor permit untuk melanjutkan pengajuan key checkout.
+        </p>
+    </div>
+}
+
+<br>
+
+@code
+{
+    private HxModal? _modalConfirmation;
+    private HxModal? _fileLimitModal;
+    private HxModal? _modalSuccess;
+    private bool _isSubmitted = false;
+    private bool _isDataCorrect = false;
+    private bool _hasUploadKtp = false;
+    private bool _hasUploadSelfieOnSite = false;
+    private bool _hasSearchPermit = false;
+
+    private bool _requesterHasFilled =>
+        IsValid(nameof(_requestForm.FullName))
+        && IsValid(nameof(_requestForm.Email))
+        && IsValid(nameof(_requestForm.PhoneNumber))
+        && IsValid(nameof(_requestForm.CompanyName));
+
+    private bool _identityHasFilled =>
+        _requestForm.KtpPhoto is not null
+        && _requestForm.Nik.IsNotEmptyString()
+        && _requestForm.OnSiteSelfiePhoto is not null
+        && _requestForm.CompanyName.IsNotEmptyString();
+
+    private bool IsValid(string memberName)
+    {
+        List<ValidationResult> results = [];
+
+        return Validator.TryValidateProperty(
+            typeof(SmartLockTokenCheckoutRequestForm)
+                .GetProperty(memberName)!
+                .GetValue(_requestForm),
+            new ValidationContext(_requestForm)
+            {
+                MemberName = memberName
+            },
+            results);
+    }
+
+    private string GetStatusClass(string status)
+    {
+        return status.ToLower() switch
+        {
+            "online" => "online",
+            "offline" => "offline",
+            _ => ""
+        };
+    }
+
+    private async Task OnInvalidClickAsync()
+    {
+        _isSubmitted = true;
+
+        if (_requestForm.SiteId is null)
+        {
+            await JS.InvokeVoidAsync("scrollToElement", "site-section");
+            return;
+        }
+
+        if (!_requesterHasFilled)
+        {
+            await JS.InvokeVoidAsync("scrollToElement", "requester-section");
+            return;
+        }
+
+        if (!_identityHasFilled)
+        {
+            await JS.InvokeVoidAsync("scrollToElement", "identity-section");
+            return;
+        }
+    }
+
+    private async Task OnSubmitAsync()
+    {
+        _isSubmitted = true;
+
+        await ShowModalConfirmationAsync();
+    }
+
+    private bool IsSiteValid()
+        => !_requestForm.IsSelectedSite && _isSubmitted;
+
+    private async Task ShowModalConfirmationAsync()
+    {
+        if(_modalConfirmation is null)
+            return;
+
+        await _modalConfirmation.ShowAsync();
+    }
+
+    private async Task HideModalConfirmationAsync()
+    {
+        if(_modalConfirmation is null)
+            return;
+
+        await _modalConfirmation.HideAsync();
+    }
+
+    private async Task ShowFileLimitModalAsync()
+    {
+        if (_fileLimitModal is null)
+            return;
+
+        await _fileLimitModal.ShowAsync();
+    }
+
+    private async Task CloseFileLimitModalAsync()
+    {
+        if (_fileLimitModal is null)
+            return;
+
+        await _fileLimitModal.HideAsync();
+    }
+
+    private async Task HideModalSuccessAsync()
+    {
+        ResetForm();
+
+        if(_modalSuccess is not null)
+            await _modalSuccess.HideAsync();
+    }
+
+    [Inject] AntiforgeryStateProvider AntiforgeryStateProvider { get; set; } = default!;
+
+	private HxInputFile? _hxKtpInputFileComponent;
+    private HxInputFile? _hxIdCardInputFileComponent;
+	private FileUploadedEventArgs _fileUploaded = default!;
+    private bool _uploadKtpInProgress;
+    private bool _uploadIdCardInProgress;
+
+
+	private async Task HandleFileUploadedAsync(FileUploadedEventArgs fileUploaded, string documentType)
+	{
+        long fileSize = fileUploaded.Size;
+
+        if (fileSize >= FileConstraint.Max3Mb)
+        {
+            _uploadKtpInProgress = false;
+            _uploadIdCardInProgress = false;
+
+            await ShowFileLimitModalAsync();
+
+            Logger.LogWarning($"TOKEN CHECKOUT: returning, file size limit exceeded.");
+
+            return;
+        }
+
+        this._fileUploaded = fileUploaded;
+
+        Logger.LogWarning($"TOKEN CHECKOUT: response text {_fileUploaded.ResponseText}");
+
+        if(documentType == "ktp")
+        {
+            await GetObjectMetadataAsync(_requestForm.SetKtpPhoto);
+
+            _uploadKtpInProgress = false;
+            _hasUploadKtp = true;
+        }
+
+        if(documentType == "selfie")
+        {
+            await GetObjectMetadataAsync(_requestForm.SetOnSiteSelfiePhoto);
+
+            _uploadIdCardInProgress = false;
+            _hasUploadSelfieOnSite = true;
+        }
+
+        await InvokeAsync(StateHasChanged);
+	}
+
+	private async Task StartUploadAsync(string documentType)
+    {
+        HxInputFile? inputFile = null;
+
+        if (documentType == "ktp")
+        {
+            _uploadKtpInProgress = true;
+            inputFile = _hxKtpInputFileComponent;
+        }
+
+        if (documentType == "selfie")
+        {
+            _uploadIdCardInProgress = true;
+            inputFile = _hxIdCardInputFileComponent;
+        }
+
+        AntiforgeryRequestToken? antiforgeryToken = AntiforgeryStateProvider
+            .GetAntiforgeryToken();
+
+        if (inputFile is not null)
+        {
+            Logger.LogWarning($"TOKEN CHECKOUT: StartUploadAsync Start");
+            Logger.LogWarning($"TOKEN CHECKOUT: url {inputFile.UploadUrl}");
+
+            await inputFile.StartUploadAsync(
+                accessToken: string.Empty,
+                antiforgeryHeaderName: "X-Custom-CSRF-Token",
+                antiforgeryToken: antiforgeryToken?.Value);
+
+            Logger.LogWarning($"TOKEN CHECKOUT: StartUploadAsync Done");
+        }
+    }
+
+    private async Task GetObjectMetadataAsync(Action<ObjectMetadataResponse> onSuccess)
+    {
+        if (_fileUploaded.ResponseStatus != HttpStatusCode.OK)
+            return;
+
+        try
+        {
+            ObjectMetadataResponse? response = JsonSerializer.Deserialize<ObjectMetadataResponse>(
+                _fileUploaded.ResponseText,
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+
+            if (response is null)
+                return;
+
+            onSuccess(response);
+        }
+        catch
+        {
+
+        }
+    }
+
+    private string GetImageUrl(string fileName)
+    {
+        string host = Configuration["S3:ManagedService:Endpoint"]!;
+        string bucket = Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+            ? Configuration["S3:ManagedService:Bucket"]!
+            : Configuration["S3:ManagedService:BucketProdDebug"]!;
+
+        return $"https://{host}/{bucket}/{fileName}";
+    }
+}

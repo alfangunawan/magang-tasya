@@ -1,0 +1,353 @@
+@using System.Globalization
+@using NetTopologySuite.Operation.Buffer
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+
+@rendermode InteractiveServer
+
+@if(TaskDetail is not null)
+{
+    <div class="isp-card">
+        <h4>@TaskDetail.IspName</h4>
+        <span>@Today.ToString("ddd, dd MMMM yyyy")
+            <em>(Today)</em>
+        </span>
+    </div>
+
+    <div class="audit-badge-layout">
+        <div class="record-list-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="card-title">Total Audit</div>
+                <div class="big-number">
+                    @(DeviceAudits.Count())
+                </div>
+            </div>
+
+            <div class="badge-icon">
+                <i class="bi bi-hdd"></i>
+            </div>
+        </div>
+
+        <div class="record-list-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="card-title">Audit Today</div>
+                <div class="big-number">
+                    @(DeviceAudits
+                        .Where(x => x.CreatedAt.Date == DateTimeOffset.UtcNow.JakartaToday().DateTime)
+                        .Count())
+                </div>
+            </div>
+
+            <div class="badge-icon">
+                <i class="bi bi-calendar"></i>
+            </div>
+        </div>
+
+        <div class="record-list-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="card-title">RFID Tagged</div>
+                <div class="big-number">
+                    @{ (int RfidTagged, string RfidTaggedPercent) = GetRfidTagged(); }
+                    @RfidTagged (@RfidTaggedPercent)
+                </div>
+            </div>
+
+            <div class="badge-icon">
+                <i class="bi bi-tag"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="device-badge-layout">
+
+        <div class="dashboard-badge-card">
+            <div class="badge-icon">
+                <i class="bi bi-broadcast-pin"></i>
+            </div>
+            <div class="badge-content">
+                <div class="dashboard-badge-label">Pole</div>
+                <div class="badge-count">@CountPole</div>
+            </div>
+        </div>
+
+        <div class="dashboard-badge-card">
+            <div class="badge-icon">
+                <i class="bi bi-hdd-rack"></i>
+            </div>
+            <div class="badge-content">
+                <div class="dashboard-badge-label">ODC</div>
+                <div class="badge-count">@CountOdc</div>
+            </div>
+        </div>
+
+        <div class="dashboard-badge-card">
+            <div class="badge-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <div class="badge-content">
+                <div class="dashboard-badge-label">ODP</div>
+                <div class="badge-count">@CountOdp</div>
+            </div>
+        </div>
+
+        <div class="dashboard-badge-card">
+            <div class="badge-icon">
+                <i class="bi bi-share"></i>
+            </div>
+            <div class="badge-content">
+                <div class="dashboard-badge-label">Home Pass</div>
+                <div class="badge-count">@TaskDetail.GetTotalHomePass()</div>
+            </div>
+        </div>
+
+        <div class="dashboard-badge-card">
+            <div class="badge-icon">
+                <i class="bi bi-plug"></i>
+            </div>
+            <div class="badge-content">
+                <div class="dashboard-badge-label">Home Connect</div>
+                <div class="badge-count">@TaskDetail.GetTotalHomeConnect()</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chart-layout">
+        <div class="chart-card">
+        <h5>Device Category</h5>
+            <div class="pie-chart">
+                <div id="categoryChart"></div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h5>Daily Audit</h5>
+            <div class="line-chart">
+                <div id="dailyAuditChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="record-list-layout">
+
+        <div class="record-list-card">
+            <div class="card-title mb-2">Need To Complete</div>
+
+            @foreach (var odp in DeviceAudits
+                .Where(x => x.IsOdp)
+                .Select(x =>
+                {
+                    var hp = x.GetOdpHomePass();
+                    var hc = x.GetOdpHomeConnect();
+                    var percent = hp == 0 ? 0 : (hc * 100.0 / hp);
+
+                    return new
+                    {
+                        Data = x,
+                        Hp = hp,
+                        Hc = hc,
+                        Percent = percent
+                    };
+                })
+                .Where(x => x.Hp > 0 && x.Percent < 50)
+                .OrderBy(x => x.Hc)
+                .ThenBy(x => x.Data.CreatedAt)
+                .Take(7 ))
+            {
+                <div class="record-item">
+                    <div>
+                        <div class="record-title">@odp.Data.DeviceName</div>
+                        <div class="record-subtitle">@odp.Data.AuditArea</div>
+                    </div>
+
+                    <div class="text-end">
+                        <div class="record-value">
+                            @odp.Hc / @odp.Hp
+                        </div>
+
+                        <div class="record-percent @GetUtilClass(odp.Percent)">
+                            @odp.Percent.ToString("0")%
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div>
+            <div class="audit-device-today-badge">
+                <div class="record-list-card card-pole d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="card-title">Pole Today</div>
+                        <div class="big-number">
+                            @(DeviceAudits
+                                .Where(x => x.IsPole && x.CreatedAt.Date == DateTimeOffset.UtcNow.JakartaToday().DateTime)
+                                .Count())
+                        </div>
+                    </div>
+
+                    <div class="badge-icon">
+                        <i class="bi bi-broadcast-pin"></i>
+                    </div>
+                </div>
+
+                <div class="record-list-card card-odc d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="card-title">ODC Today</div>
+                        <div class="big-number">
+                            @(DeviceAudits
+                                .Where(x => x.IsOdc && x.CreatedAt.Date == DateTimeOffset.UtcNow.JakartaToday().DateTime)
+                                .Count())
+                        </div>
+                    </div>
+
+                    <div class="badge-icon">
+                        <i class="bi bi-hdd-rack"></i>
+                    </div>
+                </div>
+
+                <div class="record-list-card card-odp d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="card-title">ODP Today</div>
+                        <div class="big-number">
+                            @(DeviceAudits
+                                .Where(x => x.IsOdp && x.CreatedAt.Date == DateTimeOffset.UtcNow.JakartaToday().DateTime)
+                                .Count())
+                        </div>
+                    </div>
+
+                    <div class="badge-icon">
+                        <i class="bi bi-diagram-3"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="record-activity-list-card">
+                <div class="card-title">Recent Activity</div>
+
+                @foreach(DeviceAuditDetailDto device in DeviceAudits
+                    .OrderByDescending(x => x.CreatedAt))
+                {
+                    <div class="record-item">
+                        <div>
+                            <div class="record-title">
+                                @device.DeviceName
+                                <div class="record-title-tag">
+                                    @if(device.IsOdp || device.IsOdc)
+                                    {
+                                        @(string.IsNullOrWhiteSpace(device.GetAuditDetails()?.AdditionalInfo?.RfidNumber)
+                                            ? "No RFID Tag"
+                                            : $"RFID Tag #{device.GetAuditDetails()?.AdditionalInfo?.RfidNumber}")
+                                    }
+
+                                    @if(device.IsPole)
+                                    {
+                                        @(device.GetAuditDetails()?.AdditionalInfo.IsPoleExist == true
+                                            ? $"Owner {device.GetAuditDetails()?.AdditionalInfo.PoleOwner } - {device.GetAuditDetails()?.AdditionalInfo.PoleHeight} meter"
+                                            : $"{device.GetAuditDetails()?.AdditionalInfo.PoleShapeDescription}")
+                                    }
+                                </div>
+                            </div>
+                            <div class="record-subtitle">@device.AuditArea</div>
+                        </div>
+
+                        <div class="text-end" style="align-content: center;">
+                            <div class="record-subtitle">
+                                @if(device.IsOdp || device.IsOdc)
+                                {
+                                    <div>
+                                        @(device.IsOdp || device.IsOdc == true
+                                            ? $"HP {device.GetOdpHomePass()} : HC {device.GetOdpHomeConnect()}"
+                                            : "No HP data")
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="record-date">
+                                @device.CreatedAt.ToJakartaTimeFormatted()
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code
+{
+    private DateTime Today => DateTimeOffset.UtcNow.JakartaToday().DateTime;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await Task.Delay(100);
+
+        await RenderChart();
+        await RenderDailyChart();
+    }
+
+    private async Task RenderChart()
+    {
+        int odp = DeviceAudits.Count(x => x.IsOdp);
+        int odc = DeviceAudits.Count(x => x.IsOdc);
+        int pole = DeviceAudits.Count(x => !x.IsOdp && !x.IsOdc);
+
+        await JS.InvokeVoidAsync(
+            "apexChartsHelper.renderHomeChart",
+            "categoryChart",
+            new[] { odp, odc, pole }
+        );
+    }
+
+    private async Task RenderDailyChart()
+    {
+        var audits = DeviceAudits ?? [];
+
+        var grouped = audits
+            .Where(x => x?.CreatedAt != null)
+            .GroupBy(x => x.CreatedAt.Date)
+            .OrderBy(g => g.Key)
+            .TakeLast(7)
+            .ToList();
+
+        var categories = grouped
+            .Select(g => g.Key.ToString("dd MMM"))
+            .ToArray();
+
+        var data = grouped
+            .Select(g => g.Count())
+            .ToArray();
+
+        await JS.InvokeVoidAsync(
+            "apexChartsHelper.renderDailyHomeChart",
+            "dailyAuditChart",
+            categories,
+            data
+        );
+    }
+
+    private string GetUtilClass(double percent)
+    {
+        if (percent < 50)
+            return "text-danger";
+
+        if (percent < 80)
+            return "text-warning";
+
+        return "text-success";
+    }
+
+    private (int RfidTagged, string RfidTaggedPercent) GetRfidTagged()
+    {
+        IEnumerable<DeviceAuditDetailDto> rfidDevices = DeviceAudits
+            .Where(device => device.IsOdc || device.IsOdp);
+
+        int total = rfidDevices.Count();
+
+        int rfid = rfidDevices.Count(device =>
+            !string.IsNullOrWhiteSpace(device?.GetAuditDetails()?.AdditionalInfo?.RfidNumber));
+
+        double percent = total == 0 ? 0 : (double)rfid / total * 100;
+
+        return (rfid, $"{percent.ToString("0,0")}%");
+    }
+}

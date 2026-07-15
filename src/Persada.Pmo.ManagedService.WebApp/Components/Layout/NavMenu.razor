@@ -1,0 +1,126 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+@inject IConfiguration Configuration
+
+<HxSidebar CssClass="@($"sticky-top {GetSidebarStyle()}")"
+    
+    Collapsed="@_sidebarCollapsed"
+    CollapsedChanged="OnSidebarCollapsedChanged">
+    <HeaderTemplate>
+        <a href="/" class="custom-sidebar-header text-decoration-none">
+            <span class="brand-text">
+                @GetBrandText()
+            </span>
+        </a>
+    </HeaderTemplate>
+
+    <ItemsTemplate>
+        <HxSidebarItem CssClass="text-white" Text="Dashboard" Icon="BootstrapIcon.HouseDoorFill" Href="/dashboard" Match="NavLinkMatch.All" />
+
+        @* Managed Service *@
+        <RequireAuth Policy="@RbacPolicy.ManagedServiceAccess" Redirect=false>
+            <HxSidebarItem CssClass="text-white" Text="Managed Service" Icon="BootstrapIcon.Wrench">
+                <HxSidebarItem CssClass="text-white" Text="Master" Icon="BootstrapIcon.List" Href="managed-service/master" Match="NavLinkMatch.All"/>
+                <HxSidebarItem CssClass="text-white" Text="Preventive Maintenance" Icon="BootstrapIcon.Tools" Href="managed-service/preventive-maintenance" Match="NavLinkMatch.All"/>
+            </HxSidebarItem>
+        </RequireAuth>
+
+        @* Audit *@
+        <RequireAuth Policy="@RbacPolicy.IspAcquisitionAccess" Redirect=false>
+            <HxSidebarItem CssClass="text-white" Text="ISP Acquisition" Icon="BootstrapIcon.Wrench">
+                <HxSidebarItem CssClass="text-white" Text="Master" Icon="BootstrapIcon.List" Href="audit/isp-acquisition/master" Match="NavLinkMatch.All"/>
+                <HxSidebarItem CssClass="text-white" Text="Audit Task" Icon="BootstrapIcon.CardChecklist" Href="audit/isp-acquisition" Match="NavLinkMatch.All"/>
+            </HxSidebarItem>
+        </RequireAuth>
+
+        @* View Only ISP Acquisition *@
+        <RequireAuth Policy="@RbacPolicy.ViewOnlyIspAcquisition" Redirect=false>
+            <HxSidebarItem CssClass="text-white" Text="Audit Task" Icon="BootstrapIcon.Wrench" Href="audit/isp-acquisition/mitra" Match="NavLinkMatch.All"/>
+        </RequireAuth>
+
+        @* Permit & Key Management *@
+        <RequireAuth Redirect=false>
+            <HxSidebarItem CssClass="text-white" Text="Permit & Key Management" Icon="BootstrapIcon.Key">
+
+                <RequireAuth Policy="@RbacPolicy.RoleDeveloper" Redirect=false>
+                    <HxSidebarItem CssClass="text-white" Text="Master" Icon="BootstrapIcon.PersonGear" Href="/permit-and-key-management/master" Match="NavLinkMatch.All" />
+                </RequireAuth>
+
+                @* Permit *@
+                <RequireAuth Redirect=false>
+                    <HxSidebarItem CssClass="text-white" Text="Permit" Icon="BootstrapIcon.FileEarmarkCheck" Href="/permit" Match="NavLinkMatch.All" />
+                    
+                    <RequireAuth Policy="@RbacPolicy.HasElevatedPrivilege" Redirect=false>
+                        <HxSidebarItem CssClass="text-white" Text="Permit Approval" Icon="BootstrapIcon.Clipboard2Check" Href="/permit/approvals" Match="NavLinkMatch.All" />
+                    </RequireAuth>
+                </RequireAuth>
+
+                @* Checkout *@
+                <RequireAuth Redirect=false>
+                    <HxSidebarItem CssClass="text-white" Text="Key Checkout" Icon="BootstrapIcon.KeyFill" Href="/key-checkout" Match="NavLinkMatch.All" />
+                    <HxSidebarItem CssClass="text-white" Text="Token Checkout" Icon="BootstrapIcon.KeyFill" Href="/smartlock-token-checkout" Match="NavLinkMatch.All" />
+                </RequireAuth>
+
+            </HxSidebarItem>
+        </RequireAuth>
+
+        @* User Management *@
+        <RequireAuth Policy="@RbacPolicy.UserManagementAccess" Redirect=false>
+            <HxSidebarItem CssClass="text-white" Text="User Management" Icon="BootstrapIcon.PeopleFill">
+                <HxSidebarItem CssClass="text-white" Text="View User" Icon="BootstrapIcon.PersonLinesFill" Href="user-management/accounts" Match="NavLinkMatch.All"/>
+                    <RequireAuth Policy="@RbacPolicy.CanAddUser" Redirect=false>
+                        <HxSidebarItem CssClass="text-white" Text="Add User" Icon="BootstrapIcon.PersonFillAdd" Href="user-management/create-account" Match="NavLinkMatch.All"/>
+                    </RequireAuth>
+            </HxSidebarItem>
+        </RequireAuth>
+
+        <RequireAuth Policy="@RbacPolicy.RoleDeveloper" Redirect=false>
+            <HxSidebarItem CssClass="text-white" Text="Developer" Icon="BootstrapIcon.CodeSlash" Href="developer" Match="NavLinkMatch.All"/>
+            @if(Configuration["ASPNETCORE_ENVIRONMENT"] == "Development")
+            {
+                <HxSidebarItem CssClass="text-white" Text="Backdoor" Icon="BootstrapIcon.CodeSlash" Href="developer/backdoor" Match="NavLinkMatch.All"/>
+            }
+        </RequireAuth>
+    </ItemsTemplate>
+
+    <FooterTemplate>
+        <HxSidebarFooter CssClass="text-white"
+            Icon="BootstrapIcon.BoxArrowLeft"
+            TextCssClass="@(context.SidebarCollapsed ? "d-md-none" : null)"
+            Text="Logout"
+            Href="/logout" />
+    </FooterTemplate>
+</HxSidebar>
+
+@code{
+    private bool _sidebarCollapsed;
+
+    private void OnSidebarCollapsedChanged(bool collapsed)
+    {
+        _sidebarCollapsed = collapsed;
+    }
+
+    private string GetBrandText()
+    {
+        bool isProduction =
+            Configuration["ASPNETCORE_ENVIRONMENT"] == "Production";
+
+        if (_sidebarCollapsed)
+        {
+            return isProduction ? "MSM" : "DB";
+        }
+
+        return isProduction
+            ? "MANAGED SERVICE"
+            : "DEV BUILD";
+    }
+
+    private string GetSidebarStyle()
+    {
+        return Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+                ? "prod-sidebar"
+                : "dev-sidebar";
+    }
+}

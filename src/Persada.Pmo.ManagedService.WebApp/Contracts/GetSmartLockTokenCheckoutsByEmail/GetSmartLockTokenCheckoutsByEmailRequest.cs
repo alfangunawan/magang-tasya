@@ -1,0 +1,3 @@
+namespace Persada.Pmo.ManagedService.WebApp.Contracts.GetSmartLockTokenCheckoutsByEmail;
+
+public record GetSmartLockTokenCheckoutsByEmailRequest(string RequesterEmail);

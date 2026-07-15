@@ -1,0 +1,137 @@
+@inherits DeviceAuditViewBase
+
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+
+@if(Server is not null)
+{
+    <div class="audit-layout">
+
+        <div class="audit-left">
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-cpu"></i> Device Info
+                </div>
+
+                <div class="info-row">
+                    <span>Brand</span>
+                    <div>@Server.BrandMerk</div>
+                </div>
+
+                <div class="info-row">
+                    <span>Model</span>
+                    <div>@Server.Model</div>
+                </div>
+
+                <div class="info-row">
+                    <span>Serial</span>
+                    <div>@Server.SerialNumber</div>
+                </div>
+            </div>
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-diagram-3"></i> Port Info
+                </div>
+
+                <div class="info-row">
+                    <span>RAM</span>
+                    <div>@Server.AdditionalInfo.RamCapacity</div>
+                </div>
+
+                <div class="info-row">
+                    <span>Storage</span>
+                    <div>@Server.AdditionalInfo.StorageCapacity</div>
+                </div>
+
+                <div class="info-row">
+                    <span>CPU Core</span>
+                    <div>@Server.AdditionalInfo.CpuCore</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="audit-right">
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-images"></i> Server Photos
+                </div>
+
+                @{
+                    var images = Server.DevicePhotos
+                        .Select(GetPhotoUrl)
+                        .ToList();
+                }
+
+                <div class="photo-list">
+                    @for (int i = 0; i < images.Count; i++)
+                    {
+                        var url = images[i];
+                        var index = i;
+
+                        <div class="image-container"
+                            @onclick="() => OpenImage(images, index)">
+                            <img src="@url" class="image-preview" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-chat-left-text"></i> Remark
+                </div>
+
+                <div class="remark">
+                    @if (!string.IsNullOrWhiteSpace(Server.AdditionalNotes))
+                    {
+                        @Server.AdditionalNotes
+                    }
+                    else
+                    {
+                        <div class="empty-remark">
+                            <i class="bi bi-chat-left-dots"></i>
+                            <span>No remark available</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <ImagesArrayPreview
+        Images="@_previewImages"
+        StartIndex="_currentIndex"
+        Visible="_showImagePreview"
+        OnClose="CloseImage" />
+}
+
+
+@code
+{
+    [Parameter]
+    public AuditDetailDto? Server { get; set; } = default!;
+
+    private bool _showImagePreview;
+    private List<string>? _previewImages;
+    private int _currentIndex;
+
+    private void OpenImage(List<string> urls, int index)
+    {
+        _previewImages = urls;
+        _currentIndex = index;
+        _showImagePreview = true;
+    }
+
+    private void CloseImage()
+    {
+        _showImagePreview = false;
+        _previewImages = null;
+        _currentIndex = 0;
+    }
+}

@@ -1,0 +1,91 @@
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+<div class="form-layout">
+    <h5 class="mb-2">Create Cluster Form</h5>
+
+    <EditForm EditContext="_editContext">
+        <DataAnnotationsValidator/>
+
+        <div class="section-form">
+            <HxInputText
+                Label="Cluster ID"
+                @bind-Value="_clusterForm.Id" />
+
+            <HxInputText
+                Label="Cluster Name"
+                @bind-Value="_clusterForm.Name" />
+        </div>
+
+        <HxSelect TItem="string"
+            TValue="string"
+            Label="Region"
+            Data="_clusterForm.RegionOptions"
+            @bind-Value="_clusterForm.Region"
+            TextSelector="@(option => option)"
+            ValueSelector="@(option => option)"
+            Nullable="true"
+            NullText="- select region -"
+            NullDataText="Loading region..." />
+
+
+        <div class="d-flex justify-content-end">
+            <HxButton
+                Text="Create"
+                Color="ThemeColor.Primary"
+                OnValidClick="@ShowModalConfirmationAsync" />
+        </div>
+    </EditForm>
+</div>
+
+<HxModal Title="Confirmation"
+    @ref="_modalConfirmation"
+    Size="ModalSize.Regular"
+    Animated="true"
+    Centered="true">
+    <BodyTemplate>
+        <div class="review-body">
+            <div class="review-row">
+                <div class="review-label">Site Id</div>
+                <div class="review-value">
+                    @_clusterForm.Id
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Site Name</div>
+                <div class="review-value">
+                    @(_clusterForm.Name)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Region</div>
+                <div class="review-value">
+                    @(_clusterForm.Region)
+                </div>
+            </div
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <div class="modal-footer">
+            <HxCheckbox @bind-value="@_isConsent"
+                Text="I confirm the data is correct"/>
+
+            <HxButton Text="Confirm"
+                Enabled="@_isConsent"
+                Color="ThemeColor.Primary"
+                OnClick="CreateClusterAsync"/>
+        </div>
+    </FooterTemplate>
+</HxModal>
+
+@code
+{
+    private HxModal? _modalConfirmation;
+    private bool _isConsent = false;
+
+    private async Task ShowModalConfirmationAsync()
+    {
+        if (_modalConfirmation is not null)
+            await _modalConfirmation.ShowAsync();
+    }
+}

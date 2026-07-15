@@ -1,0 +1,235 @@
+.isp-card {
+    padding: 1rem;
+    border-radius: 15px;
+    background-color: #082B6C;
+    color: #ffffff;
+    margin-bottom: 1rem;
+}
+
+.isp-card h4 {
+    margin-bottom: 5px;
+}
+
+.isp-card span {
+    font-weight: 400;
+}
+
+.isp-card span em {
+    font-weight: 100;
+    font-size: 10pt;
+}
+
+.audit-badge-layout {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.device-badge-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.dashboard-badge-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: white;
+    border: 1px solid #eee;
+    transition: 0.2s;
+    cursor: pointer;
+    box-shadow: 2px 2px 8px 0px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-badge-label {
+    font-weight: 500;
+    font-size: 12pt;
+    color: #6b7280;
+    line-height: 1;
+}
+
+.badge-count {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.badge-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    font-size: 18px;
+}
+
+.chart-layout,
+.record-list-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.chart-card,
+.record-list-card {
+    padding: 14px;
+    border-radius: 12px;
+    background: white;
+    border: 1px solid #eee;
+    transition: 0.2s;
+    box-shadow: 2px 2px 8px 0px rgba(0, 0, 0, 0.2);
+}
+
+.chart-card h5 {
+    font-size: 14pt;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 10px;
+    justify-self: center;
+}
+
+.apexcharts-canvas {
+    position: relative;
+    direction: ltr !important;
+    user-select: none;
+    max-width: 353px !important;
+    max-height: 300px !important;
+}
+
+.card-title {
+    font-weight: 600;
+}
+
+.record-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.record-title {
+    font-weight: 500;
+    display: flex;
+    gap: 12px;
+}
+
+.record-title-tag {
+    color: #888;
+    font-size: 9pt;
+    font-weight: 300;
+    text-align: center;
+    line-height: 2;
+}
+
+.record-subtitle {
+    font-size: 12px;
+    color: #888;
+}
+
+.record-value {
+    font-weight: 600;
+}
+
+.record-percent {
+    font-size: 12px;
+    color: #28a745;
+}
+
+.audit-device-today-badge {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.audit-home-today {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.big-number {
+    font-size: 28px;
+    font-weight: bold;
+    color: #0d6efd;
+}
+
+.record-date {
+    font-size: 10pt;
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.card-odp {
+    border-left: 4px solid #0284c7;
+}
+.card-odp .big-number {
+    color: #0284c7;
+}
+.card-odp .badge-icon {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.card-odc {
+    border-left: 4px solid #7c3aed;
+}
+.card-odc .big-number {
+    color: #7c3aed;
+}
+.card-odc .badge-icon {
+    background: #f3e8ff;
+    color: #7c3aed;
+}
+
+.card-pole {
+    border-left: 4px solid #ea580c;
+}
+.card-pole .big-number {
+    color: #ea580c;
+}
+.card-pole .badge-icon {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.card-hp {
+    border-left: 4px solid #0284c7;
+}
+.card-hp .big-number {
+    color: #0284c7;
+}
+.card-hp .badge-icon {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.card-hc {
+    border-left: 4px solid #16a34a;
+}
+.card-hc .big-number {
+    color: #16a34a;
+}
+.card-hc .badge-icon {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.record-activity-list-card {
+    padding: 14px;
+    border-radius: 12px;
+    background: white;
+    border: 1px solid #eee;
+    transition: 0.2s;
+    box-shadow: 2px 2px 8px 0px rgba(0, 0, 0, 0.2);
+    height: 350px;
+    overflow-y: auto;
+}

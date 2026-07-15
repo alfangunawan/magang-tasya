@@ -1,0 +1,430 @@
+@using Persada.Pmo.ManagedService.Core.Extensions
+
+@inject IConfiguration Configuration
+
+@if(IsComponentReady())
+{
+    <div class="detail-card">
+
+        <div class="detail-header">
+
+            <div>
+                <div class="header-badge-row">
+
+                    <div class="detail-type">
+                        Key Checkout
+                    </div>
+
+                    <div class="status-badge @CheckoutOrder.Status">
+                        <i class="@GetStatusIcon(CheckoutOrder.Status) me-1"></i>
+                        @CheckoutOrder.Status
+                    </div>
+
+                </div>
+
+                <div class="detail-title-row">
+
+                    <h2 class="detail-title">
+                        @CheckoutOrder.CheckoutNumber
+                    </h2>
+
+                </div>
+
+                <div class="detail-subtitle">
+                    Requested at
+                    @CheckoutOrder.RequestedAt.ToString("dd MMM yyyy HH:mm")
+                </div>
+
+            </div>
+        </div>
+
+        <div class="detail-section">
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Site ID</span>
+                    <strong>@CheckoutOrder.SiteId</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Applicant</span>
+                    <strong>@CheckoutOrder.FullName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Site Name</span>
+                    <strong>@CheckoutOrder.SiteName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Email</span>
+                    <strong>@CheckoutOrder.Email</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Site Category</span>
+                    <strong>@CheckoutOrder.SiteCategory</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Phone Number</span>
+                    <strong>@CheckoutOrder.PhoneNumber</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Company</span>
+                    <strong>@CheckoutOrder.CompanyName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>NIK</span>
+                    <strong>@CheckoutOrder.Nik</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="section-header">
+                Schedule
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span>Estimated Date</span>
+                    <strong>@CheckoutOrder.GetEstimationDate()</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Actual Date</span>
+                    <strong>@CheckoutOrder.GetActualDate()</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="section-header">
+                Purpose Visit
+            </div>
+
+            <div class="detail-description">
+                @CheckoutOrder.PurposeVisit
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="section-header">
+                Supporting Documents
+            </div>
+
+            <div class="document-grid">
+
+                <img src="@GetImageUrl(CheckoutOrder.KtpPhoto)"
+                    class="document-image" />
+
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+            <div class="section-header">
+                Site Coordinator
+            </div>
+
+            <div class="coordinator-list">
+
+                @foreach (var coordinator in CheckoutOrder.SiteCoordinators)
+                {
+                    bool hasEmail =
+                        !string.IsNullOrWhiteSpace(coordinator.Email);
+
+                    bool hasPhone =
+                        !string.IsNullOrWhiteSpace(coordinator.PhoneNumber);
+
+                    <div class="coordinator-chip">
+
+                        <div class="coordinator-avatar">
+                            <i class="bi bi-person"></i>
+                        </div>
+
+                        <div class="coordinator-info">
+
+                            <div class="coordinator-name">
+                                @(string.IsNullOrWhiteSpace(coordinator.FullName)
+                                    ? "Unknown Coordinator"
+                                    : coordinator.FullName)
+                            </div>
+
+                            <div class="@(hasEmail
+                                ? "coordinator-email"
+                                : "coordinator-empty")">
+
+                                <i class="bi bi-envelope"></i>
+
+                                @(hasEmail
+                                    ? coordinator.Email
+                                    : "Email not available")
+
+                            </div>
+
+                            <div class="@(hasPhone
+                                ? "coordinator-phone"
+                                : "coordinator-empty")">
+
+                                <i class="bi bi-telephone"></i>
+
+                                @(hasPhone
+                                    ? coordinator.PhoneNumber
+                                    : "Phone number not available")
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        @if(_isDeveloper)
+        {
+            <div class="detail-action">
+
+                <div>
+
+                    <div class="action-title">
+                        Approval Action
+                    </div>
+
+                    <div class="action-subtitle">
+                        Review submitted key checkout request before approval.
+                    </div>
+
+                </div>
+
+                <div class="approval-actions">
+
+                    @if(CanRejectOrCancel())
+                    {
+                        <button class="action-btn danger"
+                            @onclick='() => ShowModalConfirmation("reject")'>
+
+                            <i class="bi bi-x-circle"></i>
+                            Reject
+                        </button>
+
+                        <button class="action-btn warning"
+                            @onclick='() => ShowModalConfirmation("cancel")'>
+
+                            <i class="bi bi-slash-circle"></i>
+                            Cancel
+                        </button>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <HxModal Title="@_modalTitle"
+        @ref="_modalConfirmation"
+        Size="ModalSize.Regular"
+        Centered="true"
+        Animated="true">
+
+        <BodyTemplate>
+
+            <div class="confirmation-modal">
+
+                <div class="confirmation-icon @GetConfirmationClass()">
+                    <i class="@GetConfirmationIcon()"></i>
+                </div>
+
+                <div class="confirmation-title">
+                    @GetConfirmationHeading()
+                </div>
+
+                <div class="confirmation-description">
+                    @GetConfirmationDescription()
+                </div>
+
+            </div>
+
+        </BodyTemplate>
+
+        <FooterTemplate>
+
+            <div class="confirmation-footer">
+
+                <button class="modal-btn secondary"
+                        @onclick="CloseModalConfirmationAsync">
+                    Close
+                </button>
+
+                <button class="modal-btn @GetConfirmationClass()"
+                        @onclick="OnSubmitConfirmationAsync">
+
+                    <i class="@GetConfirmationIcon()"></i>
+
+                    @GetConfirmationButtonText()
+                </button>
+
+            </div>
+
+        </FooterTemplate>
+
+    </HxModal>
+}
+
+@code{
+    private HxModal? _modalConfirmation;
+    private string? _confirmationType;
+    private string? _modalTitle;
+
+    public bool CanRejectOrCancel()
+        => CheckoutOrder.Status is "pending";
+
+    private string GetStatusIcon(string status)
+    {
+        return status.ToLowerInvariant() switch
+        {
+            "pending"   => "bi bi-clock-history",
+            "checkout"  => "bi bi-box-arrow-up-right",
+            "returned"  => "bi bi-arrow-return-left",
+            "rejected"  => "bi bi-x-circle",
+            "cancelled" => "bi bi-slash-circle",
+            _           => "bi bi-question-circle"
+        };
+    }
+
+    private string GetImageUrl(string fileName)
+    {
+        string host = Configuration["S3:ManagedService:Endpoint"]!;
+        string bucket = Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+            ? Configuration["S3:ManagedService:Bucket"]!
+            : Configuration["S3:ManagedService:BucketProdDebug"]!;
+
+        return $"https://{host}/{bucket}/{fileName}";
+    }
+
+    private async Task ShowModalConfirmation(string value)
+    {
+        if(_modalConfirmation is null)
+            return;
+
+        _confirmationType = value;
+        _modalTitle = GetConfirmationTitle();
+
+        await _modalConfirmation.ShowAsync();
+    }
+
+    private string GetConfirmationTitle()
+    {
+        return _confirmationType switch
+        {
+            "reject" => "Reject",
+            "cancel" => "Cancel",
+            "reopen" => "Reopen Request",
+            _ => "Confirmation"
+        };
+    }
+
+    private string GetConfirmationHeading()
+    {
+        return _confirmationType switch
+        {
+            "reject" => "Reject Checkout Request?",
+            "cancel" => "Cancel Checkout Request?",
+            "reopen" => "Reopen Checkout Request?",
+            _ => "Confirmation"
+        };
+    }
+
+    private string GetConfirmationDescription()
+    {
+        return _confirmationType switch
+        {
+            "reject" =>
+                "This action will reject the checkout request and prevent further processing.",
+
+            "cancel" =>
+                "This action will cancel the checkout request and mark it as inactive.",
+
+            "reopen" =>
+                "This action will reopen the request and allow further processing again.",
+
+            _ => "Please confirm this action."
+        };
+    }
+
+    private string GetConfirmationButtonText()
+    {
+        return _confirmationType switch
+        {
+            "reject" => "Reject Request",
+            "cancel" => "Cancel Request",
+            "reopen" => "Reopen Request",
+            _ => "Confirm"
+        };
+    }
+
+    private string GetConfirmationIcon()
+    {
+        return _confirmationType switch
+        {
+            "reject" => "bi bi-x-circle",
+            "cancel" => "bi bi-slash-circle",
+            "reopen" => "bi bi-arrow-clockwise",
+            _ => "bi bi-question-circle"
+        };
+    }
+
+    private string GetConfirmationClass()
+    {
+        return _confirmationType switch
+        {
+            "reject" => "danger",
+            "cancel" => "warning",
+            "reopen" => "primary",
+            _ => "secondary"
+        };
+    }
+
+    private async Task CloseModalConfirmationAsync()
+    {
+        if (_modalConfirmation is not null)
+        {
+            await _modalConfirmation.HideAsync();
+        }
+    }
+
+    private async Task OnSubmitConfirmationAsync()
+    {
+        switch (_confirmationType)
+        {
+            case "reject":
+                await RejectRequestAsync();
+                break;
+
+            case "cancel":
+                await CancelledRequestAsync();
+                break;
+
+            case "reopen":
+                // TODO: reopen logic
+                break;
+        }
+
+        await CloseModalConfirmationAsync();
+    }
+}

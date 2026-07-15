@@ -1,0 +1,276 @@
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Helpers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+
+@inject IConfiguration Configuration
+
+@if (PmSections == null || !PmSections.Any())
+{
+    <div class="pm-empty-state">
+        <i class="bi bi-clipboard-x empty-icon"></i>
+        <div class="empty-title">No Preventive Maintenance Data</div>
+        <div class="empty-desc">
+            There are no PM sections available for this task yet.
+        </div>
+    </div>
+}
+else
+{
+    @foreach (var pmSection in PmSections)
+    {
+        IReadOnlyList<MaintenanceDetailFlatDto> maintenanceDetails = pmSection
+            .GetMaintenanceDetails()
+            .Flatten();
+
+        <div class="accordion-custom">
+            <HxAccordion>
+                <HxAccordionItem CssClass="custom-accordion-item">
+                    <HeaderTemplate>
+                        <div class="card-header">
+
+                            <div class="pm-section-info">
+                                <div class="pm-section-title">
+                                    <div class="mb-1">
+                                        @pmSection.ScopeSection
+                                    </div>
+                                    <div class="progress-pm-section">
+                                        (@PmProgressResolver.ResolvePmSectionProgress(TaskDetail, pmSection))
+                                    </div>
+                                </div>
+
+                                <div class="pm-section-meta">
+                                    Created by <span class="fw-semibold">@pmSection.CreatedByFullName</span>
+                                    <span class="mx-1">•</span>
+                                    @pmSection.CreatedAt.ToJakartaTime().ToString("yyyy MMM dd HH:mm")
+                                </div>
+
+                                @{
+                                    var count = maintenanceDetails.Count();
+                                    var noun = count > 1 ? "steps" : "step";
+                                }
+                                <div class="text-muted fw-semibold" style="font-size: 11px;">(@count @noun)</div>
+                            </div>
+
+                            <span class="badge pm-status-badge @(GetBadgeStatus(pmSection.ApprovalStatus))">
+                                <i class="@GetStatusIcon(pmSection.ApprovalStatus)"></i>
+                                @pmSection.GetPmApprovalStatus()
+                            </span>
+
+                        </div>
+                    </HeaderTemplate>
+                    <BodyTemplate>
+                        <div class="card-body">
+
+                            @foreach (var detail in maintenanceDetails)
+                            {
+                                <div class="card pm-card mb-3">
+                                    <div class="card-body">
+
+                                        <div class="pm-meta">
+                                            <div class="pm-meta-block">
+                                                <div class="pm-meta-label">STEP</div>
+                                                <div class="pm-meta-value">@detail.Step</div>
+                                            </div>
+
+                                            <div class="pm-meta-block text-end">
+                                                <div class="pm-meta-label">CYCLE</div>
+                                                <div class="pm-meta-value">@detail.MaintenanceCycle Month</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="pm-divider"></div>
+
+                                        <div class="pm-report-list">
+
+                                            @if (detail.IsStepAvailable())
+                                            {
+                                                int index = 1;
+
+                                                foreach (var report in detail.Reports)
+                                                {
+                                                    <div class="pm-report-row">
+
+                                                        <div class="pm-report-label">
+                                                            Report @index
+                                                        </div>
+
+                                                        <div class="pm-report-value">
+
+                                                            @if (report.IsImage)
+                                                            {
+                                                                var url = GetImageUrl(report.Value);
+
+                                                                <button class="btn btn-sm btn-outline-primary"
+                                                                        @onclick="() => OpenImage(url)">
+                                                                    View
+                                                                </button>
+                                                            }
+                                                            else if (report.IsArrayImage)
+                                                            {
+                                                                <div class="pm-image-list">
+                                                                    @foreach (var item in report.GetArrayReport())
+                                                                    {
+                                                                        var url = GetImageUrl(item);
+
+                                                                        <button class="btn btn-sm btn-outline-primary"
+                                                                                @onclick="() => OpenImage(url)">
+                                                                            View
+                                                                        </button>
+                                                                    }
+                                                                </div>
+                                                            }
+                                                            else if (report.IsArrayText)
+                                                            {
+                                                                <ul class="pm-text-list">
+                                                                    @foreach (var item in report.GetArrayReport())
+                                                                    {
+                                                                        <div>@item</div>
+                                                                    }
+                                                                </ul>
+                                                            }
+                                                            else
+                                                            {
+                                                                @report.Value
+                                                            }
+
+                                                        </div>
+
+                                                    </div>
+
+                                                    index++;
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="pm-empty-inline">
+                                                    <i class="bi bi-info-circle"></i>
+                                                    <span>Not Available</span>
+                                                </div>
+                                            }
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+                    </BodyTemplate>
+                </HxAccordionItem>
+            </HxAccordion>
+            <div class="card-footer pm-footer">
+
+                @if (!string.IsNullOrWhiteSpace(pmSection.ApprovalRemark))
+                {
+                    <div class="pm-remark">
+                        <div class="pm-remark-label">
+                            Remark
+                        </div>
+                        <div class="pm-remark-text">
+                            @pmSection.ApprovalRemark
+                        </div>
+                    </div>
+                }else
+                {
+                    <div class="text-muted fst-italic">No Review Remark</div>
+                }
+
+                @if (pmSection.ReviewedAt is not null)
+                {
+                    <div class="pm-reviewed">
+                        <i class="bi bi-clock-history"></i>
+                        Reviewed at
+                        @pmSection.ReviewedAt.Value.ToJakartaTime().ToString("yyyy MMM dd HH:mm")
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (_showImageModal && !string.IsNullOrEmpty(_selectedImageUrl))
+        {
+            <div class="image-modal-overlay" @onclick="CloseImage">
+                <div class="image-modal" @onclick:stopPropagation>
+                    <button class="image-close" @onclick="CloseImage">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+
+                    <img src="@_selectedImageUrl" class="image-preview" />
+                </div>
+            </div>
+        }
+    }
+}
+
+@code
+{
+    private string? _selectedImageUrl;
+    private bool _showImageModal = false;
+
+    private string GetStatusReview(bool status)
+    {
+        return status ? "Approve" : "Reject";
+    }
+
+    private void ResetModalState()
+    {
+        _reviewPmForm = new ReviewPmForm();
+    }
+
+    private string GetImageUrl(string fileName)
+    {
+        string host = Configuration["S3:ManagedService:Endpoint"]!;
+        string bucket = Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+            ? Configuration["S3:ManagedService:Bucket"]!
+            : Configuration["S3:ManagedService:BucketProdDebug"]!;
+
+        return $"https://{host}/{bucket}/{fileName}";
+    }
+
+    private string GetBadgeStatus(string status)
+    {
+        switch (status)
+        {
+            case "approved":
+                return "bg-success";
+
+            case "pending":
+                return "bg-warning text-black";
+
+            case "rejected":
+                return "bg-danger";
+
+            default:
+                return "bg-secondary";
+        }
+    }
+
+    private string GetStatusIcon(string status)
+    {
+        return status switch
+        {
+            "approved" => "bi bi-check-circle",
+            "rejected" => "bi bi-x-circle",
+            "pending" => "bi bi-clock",
+            _ => "bi bi-circle"
+        };
+    }
+
+    private void OpenImage(string url)
+    {
+        _selectedImageUrl = url;
+        _showImageModal = true;
+
+        Console.WriteLine(url);
+    }
+
+    private void CloseImage()
+    {
+        _showImageModal = false;
+        _selectedImageUrl = null;
+    }
+}

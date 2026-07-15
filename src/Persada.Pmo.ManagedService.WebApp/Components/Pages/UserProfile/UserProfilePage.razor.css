@@ -1,0 +1,344 @@
+.profile-container {
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.profile-card {
+    width: 100%;
+    max-width: 760px;
+
+    position: relative;
+    overflow: hidden;
+
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px);
+
+    border-radius: 24px;
+    padding: 1.5rem;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: all 0.3s ease;
+    transition-delay: 0.05s;
+}
+
+.profile-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        rgba(255,255,255,0.25),
+        rgba(255,255,255,0.05)
+    );
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.35);
+    backdrop-filter: blur(10px);
+
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #374151;
+
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+.profile-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.profile-role {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.profile-divider {
+    height: 1px;
+    margin: 1.2rem 0;
+    background: rgba(255,255,255,0.3);
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.profile-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+
+    border: 1px solid rgba(255,255,255,0.3);
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeUp 0.4s ease forwards;
+    transition: all 0.2s ease;
+}
+
+.profile-item:hover {
+    background: rgba(255,255,255,0.35);
+    transform: translateY(-1px);
+}
+
+.profile-item span {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.profile-item strong {
+    font-size: 0.95rem;
+    color: #111827;
+    word-break: break-word;
+}
+
+.profile-item .active {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.profile-item .inactive {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    margin: 0.1rem;
+
+    border-radius: 999px;
+    font-size: 0.7rem;
+
+    background: rgba(255,255,255,0.4);
+    backdrop-filter: blur(6px);
+
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.loading {
+    text-align: center;
+    padding: 2rem;
+    color: #6b7280;
+}
+
+.profile-item:nth-child(1) { animation-delay: 0.05s; }
+.profile-item:nth-child(2) { animation-delay: 0.1s; }
+.profile-item:nth-child(3) { animation-delay: 0.15s; }
+.profile-item:nth-child(4) { animation-delay: 0.2s; }
+.profile-item:nth-child(5) { animation-delay: 0.25s; }
+.profile-item:nth-child(6) { animation-delay: 0.3s; }
+.profile-item:nth-child(7) { animation-delay: 0.35s; }
+.profile-item:nth-child(8) { animation-delay: 0.4s; }
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 640px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        padding: 1rem;
+    }
+}
+
+.settings-container {
+    display: flex;
+    justify-content: center;
+}
+
+.settings-card {
+    width: 100%;
+    max-width: 760px;
+
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+
+    border-radius: 20px;
+    padding: 1.5rem;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.5);
+
+    animation: fadeInUp 0.4s ease;
+}
+
+.card-header {
+    margin-bottom: 1.25rem;
+}
+
+.card-header .title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.card-header .subtitle {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.validation-group {
+    font-size: 0.8rem;
+    color: #dc2626;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.card-actions {
+    margin-top: 1.5rem;
+}
+
+.password-toggle {
+    backdrop-filter: blur(6px);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.access-group-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+}
+
+.access-group-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    white-space: nowrap;
+}
+
+.profile-permission {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem 1rem 1.5rem 1rem;
+    border: 1px solid #e8e8e8;
+    background: #fbfbfb;
+    border-radius: 10px;
+}
+
+.permission-header {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+
+    font-size: .9rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.permission-header i {
+    color: #6366f1;
+}
+
+.permission-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.permission-badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: .45rem .8rem;
+
+    border-radius: 999px;
+
+    font-size: .75rem;
+    font-weight: 500;
+
+    background: rgba(99, 102, 241, .08);
+    color: #4f46e5;
+
+    border: 1px solid rgba(99, 102, 241, .15);
+
+    transition: all .2s ease;
+}
+
+.permission-badge:hover {
+    transform: translateY(-1px);
+
+    background: rgba(99, 102, 241, .12);
+    border-color: rgba(99, 102, 241, .25);
+}
+
+.permission-empty {
+    padding: 1rem;
+
+    text-align: center;
+    font-size: .85rem;
+
+    color: #6b7280;
+
+    border-radius: 12px;
+
+    background: rgba(255,255,255,.25);
+    border: 1px dashed rgba(255,255,255,.35);
+}

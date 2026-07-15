@@ -1,0 +1,179 @@
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Common
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms.Filter
+
+<div>
+    <HxButton Text="Generate Full Report"
+        Color="ThemeColor.Success"
+        Icon="BootstrapIcon.FileEarmarkSpreadsheetFill"
+        OnClick="GetPmReportMatrixAsync"
+        Enabled="@Enabled"/>
+
+    <HxButton Text="Generate Punchlist Report"
+        Color="ThemeColor.Success"
+        Icon="BootstrapIcon.FileEarmarkSpreadsheetFill"
+        OnClick="GetPunchlistReportAsync"
+        Enabled="@Enabled" />
+</div>
+
+@code
+{
+    [Parameter] public TaskFormFilter? TaskFormFilter { get; set; }
+    [Parameter] public bool Enabled { get; set; }
+
+    [Inject] IJSRuntime JS { get; set; } = default!;
+    [Inject] PreventiveMaintenanceHandler PmHandler { get; init; } = default!;
+    [Inject] TaskHandler TaskHandler { get; set; } = default!;
+    [Inject] PreventiveMaintenanceXlsxReportService XlsxReportService { get; set; } = default!;
+
+    private Dictionary<string, PmChecklistDto[]> _pmChecklists = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetPmChecklistsAsync();
+    }
+
+    private async Task GetPmReportMatrixAsync()
+    {
+        if (TaskFormFilter is null)
+            return;
+
+        TaskFilter filter = TaskFormFilter.GetTaskFilter(
+            FilterTaskType.PreventiveMaintenance
+        );
+
+        Either<IError, PagedResult<TaskDetailDto>> getTaskDetails =
+            await TaskHandler.GetTaskDetailsAsync(
+                filter: filter,
+                skip: 0,
+                take: int.MaxValue);
+
+        IReadOnlyList<TaskDetailDto> taskDetails = [];
+        List<PmPerTaskDto> pmPerTasks = [];
+
+        getTaskDetails.Match(
+            onSuccess: pagedResult =>
+            {
+                taskDetails = pagedResult.Items;
+            },
+            onError: error =>
+            {
+
+            });
+
+        foreach (TaskDetailDto task in taskDetails)
+        {
+            Either<IError, IReadOnlyList<PmSectionDto>> getPms = await PmHandler
+                .GetPreventiveMaintenanceByTaskIdAsync(task.Id);
+
+            getPms.Match(
+                onSuccess: pms =>
+                {
+                    pmPerTasks.Add(new PmPerTaskDto(task, pms));
+                },
+                onError: error =>
+                {
+
+                });
+        }
+
+        byte[] report = XlsxReportService.GenerateMatrixReport(pmPerTasks, _pmChecklists);
+
+        DateTime? dateFrom = TaskFormFilter.CreatedAtRange.StartDate;
+        DateTime? dateTo = TaskFormFilter.CreatedAtRange.EndDate;
+        string generatedAt = DateTimeOffset.UtcNow.ToJakartaTime().ToString("yyyyMMdd-HHmm");
+
+        string dateRange = (dateFrom.HasValue && dateTo.HasValue)
+            ? $"{dateFrom.Value:dd-MM-yyyy} to {dateTo.Value:dd-MM-yyyy}"
+            : generatedAt;
+
+        await JS.DownloadExcelAsync(report, $"PM Report {dateRange}.xlsx");
+    }
+
+    private async Task GetPunchlistReportAsync()
+    {
+        if (TaskFormFilter is null)
+            return;
+
+        TaskFilter filter = TaskFormFilter.GetTaskFilter(
+            FilterTaskType.PreventiveMaintenance
+        );
+
+        Either<IError, PagedResult<TaskDetailDto>> getTaskDetails =
+            await TaskHandler.GetTaskDetailsAsync(
+                filter: filter,
+                skip: 0,
+                take: int.MaxValue);
+
+        IReadOnlyList<TaskDetailDto> taskDetails = [];
+        List<PmPerTaskDto> pmPerTasks = [];
+
+        getTaskDetails.Match(
+            onSuccess: pagedResult =>
+            {
+                taskDetails = pagedResult.Items;
+            },
+            onError: error =>
+            {
+
+            });
+
+        foreach (TaskDetailDto task in taskDetails)
+        {
+            Either<IError, IReadOnlyList<PmSectionDto>> getPms = await PmHandler
+                .GetPreventiveMaintenanceByTaskIdAsync(task.Id);
+
+            getPms.Match(
+                onSuccess: pms =>
+                {
+                    pmPerTasks.Add(new PmPerTaskDto(task, pms));
+                },
+                onError: error =>
+                {
+
+                });
+        }
+
+        byte[] report = XlsxReportService.GeneratePunchlistReport(pmPerTasks, _pmChecklists);
+
+        DateTime? dateFrom = TaskFormFilter.CreatedAtRange.StartDate;
+        DateTime? dateTo = TaskFormFilter.CreatedAtRange.EndDate;
+        string generatedAt = DateTimeOffset.UtcNow.ToJakartaTime().ToString("yyyyMMdd-HHmm");
+
+        string dateRange = (dateFrom.HasValue && dateTo.HasValue)
+            ? $"{dateFrom.Value:dd-MM-yyyy} to {dateTo.Value:dd-MM-yyyy}"
+            : generatedAt;
+
+        await JS.DownloadExcelAsync(report, $"PM Punchlist Report {dateRange}.xlsx");
+    }
+
+    private async Task GetPmChecklistsAsync()
+    {
+        PmChecklistFilter filter = new PmChecklistFilter(
+            ScopeSection: null,
+            MaintenanceCycle: null);
+
+        Either<IError, IReadOnlyList<PmChecklistDto>> result = await PmHandler
+            .GetPmChecklistAsync(filter);
+
+        result.Match(
+            onSuccess: checklists =>
+            {
+                _pmChecklists = checklists
+                    .GroupBy(x => x.ScopeSection)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.ToArray()
+                    );
+            },
+            onError: error => { });
+    }
+}

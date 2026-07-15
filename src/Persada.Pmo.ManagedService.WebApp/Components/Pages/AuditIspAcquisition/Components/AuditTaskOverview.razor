@@ -1,0 +1,639 @@
+@using System.Globalization
+@using AliasTopan.EitherPattern
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.AuditIspAcquisition.Components
+@using Persada.Pmo.ManagedService.WebApp.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms.Filter
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+@if (TaskDetail is not null)
+{
+    <div class="task-card">
+
+        <div class="task-header">
+            <div>
+                <div class="task-title">@TaskDetail.Title</div>
+                <div class="task-meta d-flex gap-2 align-items-center">
+                    <span>Task #@TaskDetail.Id</span>
+
+                    <button class="copy-btn" @onclick="CopyTaskIdAsync" title="Copy">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+
+                    @if(_copyLabelStatus)
+                    {
+                        <div class="copy-status">
+                            Copied!
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div>
+                <HxButton Text="Export Report"
+                    Icon="BootstrapIcon.Download"
+                    Color="ThemeColor.Primary"
+                    OnClick="@GetAuditDetailsAsync" />
+
+                <AuthorizeView Policy="@RbacPolicy.RoleDeveloper">
+                    <Authorized>
+                    <HxButton Text="@GetActionText()"
+                        Color="@GetActionColor()"
+                        OnClick="@ShowManageTaskModalAsync" />
+                    </Authorized>
+                </AuthorizeView>
+            </div>
+        </div>
+
+        <div class="task-grid">
+
+            <div style="display: grid;">
+                <label>Priority</label>
+                <div class="priority-badge @TaskDetail.Priority?.ToLower()">
+                    <i class="bi bi-bar-chart-fill priority-icon"></i>
+                    <span>@TaskDetail.Priority</span>
+                </div>
+            </div>
+
+            <div>
+                <label>Status</label>
+                <div class="value">@TaskDetail.Status</div>
+            </div>
+
+            <div>
+                <label>Due Date</label>
+                <div class="value">@TaskDetail.DueDate</div>
+            </div>
+
+            <div>
+                <label>Assigned By</label>
+                <div class="value">@TaskDetail.AssignedByFullName</div>
+            </div>
+
+            <div>
+                <label>Updated At</label>
+                <div class="value">@TaskDetail.UpdatedAt.ToJakartaTimeFormatted()</div>
+            </div>
+
+        </div>
+
+        <div class="task-desc">
+            @TaskDetail.Description
+        </div>
+
+    </div>
+
+    <div class="device-badge-layout">
+
+        <div class="badge-card @(IsActive("ALL"))">
+            <div class="badge-icon">
+                <i class="bi bi-grid"></i>
+            </div>
+            <div class="badge-content">
+                <div class="badge-count">@CountAll</div>
+                <div class="badge-label">Total Device</div>
+            </div>
+        </div>
+
+        <div class="badge-card olt @(IsActive("OLT"))">
+            <div class="badge-icon">
+                <i class="bi bi-router"></i>
+            </div>
+            <div class="badge-content">
+                <div class="badge-count">@CountOlt</div>
+                <div class="badge-label">OLT</div>
+            </div>
+        </div>
+
+        <div class="badge-card pole @(IsActive("POLE"))">
+            <div class="badge-icon">
+                <i class="bi bi-broadcast-pin"></i>
+            </div>
+            <div class="badge-content">
+                <div class="badge-count">@CountPole</div>
+                <div class="badge-label">Pole</div>
+            </div>
+        </div>
+
+        <div class="badge-card odc @(IsActive("ODC"))">
+            <div class="badge-icon">
+                <i class="bi bi-hdd-rack"></i>
+            </div>
+            <div class="badge-content">
+                <div class="badge-count">@CountOdc</div>
+                <div class="badge-label">ODC</div>
+            </div>
+        </div>
+
+        <div class="badge-card odp @(IsActive("ODP"))">
+            <div class="badge-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <div class="badge-content">
+                <div class="badge-count">@CountOdp</div>
+                <div class="badge-label">ODP</div>
+            </div>
+        </div>
+
+    </div>
+
+    <IspAcquisitionDashboardComponent TaskDetail="TaskDetail"
+        DeviceAudits="DeviceAudits"/>
+
+    <div class="filter-device">
+        <HxInputText Value="@_deviceAuditFilterForm.FilterDeviceName"
+            ValueExpression="() => _deviceAuditFilterForm.FilterDeviceName"
+            ValueChanged="OnFilterChanged"
+            AdditionalAttributes="@(new Dictionary<string, object>
+            {
+                ["oninput"] = EventCallback.Factory.Create<ChangeEventArgs>(this, HandleInput)
+            })">
+            <LabelTemplate>
+                <i class="bi bi-search"></i>
+                Search Device
+            </LabelTemplate>
+        </HxInputText>
+
+        <HxRadioButtonList
+            TItem="string"
+            TValue="string"
+            @bind-Value="_deviceAuditFilterForm.FilterDeviceCategory"
+            Data="_deviceAuditFilterForm.DeviceCategory"
+            Inline="true"
+            AutoSort="false"
+            ItemTextSelector="@(option => option)"
+            ItemValueSelector="@(option => option)"
+            RenderMode="RadioButtonListRenderMode.ButtonGroup"
+            Color="ThemeColor.Secondary"
+			Outline="true">
+            <LabelTemplate>
+                <i class="bi bi-box-seam"></i>
+                Device Category
+            </LabelTemplate>
+        </HxRadioButtonList>
+    </div>
+}
+
+<div class="audit-list">
+    @foreach (DeviceAuditDetailDto audit in GetFilteredAudits())
+    {
+        <div class="audit-card"
+            role="button"
+            @onclick="() => _showModalAudit(audit)"
+            @onclick:stopPropagation>
+            <div class="audit-header">
+                <div class="d-flex gap-3 align-items-start">
+
+                    <div class="device-icon @GetDeviceColor(audit)">
+                        <i class="bi @GetDeviceIcon(audit)"></i>
+                    </div>
+
+                    <div>
+                        <div class="device-name">@audit.DeviceName</div>
+
+                        <div class="device-meta d-flex align-items-center gap-2">
+                            @audit.CreatedByName • @audit.CreatedAt.ToJakartaTimeFormatted()
+                        </div>
+                    </div>
+                </div>
+
+                <a href="@audit.GetGoogleMapsUrl()" target="_blank" class="map-link">
+                    <i class="bi bi-geo-alt"></i>
+                </a>
+            </div>
+
+            <hr>
+
+            <div class="dependency-list">
+                @if (audit.DeviceDependencies?.Any() == true)
+                {
+                    @foreach (var device in audit.DeviceDependencies)
+                    {
+                        <span class="dependency-chip">
+                            @device.Dependency.DeviceCategory : @device.Dependency.DeviceName
+                        </span>
+                    }
+                }
+                else
+                {
+                    <em class="text-muted small ">No dependency</em>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<HxModal Title="Audit Detail"
+    @ref="_modalAudit"
+    Size="ModalSize.ExtraLarge"
+    Centered="true"
+    Animated="true">
+    <BodyTemplate>
+        <a class="inspect-card-lite" href="@GetInspectUrl(_selectedDevice!.Id)" target="_blank">
+
+            <div class="inspect-card-text">
+                <div class="inspect-card-title">
+                    See detailed device audit
+                </div>
+
+                <div class="inspect-card-sub">
+                    Open full inspection page
+                </div>
+            </div>
+
+            <div class="inspect-card-action">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+
+        </a>
+
+        <div class="audit-card">
+            <div class="audit-header">
+                <div class="d-flex gap-3 align-items-start">
+
+                    <div class="device-icon @GetDeviceColor(_selectedDevice!)">
+                        <i class="bi @GetDeviceIcon(_selectedDevice!)"></i>
+                    </div>
+
+                    <div>
+                        <div class="device-name">@_selectedDevice!.DeviceName</div>
+
+                        <div class="device-meta d-flex align-items-center gap-2">
+                            @_selectedDevice!.CreatedByName • @_selectedDevice!.CreatedAt.ToJakartaTimeFormatted()
+                        </div>
+                    </div>
+                </div>
+
+                <a href="@_selectedDevice!.GetGoogleMapsUrl()" target="_blank" class="map-link">
+                    <i class="bi bi-geo-alt"></i>
+                </a>
+            </div>
+
+            <div class="dependency-list">
+                @if (_selectedDevice!.DeviceDependencies?.Any() == true)
+                {
+                    @foreach (var device in _selectedDevice!.DeviceDependencies)
+                    {
+                        <span class="dependency-chip">
+                            @device.Dependency.DeviceCategory : @device.Dependency.DeviceName
+                        </span>
+                    }
+                }
+                else
+                {
+                    <em class="text-muted small ">No dependency</em>
+                }
+            </div>
+        </div>
+
+        <div class="audit-body">
+
+            @if(_selectedDevice!.IsOlt)
+            {
+                <OltAuditView Olt="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+            @if(_selectedDevice!.IsPole)
+            {
+                <PoleAuditView Pole="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+            @if(_selectedDevice!.IsOdc)
+            {
+                <OdcAuditView Odc="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+            @if(_selectedDevice!.IsOdp)
+            {
+                <OdpAuditView Odp="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+            @if(_selectedDevice!.IsRouter)
+            {
+                <RouterAuditView Router="@_selectedDevice!.GetAuditDetails()"/>
+            }
+
+            @if(_selectedDevice!.IsSwitch)
+            {
+                <SwitchAuditView Switch="@_selectedDevice!.GetAuditDetails()"/>
+            }
+
+            @if(_selectedDevice!.IsServer)
+            {
+                <ServerAuditView Server="@_selectedDevice!.GetAuditDetails()"/>
+            }
+
+            @if(_selectedDevice!.IsOther)
+            {
+                <OtherDeviceAuditView Device="@_selectedDevice!.GetAuditDetails()"/>
+            }
+
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <div class="kv-right mt-2 w-100">
+            <span>Audit ID: @_selectedDevice?.Id</span>
+
+            <button class="copy-btn" @onclick="CopyAuditIdAsync" title="Copy">
+                <i class="bi bi-clipboard"></i>
+            </button>
+
+            @if(_copyLabelStatus)
+            {
+                <div class="copy-status">
+                    Copied!
+                </div>
+            }
+        </div>
+    </FooterTemplate>
+</HxModal>
+
+<HxModal Title="@GetManageTaskTitle()"
+    @ref="_manageTaskModal"
+    Size="ModalSize.Regular"
+    Centered="true"
+    Animated="true">
+
+    <BodyTemplate>
+        <div class="d-flex align-items-center gap-2">
+            <i class="@GetActionIcon()"></i>
+            <span>@GetModalMessage()</span>
+        </div>
+    </BodyTemplate>
+
+    <FooterTemplate>
+        <div class="d-flex justify-content-end gap-2 w-100">
+
+            <HxButton Text="Cancel"
+                Color="ThemeColor.Secondary"
+                OnClick="@HideManageTaskModalAsync" />
+
+            <HxButton Text="@GetActionText()"
+                Color="@GetActionColor()"
+                OnClick="@HandleActionAsync" />
+
+        </div>
+    </FooterTemplate>
+
+</HxModal>
+
+
+@code
+{
+    [Inject] IConfiguration Configuration { get; set; } = default!;
+    [Inject] IJSRuntime JS { get; set; } = default!;
+    [Inject] AuditIspAcquisitionReportService ReportService { get; set; } = default!;
+    [Inject] IspAcquisitionHandler IspAcquisitionHandler { get; set; } = default!;
+    [Inject] TaskHandler TaskHandler { get; init; } = default!;
+
+    [Parameter] public TaskDetailDto? TaskDetail { get; set; }
+    [Parameter] public IReadOnlyList<DeviceAuditDetailDto> DeviceAudits { get; set; } = [];
+    [Parameter] public HxGrid<TaskDetailDto>? Grid { get; set; }
+
+    private HxModal? _manageTaskModal;
+    private HxModal? _modalAudit;
+    private DeviceAuditDetailDto? _selectedDevice;
+    private DeviceAuditFilterForm _deviceAuditFilterForm = new();
+
+    private bool _copyLabelStatus = false;
+
+    private int CountAll => DeviceAudits.Count;
+    private int CountOdp => DeviceAudits.Count(x => x.IsOdp);
+    private int CountOdc => DeviceAudits.Count(x => x.IsOdc);
+    private int CountOlt => DeviceAudits.Count(x => x.IsOlt);
+    private int CountPole => DeviceAudits.Count(x => x.IsPole);
+
+    protected override async Task OnInitializedAsync()
+    {
+
+    }
+
+    private DeviceAuditDetailDto[] GetFilteredAudits()
+    {
+        return DeviceAudits.Where(audit =>
+        {
+            bool matchName = string.IsNullOrWhiteSpace(_deviceAuditFilterForm.FilterDeviceName) ||
+                (audit.DeviceName?.Contains(_deviceAuditFilterForm.FilterDeviceName, StringComparison.OrdinalIgnoreCase) ?? false);
+
+            bool matchCategory = _deviceAuditFilterForm.FilterDeviceCategory == "ALL" ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "ODP" && audit.IsOdp) ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "ROUTER" && audit.IsRouter) ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "SERVER" && audit.IsServer) ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "SWITCH" && audit.IsSwitch) ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "ODC" && audit.IsOdc) ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "OLT" && audit.IsOlt) ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "POLE" && audit.IsPole) ||
+                (_deviceAuditFilterForm.FilterDeviceCategory == "OTHER" &&
+                    !audit.IsOdp && !audit.IsOdc && !audit.IsOlt && !audit.IsPole &&
+                    !audit.IsRouter && !audit.IsServer && !audit.IsSwitch);
+
+            return matchName && matchCategory;
+        })
+        .ToArray();
+    }
+
+    private async Task HandleInput(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString();
+
+        _deviceAuditFilterForm.FilterDeviceName = value;
+
+        OnFilterChanged(value!);
+    }
+
+    private async Task GetAuditDetailsAsync()
+    {
+        if (TaskDetail is null)
+            return;
+
+        Either<IError, IReadOnlyList<DeviceAuditDetailDto>> result = await IspAcquisitionHandler
+            .GetDeviceAuditsByTaskIdAsync(TaskDetail.Id);
+
+        result.Match(
+            onSuccess: async audits =>
+            {
+                byte[] report = ReportService.GenerateDeviceAuditReport(audits);
+                string filename = $"Audit Report {TaskDetail.IspName} ({TaskDetail.IspAcquisitionAreaName})";
+
+                await JS.DownloadExcelAsync(report, $"{filename}.xlsx");
+            },
+            onError: error =>
+            {
+
+            });
+    }
+
+    public string GetPhotoUrl(string filename)
+    {
+        var hostname = Configuration["S3:IspAcquisition:Endpoint"]!;
+        var bucket = Configuration["S3:IspAcquisition:Bucket"]!;
+
+        return $"https://{hostname}/{bucket}/{filename}";
+    }
+
+    private void OnFilterChanged(string value)
+    {
+        _deviceAuditFilterForm.FilterDeviceName = value;
+    }
+
+    private async Task _showModalAudit(DeviceAuditDetailDto dto)
+    {
+        _selectedDevice = dto;
+        _modalAudit?.ShowAsync();
+    }
+
+    private string GetDeviceIcon(DeviceAuditDetailDto? device)
+    {
+        if (device is null)
+            return "bi-cpu";
+
+        if (device.IsOlt) return "bi-router";
+        if (device.IsPole) return "bi-broadcast-pin";
+        if (device.IsOdc) return "bi-hdd-rack";
+        if (device.IsOdp) return "bi-diagram-3";
+
+        return "bi-cpu";
+    }
+
+    private string GetDeviceColor(DeviceAuditDetailDto? device)
+    {
+        if (device is null)
+            return "device-default";
+
+        if (device.IsOlt) return "device-olt";
+        if (device.IsPole) return "device-pole";
+        if (device.IsOdc) return "device-odc";
+        if (device.IsOdp) return "device-odp";
+
+        return "device-default";
+    }
+
+    private string IsActive(string category)
+    {
+        return _deviceAuditFilterForm.FilterDeviceCategory == category ? "active" : "";
+    }
+
+    private string GetActionText()
+    {
+        if (TaskDetail is null)
+            return string.Empty;
+
+        return TaskDetail.IsTaskInProgress
+            ? "Close Task"
+            : "Reopen Task";
+    }
+
+    private string GetActionIcon()
+    {
+        if (TaskDetail is null)
+            return string.Empty;
+
+        return TaskDetail.IsTaskInProgress
+            ? "bi bi-check-circle"
+            : "bi bi-arrow-counterclockwise";
+    }
+
+    private ThemeColor GetActionColor()
+    {
+        if (TaskDetail is null)
+            return ThemeColor.None;
+
+        return TaskDetail.IsTaskInProgress
+            ? ThemeColor.Danger
+            : ThemeColor.Success;
+    }
+
+    private string GetManageTaskTitle()
+    {
+        if (TaskDetail is null)
+            return string.Empty;
+
+        return TaskDetail.IsTaskInProgress
+            ? "Close Task"
+            : "Reopen Task";
+    }
+
+    private string GetModalMessage()
+    {
+        if (TaskDetail is null)
+            return string.Empty;
+
+        return TaskDetail.IsTaskInProgress
+            ? "Are you sure you want to close this task?"
+            : "Are you sure you want to reopen this task?";
+    }
+
+    private async Task HandleActionAsync()
+    {
+        if (TaskDetail!.IsTaskInProgress)
+            await CloseTaskAsync();
+        else
+            await ReopenTaskAsync();
+
+        await HideManageTaskModalAsync();
+    }
+
+    private async Task ShowManageTaskModalAsync()
+    {
+        if (_manageTaskModal is not null)
+            await _manageTaskModal.ShowAsync();
+    }
+
+    private async Task HideManageTaskModalAsync()
+    {
+        if (_manageTaskModal is not null)
+            await _manageTaskModal.HideAsync();
+    }
+
+    private async Task CloseTaskAsync()
+    {
+        if (TaskDetail is null)
+            return;
+
+        await TaskHandler.CompleteTaskAsync(TaskDetail.Id);
+
+        if (Grid != null)
+            await Grid.RefreshDataAsync();
+    }
+
+    private async Task ReopenTaskAsync()
+    {
+        if (TaskDetail is null)
+            return;
+
+        await TaskHandler.ReopenTaskAsync(TaskDetail.Id);
+
+        if (Grid != null)
+            await Grid.RefreshDataAsync();
+    }
+
+    private string GetInspectUrl(Guid id)
+        => $"/audit/isp-acquisition/inspect/{id}";
+
+    private async Task CopyAuditIdAsync()
+    {
+        _copyLabelStatus = true;
+        StateHasChanged();
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _selectedDevice?.Id.ToString());
+
+        await Task.Delay(1500);
+        _copyLabelStatus = false;
+        StateHasChanged();
+    }
+
+    private async Task CopyTaskIdAsync()
+    {
+        _copyLabelStatus = true;
+        StateHasChanged();
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", TaskDetail?.Id.ToString());
+
+        await Task.Delay(1500);
+        _copyLabelStatus = false;
+        StateHasChanged();
+    }
+}

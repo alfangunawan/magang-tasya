@@ -1,0 +1,19 @@
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+Role check: @_role
+
+@code
+{
+    [Inject] WhoIAm WhoIAm { get; init; } = default!;
+
+    private string? _role;
+
+    protected override async Task OnInitializedAsync()
+    {
+        bool amIDeveloper = await WhoIAm.AmIDeveloper();
+
+        _role = amIDeveloper
+            ? "I am developer"
+            : "I am not a developer";
+    }
+}

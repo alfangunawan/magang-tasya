@@ -1,0 +1,96 @@
+@page "/permit"
+
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.Permit.TabPanels
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Permit</PageTitle>
+
+<RequireAuth Redirect=true>
+    <HxTabPanel InitialActiveTabId="@_initTab" NavVariant="NavVariant.Pills">
+
+        <HxTab Id="List">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-list-task"></i>
+                        <span class="nav-title-menu">Permit List</span>
+                    </div>
+
+                    <div class="nav-desc">
+                        Review, manage, and process all site permit requests.
+                    </div>
+                </div>
+            </TitleTemplate>
+
+            <Content>
+                <PermitListTabPanel HasElevatedPrivilege="@_hasElevatedPrivilege"/>
+            </Content>
+        </HxTab>
+
+        <HxTab Id="Request">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-clipboard"></i>
+                        <span class="nav-title-menu">Request</span>
+                    </div>
+
+                    <div class="nav-desc">
+                        Submit a new site permit request.
+                    </div>
+                </div>
+            </TitleTemplate>
+
+            <Content>
+                <PermitRequestTabPanel/>
+            </Content>
+        </HxTab>
+
+        @* <HxTab Id="View">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-search"></i>
+                        <span class="nav-title-menu">View Request</span>
+                    </div>
+
+                    <div class="nav-desc">
+                        Search and track submitted permit requests.
+                    </div>
+                </div>
+            </TitleTemplate>
+
+            <Content>
+                <PermitViewTabPanel/>
+            </Content>
+        </HxTab> *@
+
+    </HxTabPanel>
+</RequireAuth>
+
+
+
+@code {
+
+    [Inject] WhoIAm WhoIAm { get; set; } = default!;
+
+    private bool _hasElevatedPrivilege = false;
+    private string _initTab = "List";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Guid userId = await WhoIAm.GetUserAccountIdAsync();
+
+        Task<bool>[] tasks = new[]
+        {
+            WhoIAm.AmIDeveloper(),
+            WhoIAm.AmIManager(),
+            WhoIAm.AmIAdmin()
+        };
+
+        bool[] results = await Task.WhenAll(tasks);
+
+        _hasElevatedPrivilege = results.Any(access => access);
+    }
+}

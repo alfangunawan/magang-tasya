@@ -1,0 +1,42 @@
+@using Persada.Pmo.ManagedService.WebApp.Security
+@inherits LayoutComponentBase
+
+<div class="page-header">
+    <a href="/profile-page">
+        <div class="user-menu">
+            <div class="user-info">
+                <span class="user-name"><span class="user-role">(@_userRole)</span> @_fullName</span>
+                <span class="user-email">@_userEmail</span>
+            </div>
+
+            <div class="user-avatar">
+                <i class="bi bi-person-circle"></i>
+            </div>
+        </div>
+    </a>
+</div>
+
+@code
+{
+    [Inject] WhoIAm WhoIAm { get; set; } = default!;
+    [Inject] IJSRuntime JS { get; set; } = default!;
+
+    private string? _fullName;
+    private string? _userRole;
+    private string? _userEmail;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _fullName = await WhoIAm.GetMyNameAsync();
+        _userRole = await WhoIAm.GetMyRoleAsync();
+        _userEmail = await WhoIAm.GetMyEmailAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("initHeaderScroll");
+        }
+    }
+}

@@ -1,0 +1,23 @@
+﻿@page "/"
+
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
+<PageTitle>Home</PageTitle>
+
+@code
+{
+    [Inject] AuthenticationStateProvider AuthStateProvider { get; init; } = default!;
+    [Inject] NavigationManager NavManager { get; init; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthenticationState? authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        ClaimsPrincipal? user = authState.User;
+
+        if (user?.Identity is null || !user.Identity.IsAuthenticated)
+            NavManager.NavigateTo("/login", replace: true);
+        else
+            NavManager.NavigateTo("/dashboard", replace: true);
+    }
+}

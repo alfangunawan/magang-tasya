@@ -1,0 +1,44 @@
+.status-badge i{
+    font-size: 10pt;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-expired {
+    background: #475569;
+    color: #f1f5f9;
+}
+
+.status-invalid {
+    background: #000000;
+    color: #f1f5f9;
+}
+
+.status-default {
+    background: #f1f5f9;
+    color: #475569;
+}

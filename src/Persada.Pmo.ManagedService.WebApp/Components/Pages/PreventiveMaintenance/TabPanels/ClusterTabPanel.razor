@@ -1,0 +1,157 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.PreventiveMaintenance.Components
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<h3 class="mb-0">Cluster</h3>
+<div style="color: #bbbbbb; margin-bottom: 15px;">Manage cluster data</div>
+
+<div class="d-flex justify-content-between align-items-start">
+    <div class="d-flex gap-3 align-items-center mb-2">
+        <HxButton Color="ThemeColor.Primary"
+            Text="Filter Data"
+            OnClick="ShowModalFilterAsync"
+            Icon="BootstrapIcon.Funnel"/>
+
+        <div class="text-muted" style="font-size: 11pt;">
+            Filter data for Cluster
+        </div>
+    </div>
+
+    <AuthorizeView Policy="@RbacPolicy.CanManageMaster">
+        <Authorized>
+            <HxButton Color="ThemeColor.Success"
+                Enabled="true"
+                Text="Add new Cluster"
+                OnClick="ToggleCreateClusterForm"
+                Icon="BootstrapIcon.PlusCircle"/>
+        </Authorized>
+        <NotAuthorized>
+            <HxButton Color="ThemeColor.Success"
+                Enabled="false"
+                Text="Add new Cluster"
+                Icon="BootstrapIcon.PlusCircle"/>
+        </NotAuthorized>
+    </AuthorizeView>
+
+
+</div>
+
+@if(_createClusterForm)
+{
+    <CreateCluster/>
+}
+
+<HxGrid TItem="Cluster"
+    @ref="_grid"
+    DataProvider="GetClusterGridData"
+    SelectedDataItem="@_selectedCluster"
+    SelectedDataItemChanged="@OnSelectedCluster"
+    PageSize="_pageSize"
+    Responsive="true">
+    <Columns>
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Cluster ID"
+            ItemTextSelector="x => x.Id">
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Cluster Name"
+            ItemTextSelector="x => x.Name">
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Region"
+            ItemTextSelector="x => x.Region">
+        </HxGridColumn>
+    </Columns>
+    <PaginationTemplate Context="pagination">
+		@{
+			int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+			int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+			int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+		}
+		<div class="row">
+			<div class="col d-flex gap-2 align-items-center">
+				Rows per page:
+                <HxSelect @bind-Value="@_pageSize"
+                    Data="_pageSizes"
+                    Nullable="false"
+                    AutoSort="false"
+                    InputSize="InputSize.Small" />
+			</div>
+			<div class="col d-flex justify-content-center align-items-center">
+				Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+			</div>
+			<div class="col d-flex align-items-center justify-content-end">
+				<HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+			</div>
+		</div>
+	</PaginationTemplate>
+</HxGrid>
+
+<br>
+
+<HxModal Title="Filter"
+    @ref="_modalFilter"
+    Size="ModalSize.Regular"
+    Animated="true"
+    Centered="true">
+    <BodyTemplate>
+        <HxInputText Label="Filter by cluster Id"
+            Value="@_clusterFilterForm.Id"
+            ValueChanged="OnSearchClusterIdChangedAsync"
+            ValueExpression="() => _clusterFilterForm.Id"
+            CssClass="mb-2"/>
+
+        <HxInputText Label="Filter by cluster name"
+            Value="@_clusterFilterForm.Name"
+            ValueChanged="OnSearchClusterNameChangedAsync"
+            ValueExpression="() => _clusterFilterForm.Name"
+            CssClass="mb-2"/>
+
+        <HxSelect TItem="string"
+            TValue="string"
+            Label="Filter by region"
+            AutoSort="false"
+            Data="_clusterFilterForm.RegionOptions"
+            Value="_clusterFilterForm.Region"
+            ValueChanged="OnSearchRegionChangedAsync"
+            ValueExpression="() => _clusterFilterForm.Region"
+            TextSelector="@(option => option)"
+            ValueSelector="@(option => option)"
+            Nullable="true"
+            NullText="-select region-"
+            NullDataText="Loading region..." />
+
+    </BodyTemplate>
+    <FooterTemplate>
+        <HxButton Text="Reset Filter"
+            Color="ThemeColor.Danger"
+            OnClick="ResetFilterAsync"/>
+    </FooterTemplate>
+</HxModal>
+
+@code
+{
+    private HxModal? _modalFilter;
+    private bool _createClusterForm = false;
+
+    private async Task ShowModalFilterAsync()
+    {
+        if(_modalFilter is not null)
+          await _modalFilter.ShowAsync();
+    }
+
+    private void ToggleCreateClusterForm()
+        => _createClusterForm = !_createClusterForm;
+}

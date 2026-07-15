@@ -1,0 +1,9 @@
+@inject NavigationManager NavManager
+
+@code
+{
+    protected override void OnInitialized()
+    {
+        NavManager.NavigateTo("/logout", forceLoad: true);
+    }
+}

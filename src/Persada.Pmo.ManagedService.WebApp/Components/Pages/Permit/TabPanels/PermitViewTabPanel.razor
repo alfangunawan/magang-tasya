@@ -1,0 +1,102 @@
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.Permit.Components
+<div class="lookup-card">
+
+    <div class="lookup-header">
+        <div>
+            <h3>Cari Detail Permit</h3>
+            <p>Cari berdasarkan email dan nomor permit</p>
+        </div>
+    </div>
+
+    <div class="lookup-form">
+
+        <div class="input-card">
+            <HxInputText
+                Label="Nomor Permit"
+                CssClass="input-text-custom"
+                ValidationMessageMode="ValidationMessageMode.Regular"
+                @bind-Value="_permitNumber"
+                Placeholder="Masukkan nomor permit" />
+
+                @if (_hasSearched && string.IsNullOrWhiteSpace(_permitNumber))
+                {
+                    <div class="validation-message">
+                        Nomor permit wajib diisi.
+                    </div>
+                }
+        </div>
+
+        <div class="button-wrapper">
+            <HxButton
+                Text="Lihat Detail"
+                Icon="BootstrapIcon.Search"
+                Color="ThemeColor.Primary"
+                CssClass="lookup-button"
+                OnClick="OnClick"/>
+        </div>
+
+    </div>
+
+</div>
+
+@if (_hasSearched && _permitDetail is null)
+{
+    <div class="empty-state">
+
+        <div class="empty-icon">
+            <i class="bi bi-search"></i>
+        </div>
+
+        <h3>Permintaan Tidak Ditemukan</h3>
+
+        <p>
+            Kami tidak dapat menemukan permintaan key checkout
+            yang sesuai dengan email dan nomor permit yang diberikan.
+        </p>
+
+        <div class="empty-hint">
+            <i class="bi bi-info-circle"></i>
+            Pastikan informasi yang dimasukkan sudah benar.
+        </div>
+
+    </div>
+}
+else if(_permitDetail is not null)
+{
+    <div class="result-header">
+
+        <div class="result-header-content">
+
+            <div class="result-icon">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+
+            <div style="line-height: normal;">
+                <h4 class="result-title">
+                    Detail Informasi Permit
+                </h4>
+
+                <div class="result-subtitle">
+                    Berikut detail lengkap permit berdasarkan data pencarian.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <PermitDetailViewer PermitDetail="_permitDetail" />
+}
+
+<br>
+
+@code{
+    private async Task OnClick()
+    {
+        _hasSearched = true;
+
+        if(_permitNumber.IsNotEmptyString())
+            await GetSitePermitDetailAsync();
+    }
+}

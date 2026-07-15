@@ -1,0 +1,334 @@
+@page "/profile-page"
+@rendermode InteractiveServer
+
+@inject IConfiguration Configuration
+
+@using System.Globalization;
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Profile</PageTitle>
+
+@if (_userAccount is null || string.IsNullOrEmpty(_userAccount.FullName))
+{
+    <div class="loading">Loading profile...</div>
+}
+else
+{
+    <div class="profile-container">
+
+        <div class="profile-card">
+
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    @_userAccount.FullName?.Substring(0,1)
+                </div>
+
+                <div class="profile-main">
+                    <div class="profile-name">@_userAccount.FullName</div>
+                    <div class="profile-role">@_userAccount.Role</div>
+                </div>
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-grid">
+
+                <div class="profile-item">
+                    <span>Email</span>
+                    <strong>@_userAccount.Email</strong>
+                </div>
+
+                <div class="profile-item">
+                    <span>Phone Number</span>
+                    <strong>
+                        @(_userAccount.PhoneNumber.IsNotEmptyString() 
+                            ? _userAccount.PhoneNumber
+                            : "-")
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <span>Role</span>
+                    <strong>@FormatRole(_userAccount.Role)</strong>
+                </div>
+
+                <div class="profile-item">
+                    <span>Status</span>
+                    <strong class="@(_userAccount.IsActive ? "active" : "inactive")">
+                        @(_userAccount.IsActive ? "Active" : "Inactive")
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <span>Access Groups</span>
+                    <strong>
+                        @if (_userAccount.AccessGroups?.Any() == true)
+                        {
+                            <div class="access-group-list">
+                                @foreach (var group in _userAccount.AccessGroups)
+                                {
+                                    <span class="access-group-badge">@group</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <span>Created At</span>
+                    <strong>
+                        @(_userAccount.CreatedAt == default
+                            ? "-"
+                            : _userAccount.CreatedAt.ToJakartaTimeFormatted())
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <span>Last Logged</span>
+                    <strong>
+                        @(_userAccount.LastLoggedAt is null
+                            ? "-"
+                            : _userAccount.LastLoggedAt.Value.ToJakartaTimeFormatted())
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-permission">
+
+                <div class="permission-header">
+                    <span>Permissions</span>
+                </div>
+
+                @if (_userAccount.Permissions?.Any() == true)
+                {
+                    <div class="permission-list">
+                        @foreach (var permission in _userAccount.Permissions.OrderBy(x => x))
+                        {
+                            <span class="permission-badge">
+                                @FormatPermission(permission)
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="permission-empty">
+                        No permissions assigned
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @* //TODO: enable later *@
+    @if(Configuration["ASPNETCORE_ENVIRONMENT"] == "Development")
+    {
+        <div class="settings-container">
+            <div class="settings-card">
+                <EditForm EditContext="_editContext">
+                    <DataAnnotationsValidator/>
+
+                    <div class="card-header">
+                        <div class="title">Change Password</div>
+                        <div class="subtitle">
+                            Update your password to keep your account secure
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        <HxInputText Label="Current Password"
+                            @bind-Value="_PasswordForm.CurrentPassword"
+                            Type="InputTextTypePassword"
+                            ValidationMessageMode="ValidationMessageMode.None">
+                            <InputGroupEndTemplate>
+                                <HxButton CssClass="password-toggle"
+                                    Outline="true"
+                                    Color="ThemeColor.Light"
+                                    Icon="ToggleShowPasswordIcon"
+                                    OnClick="ShowCurrentPassword" />
+                            </InputGroupEndTemplate>
+                        </HxInputText>
+
+                        <HxInputText Label="New Password"
+                            @bind-Value="_PasswordForm.NewPassword"
+                            Type="InputTextTypeNewPassword"
+                            ValidationMessageMode="ValidationMessageMode.None">
+                            <InputGroupEndTemplate>
+                                <HxButton CssClass="password-toggle"
+                                    Outline="true"
+                                    Color="ThemeColor.Light"
+                                    Icon="ToggleShowNewPasswordIcon"
+                                    OnClick="ShowNewPassword" />
+                            </InputGroupEndTemplate>
+                        </HxInputText>
+
+                        <HxInputText Label="Confirm Password"
+                            @bind-Value="_PasswordForm.ConfirmPassword"
+                            Type="InputTextTypeNewPassword"
+                            ValidationMessageMode="ValidationMessageMode.None">
+                            <InputGroupEndTemplate>
+                                <HxButton CssClass="password-toggle"
+                                    Outline="true"
+                                    Color="ThemeColor.Light"
+                                    Icon="ToggleShowNewPasswordIcon"
+                                    OnClick="ShowNewPassword" />
+                            </InputGroupEndTemplate>
+                        </HxInputText>
+
+                        @if(_isSubmitted)
+                        {
+                            <div class="validation-group">
+                                <HxValidationMessage For="() => _PasswordForm.CurrentPassword" />
+                                <HxValidationMessage For="() => _PasswordForm.NewPassword" />
+                                <HxValidationMessage For="() => _PasswordForm.ConfirmPassword" />
+                                <HxValidationMessage For="() => _PasswordForm.IsProperNewPassword" />
+                            </div>
+                        }
+
+                        <div class="card-actions">
+                            <HxButton Text="@(_isLoading ? "Processing..." : "Change Password")"
+                                Enabled="!_isLoading"
+                                Color="ThemeColor.Primary"
+                                OnValidClick="ShowModalConfirmAsync"
+                                OnInvalidClick="OnInvalidClick"
+                                Icon="BootstrapIcon.ShieldLock"/>
+                        </div>
+
+                    </div>
+
+                </EditForm>
+            </div>
+
+        </div>
+    }
+
+    <HxModal Title="Confirmation"
+        Centered="true"
+        @ref="_modalConfirmation"
+        Size="ModalSize.Regular">
+        <BodyTemplate>
+            <div class="px-3 d-flex justify-content-center text-center">
+                <span>
+                    <strong>Are you sure you want to change your password?</strong>
+                    <br />
+                    <small class="text-muted">
+                        Once changed, you will be required to use the new password for all future logins.
+                    </small>
+                </span>
+            </div>
+        </BodyTemplate>
+        <FooterTemplate>
+            <div class="p-3 d-flex justify-content-end gap-2">
+                <HxButton
+                    Text="Cancel"
+                    Color="ThemeColor.Secondary"
+                    OnClick="@CloseModalConfirm" />
+
+                <HxButton
+                    Text="Change Password"
+                    Color="ThemeColor.Danger"
+                    OnClick="@ConfirmChangePasswordAsync" />
+            </div>
+        </FooterTemplate>
+    </HxModal>
+}
+
+@code {
+    [Inject] WhoIAm WhoIAm { get; set; } = default!;
+    [Inject] UserAccountHandler userAccountHandler { get; set; } = default!;
+
+    private UserAccount _userAccount = new();
+    private string? _email;
+
+    private HxModal? _modalConfirmation;
+    private bool _showCurrentPassword = false;
+    private bool _showNewPassword = false;
+    private bool _isValid;
+    private bool _isSubmitted = false;
+    private bool _isLoading;
+
+    private string GetAccountCreatedAt()
+        => _userAccount.CreatedAt.ToJakartaTimeFormatted();
+
+    private string GetAccountLastLoggedIn()
+        => _userAccount.LastLoggedAt is not null
+            ? _userAccount.LastLoggedAt.Value.ToJakartaTimeFormatted()
+            : "-";
+
+    string FormatRole(string role) =>
+        role.ToLower() switch
+        {
+            "supervisor" => "Supervisor",
+            "admin" => "Administrator",
+            "manager" => "Manager",
+            "technician" => "Technician",
+            _ => role
+        };
+
+    BootstrapIcon ToggleShowPasswordIcon => _showCurrentPassword
+        ? BootstrapIcon.EyeSlash
+        : BootstrapIcon.Eye;
+
+    InputType InputTextTypePassword => _showCurrentPassword
+        ? InputType.Text
+        : InputType.Password;
+
+    BootstrapIcon ToggleShowNewPasswordIcon => _showNewPassword
+        ? BootstrapIcon.EyeSlash
+        : BootstrapIcon.Eye;
+
+    InputType InputTextTypeNewPassword => _showNewPassword
+        ? InputType.Text
+        : InputType.Password;
+
+    private void ShowCurrentPassword()
+        => _showCurrentPassword = !_showCurrentPassword;
+
+    private void ShowNewPassword()
+        => _showNewPassword = !_showNewPassword;
+
+    private async Task ShowModalConfirmAsync()
+        => _modalConfirmation?.ShowAsync();
+
+    private async Task CloseModalConfirm()
+        => _modalConfirmation?.HideAsync();
+
+    private void OnInvalidClick()
+    {
+        _isSubmitted = true;
+    }
+
+    private void ResetModal()
+    {
+        _modalConfirmation?.HideAsync();
+        _isSubmitted = false;
+    }
+
+    private string FormatPermission(string permission)
+    {
+        if (string.IsNullOrWhiteSpace(permission))
+            return "-";
+
+        permission = permission.Replace("_", " ");
+
+        permission = System.Text.RegularExpressions.Regex
+            .Replace(permission, "([a-z])([A-Z])", "$1 $2");
+
+        return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(
+            permission.ToLowerInvariant());
+    }
+}

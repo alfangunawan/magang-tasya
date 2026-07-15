@@ -1,0 +1,221 @@
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+<div class="form-layout">
+    <h5 class="mb-2">Create Site Form</h5>
+
+    <EditForm EditContext="_editContext">
+        <DataAnnotationsValidator/>
+
+        <div class="section-form">
+            <HxInputText Label="Site Id" @bind-Value="_siteForm.Id" />
+            <HxAutosuggest TItem="Cluster"
+                TValue="string"
+                Label="Cluster"
+                DataProvider="ProvideSuggestions"
+                @bind-Value="_siteForm.ClusterId"
+                TextSelector="@(option => option.Name)"
+                ValueSelector="@(option => option.Id)"
+                ItemFromValueResolver="ResolveClusterFromValue">
+                <EmptyTemplate>
+                    <span class="p-2">Couldn't find any matching cluster</span>
+                </EmptyTemplate>
+            </HxAutosuggest>
+        </div>
+
+        <div class="section-form">
+            <HxInputText
+                Label="Site Name"
+                @bind-Value="_siteForm.Name" />
+
+            <HxInputText
+                Label="Site Category"
+                @bind-Value="_siteForm.SiteCategory" />
+
+            <HxInputText
+                Label="Site type"
+                @bind-Value="_siteForm.SiteType" />
+        </div>
+
+        <br>
+
+        <div class="section-form">
+            <HxInputText
+                Label="Tlp Id (optional)"
+                @bind-Value="_siteForm.TlpId" />
+
+            <HxInputText
+                Label="Tlp Name (optional)"
+                @bind-Value="_siteForm.TlpName" />
+        </div>
+
+        <div class="section-form">
+            <HxInputText
+                Label="Daop KAI"
+                @bind-Value="_siteForm.DaopKai" />
+
+            <HxInputText
+                Label="Address"
+                @bind-Value="_siteForm.Address" />
+        </div>
+
+        <div class="latlong-input">
+            <HxInputNumber
+                Label="Latitude"
+                @bind-Value="_siteForm.Latitude"
+                Decimals="8"
+                Min="-90"
+                Max="90" />
+
+            <HxInputNumber
+                Label="Longitude"
+                @bind-Value="_siteForm.Longitude"
+                Decimals="8"
+                Min="-180"
+                Max="180" />
+        </div>
+
+        <div class="group-item">
+            <div class="map-container">
+                <iframe
+                    width="100%"
+                    height="300"
+                    style="border:0"
+                    loading="lazy"
+                    allowfullscreen
+                    src="@_siteForm.GetGoogleMapsEmbed()">
+                </iframe>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <HxButton
+                Text="Create"
+                Color="ThemeColor.Primary"
+                OnValidClick="@ShowModalConfirmationAsync" />
+        </div>
+    </EditForm>
+</div>
+
+<HxModal Title="Confirmation"
+    @ref="_modalConfirmation"
+    Size="ModalSize.Regular"
+    Animated="true"
+    Centered="true">
+    <BodyTemplate>
+        <div class="review-body">
+            <div class="review-row">
+                <div class="review-label">Site Id</div>
+                <div class="review-value">
+                    @_siteForm.Id
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Site Name</div>
+                <div class="review-value">
+                    @(_siteForm.Name)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Site Category</div>
+                <div class="review-value">
+                    @(_siteForm.SiteCategory)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Site Type</div>
+                <div class="review-value">
+                    @(_siteForm.SiteType)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Tlp Id</div>
+                <div class="review-value">
+                    @(_siteForm.TlpId)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Tlp Name</div>
+                <div class="review-value">
+                    @(_siteForm.TlpName)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Daop KAI</div>
+                <div class="review-value">
+                    @(_siteForm.DaopKai)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Address</div>
+                <div class="review-value">
+                    @(_siteForm.Address)
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Cluster</div>
+                <div class="review-value">
+                    @(_siteForm.ClusterId)
+                </div>
+            </div>
+
+            <div class="latlong-input" style="margin-bottom: 0;">
+                <div>
+                    <div class="review-label">Latitude</div>
+                    <div class="review-value latlong">
+                        @_siteForm.Latitude
+                    </div>
+                </div>
+
+                <div>
+                    <div class="review-label">Longitude</div>
+                    <div class="review-value latlong">
+                        @_siteForm.Longitude
+                    </div>
+                </div>
+            </div>
+
+            <div class="group-item">
+                <div class="map-container">
+                    <iframe
+                        width="100%"
+                        height="300"
+                        style="border:0"
+                        loading="lazy"
+                        allowfullscreen
+                        src="@_siteForm.GetGoogleMapsEmbed()">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <div class="modal-footer">
+            <HxCheckbox @bind-value="@_isConsent"
+                Text="I confirm the data is correct"/>
+
+            <HxButton Text="Confirm"
+                Enabled="@_isConsent"
+                Color="ThemeColor.Primary"
+                OnClick="CreateSiteAsync"/>
+        </div>
+    </FooterTemplate>
+</HxModal>
+
+@code
+{
+    private HxModal? _modalConfirmation;
+    private bool _isConsent = false;
+
+    private async Task ShowModalConfirmationAsync()
+    {
+        if (_modalConfirmation is not null)
+            await _modalConfirmation.ShowAsync();
+    }
+}

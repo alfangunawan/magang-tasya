@@ -1,0 +1,23 @@
+@if (Visible && !string.IsNullOrWhiteSpace(Image))
+{
+    <div class="image-preview-overlay" @onclick="CloseAsync">
+        <div class="image-preview-content" @onclick:stopPropagation>
+
+            <button class="close-btn" @onclick="CloseAsync">×</button>
+
+            <img src="@Image" class="preview-img" />
+
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Image { get; set; }
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private async Task CloseAsync()
+    {
+        await OnClose.InvokeAsync();
+    }
+}

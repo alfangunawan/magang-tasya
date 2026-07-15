@@ -1,0 +1,632 @@
+@rendermode InteractiveServer
+
+@using AliasTopan.EitherPattern
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Repositories
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<AuthorizeView Context="authState"  Policy="@RbacPolicy.CanCreateTask">
+    <Authorized>
+
+        <HxSearchBox DataProvider="SitesProviderResults"
+            Label="Site Id"
+            TItem="SiteSnippetDto"
+            ItemTitleSelector="site => site.SiteId"
+            ItemSubtitleSelector="site => GetSiteSubtitle(site)"
+            Placeholder="Search"
+            OnItemSelected="OnSiteSelectedAsync"
+            OnTextQueryTriggered="OnSiteQueryTriggered">
+            <DefaultContentTemplate>
+                <div class="p-2 text-muted">Search sites...</div>
+            </DefaultContentTemplate>
+            <NotFoundTemplate>
+                <div class="small py-2 px-3 text-muted">No sites found...</div>
+            </NotFoundTemplate>
+        </HxSearchBox>
+
+        <br>
+
+        @if(_selectedSite is null)
+        {
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <div class="empty-title">
+                    Select a Site to Create Task
+                </div>
+
+                <div class="empty-description">
+                    Search and select a site ID above to view the site details and create a preventive maintenance task.
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <div class="detail-site">
+
+                <h4 class="text-muted mb-3">Site Information</h4>
+
+                <div class="detail-grid">
+                    <div class="left-detail">
+                        <div class="group-item">
+                            <div class="item">Site Status</div>
+                            <div class="value status">
+                                <span class="status-circle @(GetStatusClass(_selectedSite.SiteStatus))"></span>
+                                @_selectedSite.GetSiteStatusToString()
+                            </div>
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Site ID</div>
+                            <div class="value">@_selectedSite.SiteId</div>
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Site Name</div>
+                            <div class="value">@_selectedSite.SiteName</div>
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Site Category</div>
+                            <div class="value">@_selectedSite.SiteCategory</div>
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Site Type</div>
+                            <div class="value">@_selectedSite.SiteType</div>
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Cluster Name</div>
+                            <div class="value">@_selectedSite.ClusterName</div>
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Region</div>
+                            <div class="value">@_selectedSite.Region</div>
+                        </div>
+                    </div>
+
+                    <div class="group-item">
+                        <div class="item">Coordinate</div>
+                        <a
+                            href="@_selectedSite.GetGoogleMapsUrl()"
+                            class="value">@_selectedSite.GetCoordinate()
+                        </a>
+
+                        @if (_selectedSite?.Latitude != null && _selectedSite?.Longitude != null)
+                        {
+                            <div class="map-container">
+                                <iframe
+                                    width="100%"
+                                    height="200"
+                                    style="border:0"
+                                    loading="lazy"
+                                    allowfullscreen
+                                    src="@_selectedSite.GetGoogleMapsEmbed()">
+                                </iframe>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="detail-grid">
+                    <div class="group-item">
+                        <div class="item">Manager</div>
+                        <div class="value status">@_selectedSite?.GetName(_selectedSite.SiteManagerName)</div>
+                    </div>
+
+                    <div class="group-item">
+                        <div class="item">Ops Lead</div>
+                        <div class="value status">@_selectedSite?.GetName(_selectedSite.OpsLeaderName)</div>
+                    </div>
+
+                    <div class="group-item">
+                        <div class="item">Supervisor</div>
+                        <div class="value status">@_selectedSite?.GetName(_selectedSite.SpvName)</div>
+                    </div>
+                </div>
+
+                <br>
+
+                <div class="detail-grid">
+                    <div class="group-item">
+                        <div class="item">Field Maintenance 1</div>
+                        <div class="value status">@_selectedSite?.GetName(_selectedSite.Fm1Name)</div>
+                    </div>
+
+                    <div class="group-item">
+                        <div class="item">Field Maintenance 2</div>
+                        <div class="value status">@_selectedSite?.GetName(_selectedSite.Fm2Name)</div>
+                    </div>
+                </div>
+            </div>
+
+            <br>
+
+            <EditForm EditContext="@_editContext">
+            <DataAnnotationsValidator />
+                <div class="create-task-form">
+                    <div class="left-content">
+                        <h4 class="text-muted mb-3">Create Task</h4>
+
+                            <div class="form-section">
+                                <h4 class="section-title">Task Information</h4>
+
+                                <HxFormValue Label="Site Id"
+                                    Value="@_createPmTaskForm.SiteId" />
+
+                                <div class="input-type">
+                                    <HxSelect TItem="string"
+                                        TValue="string"
+                                        Label="Task Type"
+                                        Data="CreatePmTaskForm.TaskTypeOptions"
+                                        AutoSort="false"
+                                        @bind-Value="_createPmTaskForm.SelectedTaskType"
+                                        TextSelector="@(taskType => taskType)"
+                                        ValueSelector="@(taskType => taskType)"
+                                        NullText="- Select Task Type -"
+                                        ValidationMessageMode="ValidationMessageMode.None" />
+
+                                    <HxSelect TItem="string"
+                                        TValue="string"
+                                        Label="Cycle"
+                                        Data="CreatePmTaskForm.CycleOptions"
+                                        AutoSort="false"
+                                        @bind-Value="_createPmTaskForm.SelectedPmCycle"
+                                        TextSelector="@(pmCycle => pmCycle)"
+                                        ValueSelector="@(pmCycle => pmCycle)"
+                                        NullText="- Select Cycle -"
+                                        ValidationMessageMode="ValidationMessageMode.None" />
+                                </div>
+
+                                <HxSelect TItem="string"
+                                    TValue="string"
+                                    Label="Task Priority"
+                                    Data="CreatePmTaskForm.TaskPriorityOptions"
+                                    AutoSort="false"
+                                    @bind-Value="_createPmTaskForm.Priority"
+                                    TextSelector="@(taskPriority => taskPriority)"
+                                    ValueSelector="@(taskPriority => taskPriority)"
+                                    ValidationMessageMode="ValidationMessageMode.None"
+                                    NullText="- Select Task Priority -" />
+                            </div>
+
+
+                            <div class="form-section">
+                                <h4 class="section-title">Task Detail</h4>
+
+                                <HxInputText Label="Title"
+                                    CssClass="input-text-custom"
+                                    @bind-Value="_createPmTaskForm.Title"
+                                    ValidationMessageMode="ValidationMessageMode.None"/>
+
+                                <HxInputTextArea Label="Description"
+                                    CssClass="input-text-custom"
+                                    @bind-Value="_createPmTaskForm.Description"
+                                    ValidationMessageMode="ValidationMessageMode.None"/>
+
+                                <HxInputTextArea Label="Special Instruction"
+                                    CssClass="input-text-custom"
+                                    @bind-Value="_createPmTaskForm.SpecialInstructions" />
+
+                                <HxInputDate Label="Due Date"
+                                    CssClass="input-text-custom"
+                                    @bind-Value="_createPmTaskForm.DueDate"
+                                    CalendarDateCustomizationProvider="GetDueDateConstraint"
+                                    ValidationMessageMode="ValidationMessageMode.None"
+                                    CalendarIcon="BootstrapIcon.Calendar"/>
+                            </div>
+
+
+                            <div class="form-section">
+                                <h4 class="section-title">Assign To</h4>
+
+                                <div class="row g-4">
+
+                                    <div class="col-md-6">
+                                        <HxSearchBox DataProvider="FmsProviderResults"
+                                            Label="Field Maintenance Engineer"
+                                            TItem="SiteMemberDto"
+                                            ItemTitleSelector="fm => fm.FullName"
+                                            ItemSubtitleSelector="fm => fm.Role"
+                                            Placeholder="Search"
+                                            OnItemSelected="OnFmSelectedAsync" />
+
+                                        <h6 class="assign-subtitle">FM</h6>
+
+                                        <HxValidationMessage For="() => _createPmTaskForm.NumberOfAssignedTo" />
+
+                                        @foreach (var fm in _createPmTaskForm.AssignedTo)
+                                        {
+                                            <div class="assigned-item">
+                                                <span>@fm.Value</span>
+
+                                                <HxButton Icon="BootstrapIcon.Trash"
+                                                    Color="ThemeColor.Danger"
+                                                    Size="ButtonSize.Small"
+                                                    OnClick="@(() => _createPmTaskForm.RemoveAssignedTo(fm.Key))" />
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <HxSearchBox DataProvider="SpvsProviderResults"
+                                            Label="Supervisor"
+                                            TItem="SiteMemberDto"
+                                            ItemTitleSelector="spv => spv.FullName"
+                                            ItemSubtitleSelector="spv => spv.Role"
+                                            Placeholder="Search"
+                                            OnItemSelected="OnSpvSelectedAsync" />
+
+                                        <h6 class="assign-subtitle">Supervisor</h6>
+
+                                        <HxValidationMessage For="() => _createPmTaskForm.NumberOfDelegatedSpvTo" />
+
+                                        @foreach (var spv in _createPmTaskForm.DelegatedSpvTo)
+                                        {
+                                            <div class="assigned-item">
+                                                <span>@spv.Value</span>
+
+                                                <HxButton Icon="BootstrapIcon.Trash"
+                                                    Color="ThemeColor.Danger"
+                                                    Size="ButtonSize.Small"
+                                                    OnClick="@(() => _createPmTaskForm.RemoveDelegatedSpvTo(spv.Key))" />
+                                            </div>
+                                        }
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="submit-wrapper">
+                                <HxButton Text="Create Task"
+                                    Color="ThemeColor.Primary"
+                                    CssClass="submit-btn"
+                                    OnValidClick="@ShowConfirmationModal"/>
+                            </div>
+
+                    </div>
+
+                    <div class="right-content">
+                        <div class="review-form-card">
+                            <div class="review-section">
+                                <div class="review-title">Task Review</div>
+
+                                <div class="group-value">
+                                    <div class="label">Task Type</div>
+                                    <div class="value">@DisplayValue(_createPmTaskForm.TaskType)
+                                        @if(_createPmTaskForm.TaskType is null)
+                                        {
+                                            <HxValidationMessage For="() => _createPmTaskForm.TaskType"/>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="group-value">
+                                    <div class="label">Priority</div>
+                                    <div class="value">
+                                        <span class="priority-badge @GetPriorityClass(_createPmTaskForm.Priority)">
+                                            @GetPriorityValue(_createPmTaskForm.Priority)
+                                            <HxValidationMessage For="() => _createPmTaskForm.Priority"/>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="group-value">
+                                    <div class="label">Title</div>
+                                    <div class="value">@DisplayValue(_createPmTaskForm.Title)
+                                        <HxValidationMessage For="() => _createPmTaskForm.Title"/>
+                                    </div>
+                                </div>
+
+                                <div class="group-value">
+                                    <div class="label">Description</div>
+                                    <div class="value">@DisplayValue(_createPmTaskForm.Description)
+                                        <HxValidationMessage For="() => _createPmTaskForm.Description"/>
+                                    </div>
+                                </div>
+
+                                <div class="group-value">
+                                    <div class="label">Special Instruction</div>
+                                    <div class="value">@DisplayValue(_createPmTaskForm.SpecialInstructions)</div>
+                                </div>
+
+                                <div class="group-value">
+                                    <div class="label">Due Date</div>
+                                        <div class="value">
+                                            @(_createPmTaskForm.DueDate == default
+                                                ? "-"
+                                                : _createPmTaskForm.DueDate.ToString("dd MMM yyyy"))
+                                                <HxValidationMessage For="() => _createPmTaskForm.DueDate"/>
+                                        </div>
+                                    </div>
+                            </div>
+
+                            <div class="review-section">
+                                <div class="review-title">Assigned To</div>
+
+                                <div class="group-value">
+                                    <div class="label">Supervisor</div>
+                                    <div class="value assigned-list">
+                                        @if(!_createPmTaskForm.DelegatedSpvTo.Any())
+                                        {
+                                            <span class="empty-value">-</span>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var fm in _createPmTaskForm.DelegatedSpvTo)
+                                            {
+                                                <div class="assigned-pill">
+                                                    @fm.Value
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="group-value">
+                                    <div class="label">Field Maintenance</div>
+                                    <div class="value assigned-list">
+                                        @if(!_createPmTaskForm.AssignedTo.Any())
+                                        {
+                                            <span class="empty-value">-</span>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var fm in _createPmTaskForm.AssignedTo)
+                                            {
+                                                <div class="assigned-pill">
+                                                    @fm.Value
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <HxModal @ref="_confirmationModal" Title="Confirm Task Creation" Size="ModalSize.Large">
+                    <BodyTemplate>
+
+                        <div class="confirm-container">
+
+                            <div class="confirm-header">
+                                <i class="bi bi-exclamation-circle confirm-icon"></i>
+                                <div>
+                                    <div class="confirm-title">Create Preventive Maintenance Task</div>
+                                    <div class="confirm-subtitle">
+                                        Please review the information below before creating the task.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="confirm-section">
+
+                                <div class="confirm-grid">
+
+                                    <div class="confirm-item">
+                                        <div class="label">Side ID</div>
+                                        <div class="value">@DisplayValue(_createPmTaskForm.SiteId)</div>
+                                    </div>
+
+                                    <div class="confirm-item">
+                                        <div class="label">Side Name</div>
+                                        <div class="value">@DisplayValue(_selectedSite?.SiteName)</div>
+                                    </div>
+
+                                    <div class="confirm-item">
+                                        <div class="label">Site Region</div>
+                                        <div class="value">
+                                            @DisplayValue(_selectedSite?.Region)
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="confirm-section">
+                                <div class="confirm-grid">
+                                    <div class="confirm-item">
+                                        <div class="label">Task Type</div>
+                                        <div class="value">@DisplayValue(_createPmTaskForm.TaskType)</div>
+                                    </div>
+                                    <div class="confirm-item">
+                                        <div class="label">Priority</div>
+                                        <div class="value">
+                                            <span class="priority-badge @GetPriorityClass(_createPmTaskForm.Priority)">
+                                                @GetPriorityValue(_createPmTaskForm.Priority)
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="confirm-item">
+                                        <div class="label">Due Date</div>
+                                        <div class="value">
+                                            @(_createPmTaskForm.DueDate == default
+                                                ? "-"
+                                                : _createPmTaskForm.DueDate.ToString("dd MMM yyyy"))
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="confirm-item">
+                                    <div class="label">Title</div>
+                                    <div class="value">@DisplayValue(_createPmTaskForm.Title)</div>
+                                </div>
+
+                                <div class="confirm-item">
+                                    <div class="label">Description</div>
+                                    <div class="value description">
+                                        @DisplayValue(_createPmTaskForm.Description)
+                                    </div>
+                                </div>
+
+                                <div class="confirm-item">
+                                    <div class="label">Special Instruction</div>
+                                    <div class="value description">
+                                        @DisplayValue(_createPmTaskForm.SpecialInstructions)
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="confirm-section">
+
+                                <div class="section-label">Assigned Personnel</div>
+
+                                <div class="confirm-grid">
+
+                                    <div class="confirm-item">
+                                        <div class="label">Supervisor</div>
+                                        <div class="value assigned-list">
+
+                                            @if(!_createPmTaskForm.DelegatedSpvTo.Any())
+                                            {
+                                                <span class="empty-value">-</span>
+                                            }
+                                            else
+                                            {
+                                                @foreach(var spv in _createPmTaskForm.DelegatedSpvTo)
+                                                {
+                                                    <span class="assigned-pill">@spv.Value</span>
+                                                }
+                                            }
+
+                                        </div>
+                                    </div>
+
+                                    <div class="confirm-item">
+                                        <div class="label">Field Maintenance Engineer</div>
+                                        <div class="value assigned-list">
+
+                                            @if(!_createPmTaskForm.AssignedTo.Any())
+                                            {
+                                                <span class="empty-value">-</span>
+                                            }
+                                            else
+                                            {
+                                                @foreach(var fm in _createPmTaskForm.AssignedTo)
+                                                {
+                                                    <span class="assigned-pill">@fm.Value</span>
+                                                }
+                                            }
+
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </BodyTemplate>
+
+                    <FooterTemplate>
+                        <div class="d-flex align-items-center justify-content-between w-100">
+
+                            <HxCheckbox
+                                @bind-Value="_isConsent"
+                                Text="I confirm that the task information is correct." />
+
+                            <div class="d-flex gap-2">
+                                <HxButton Text="Cancel"
+                                    Icon="BootstrapIcon.XCircle"
+                                    Color="ThemeColor.Secondary"
+                                    OnClick="HideConfirmationModal" />
+
+                                <HxButton Text="Create Task"
+                                    Icon="BootstrapIcon.CheckCircle"
+                                    Color="ThemeColor.Primary"
+                                    Enabled="@(_isConsent)"
+                                    OnClick="ConfirmCreateTask" />
+                            </div>
+                        </div>
+                    </FooterTemplate>
+
+                </HxModal>
+
+
+            </EditForm>
+        }
+    </Authorized>
+</AuthorizeView>
+
+<br>
+
+@code
+{
+    private HxModal? _confirmationModal;
+    private bool _isConsent;
+
+    private string DisplayValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value;
+    }
+
+    private string GetStatusClass(string status)
+    {
+        return status switch
+        {
+            "online" => "status-active",
+            "offline" => "status-inactive",
+            "maintenance" => "status-maintenance",
+            _ => "status-default"
+        };
+    }
+
+    string GetPriorityClass(string? priority)
+    {
+        return priority?.ToLower() switch
+        {
+            "low" => "priority-low",
+            "medium" => "priority-medium",
+            "high" => "priority-high",
+            "critical" => "priority-critical",
+            _ => "priority-none"
+        };
+    }
+
+    string GetPriorityValue(string? priority)
+    {
+        if (string.IsNullOrWhiteSpace(priority))
+            return "NOT SET";
+
+        return priority.ToUpper();
+    }
+
+    private async Task ShowConfirmationModal()
+    {
+        if(_confirmationModal is not null)
+            await _confirmationModal.ShowAsync();
+    }
+
+    private async Task HideConfirmationModal()
+    {
+        if (_confirmationModal is not null)
+            await _confirmationModal.HideAsync();
+    }
+
+    private async Task ConfirmCreateTask()
+    {
+        await CreateTaskAsync();
+        await HideConfirmationModal();
+    }
+}

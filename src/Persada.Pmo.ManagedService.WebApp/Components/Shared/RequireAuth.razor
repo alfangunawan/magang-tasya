@@ -1,0 +1,38 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages
+@using Persada.Pmo.ManagedService.WebApp.Services
+
+<AuthorizeView Policy="@Policy">
+    <Authorized>
+        @ChildContent
+    </Authorized>
+
+    <NotAuthorized>
+        @if (Redirect)
+        {
+            <div style="display: none;">
+                @SetUserIntendedUrl()
+            </div>
+
+            <RedirectToHome IntendedUrl="@_intendedUrl"/>
+        }
+    </NotAuthorized>
+</AuthorizeView>
+
+@code
+{
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Policy { get; set; }
+    [Parameter] public bool Redirect { get; set; } = true;
+
+    [Inject] ILogger<RequireAuth> Logger { get; init; } = default!;
+    [Inject] NavigationManager NavManager { get; init; } = default!;
+
+    private string? _intendedUrl;
+
+    public string SetUserIntendedUrl()
+    {
+        _intendedUrl = NavManager.ToBaseRelativePath(NavManager.Uri);
+        return _intendedUrl;
+    }
+}

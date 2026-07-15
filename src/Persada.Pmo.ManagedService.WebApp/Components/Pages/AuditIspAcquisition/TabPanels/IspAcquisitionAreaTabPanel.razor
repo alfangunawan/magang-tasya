@@ -1,0 +1,581 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+@rendermode InteractiveServer
+
+<h3 class="mb-0">Area</h3>
+<div style="color: #bbbbbb; margin-bottom: 15px;">Manage ISP acquisition areas</div>
+
+<div class="d-flex justify-content-between align-items-start">
+    <div class="d-flex gap-3 align-items-center mb-2">
+        <HxButton Color="ThemeColor.Primary"
+            Text="Filter Data"
+            OnClick="ShowModalFilter"
+            Icon="BootstrapIcon.Funnel"/>
+
+        <div class="text-muted" style="font-size: 11pt;">
+            Filter data for Area
+        </div>
+    </div>
+
+    <AuthorizeView Policy="@RbacPolicy.CanManageMaster">
+        <Authorized>
+            <HxButton Color="ThemeColor.Success"
+                Text="Add new Area"
+                OnClick="ToggleCreateAreaForm"
+                Icon="BootstrapIcon.PlusCircle"/>
+        </Authorized>
+        <NotAuthorized>
+            <HxButton Color="ThemeColor.Success"
+                Enabled="false"
+                Text="Add new Area"
+                Icon="BootstrapIcon.PlusCircle"/>
+        </NotAuthorized>
+    </AuthorizeView>
+
+</div>
+
+@if(_filterAreaName is not null)
+{
+    <div class="mb-2">
+        <strong>Area Name : </strong> <span>@_filterAreaName</span>
+    </div>
+}
+
+@if(_filterIspName is not null)
+{
+    <div class="mb-2">
+        <strong>ISP Name : </strong> <span>@_filterIspName</span>
+    </div>
+}
+
+@if(_formCreate)
+{
+    <div class="form-layout">
+        <h5 class="mb-2">Create ISP Form</h5>
+
+        <EditForm EditContext="_editContextCreateIspArea">
+            <DataAnnotationsValidator/>
+            <div>
+                <HxSearchBox DataProvider="ProvideSearchResults"
+                    Label="ISP"
+                    TItem="IspAcquisition"
+                    ItemTitleSelector="isp => isp.IspName"
+                    ItemSubtitleSelector="isp => isp.ContactAddress"
+                    ItemIconSelector="isp => GetIcon()"
+                    MinimumLength="0"
+                    AllowTextQuery="false"
+                    Placeholder="Search"
+                    OnItemSelected="OnSelectedIspAcquisitionCreateFormAsync">
+                    <NotFoundTemplate>
+                        <div class="small py-2 px-3 text-muted">No ISP found...</div>
+                    </NotFoundTemplate>
+                </HxSearchBox>
+
+                @if(_createIspAcquisitionAreaForm.IspAcquisition is not null)
+                {
+                    <hr style="color: #000000;"/>
+
+                    <div class="contact-field-layout">
+
+                        <div class="input-grid-group">
+                            <HxFormValue Label="ISP Name"
+                                Value="@_createIspAcquisitionAreaForm.IspAcquisition.IspName"/>
+
+                            <HxInputText
+                                Label="Area Name"
+                                @bind-Value="_createIspAcquisitionAreaForm.AreaName" />
+                        </div>
+
+                        <HxInputTextArea
+                            Label="Address"
+                            @bind-Value="_createIspAcquisitionAreaForm.Address" />
+
+                        <div class="latlong-input">
+                            <HxInputNumber
+                                Label="Latitude"
+                                @bind-Value="_createIspAcquisitionAreaForm.Latitude"
+                                Decimals="8"
+                                Min="-90"
+                                Max="90" />
+
+                            <HxInputNumber
+                                Label="Longitude"
+                                @bind-Value="_createIspAcquisitionAreaForm.Longitude"
+                                Decimals="8"
+                                Min="-180"
+                                Max="180" />
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Coordinate</div>
+                            <a
+                                href="@_createIspAcquisitionAreaForm.GetGoogleMapsUrl()" target="_blank"
+                                class="value">@_createIspAcquisitionAreaForm.GetCoordinate()
+                            </a>
+
+                            <div class="map-container">
+                                <iframe
+                                    width="100%"
+                                    height="300"
+                                    style="border:0"
+                                    loading="lazy"
+                                    allowfullscreen
+                                    src="@_createIspAcquisitionAreaForm.GetGoogleMapsEmbed()">
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <HxButton
+                            Text="Create"
+                            Color="ThemeColor.Primary"
+                            OnValidClick="@ShowModalConfirmation" />
+                    </div>
+                }
+            </div>
+        </EditForm>
+
+    </div>
+}
+
+<HxGrid TItem="IspAcquisitionAreaDto"
+    @ref="_grid"
+    DataProvider="GetAreaGridData"
+    SelectedDataItem="@_selectedIspAcquisitionArea"
+    SelectedDataItemChanged="@OnSelectedIspAcquisitionArea"
+    PageSize="_pageSize"
+    Responsive="true">
+    <Columns>
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Area">
+            <ItemTemplate Context="area">
+                <div>
+                    <div>@(area.Name)</div>
+                    <div style="font-size:12px; color:#9b9b9b; font-weight:400;">
+                        @(area.IspAcquisition?.IspName ?? "-")
+                    </div>
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Address">
+            <ItemTemplate Context="area">
+                <div class="@(area.GetCssAddress())">
+                    @(area.GetAddress())
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Coordinates"
+            ItemTextSelector="@(area => area.GetCoordinate())"/>
+    </Columns>
+    <PaginationTemplate Context="pagination">
+		@{
+			int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+			int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+			int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+		}
+		<div class="row">
+			<div class="col d-flex gap-2 align-items-center">
+				Rows per page:
+                <HxSelect @bind-Value="@_pageSize"
+                    Data="_pageSizes"
+                    Nullable="false"
+                    AutoSort="false"
+                    InputSize="InputSize.Small" />
+			</div>
+			<div class="col d-flex justify-content-center align-items-center">
+				Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+			</div>
+			<div class="col d-flex align-items-center justify-content-end">
+				<HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+			</div>
+		</div>
+	</PaginationTemplate>
+</HxGrid>
+
+<br>
+
+@if(_selectedIspAcquisitionArea is not null)
+{
+    <br />
+
+    <div class="detail-card">
+        <div class="detail-header">
+            <div>
+                <div class="header-badge-row">
+
+                    <div class="detail-type">
+                        ISP Acquisition Area
+                    </div>
+
+                </div>
+
+                <div class="detail-title-row">
+
+                    <h2 class="detail-title">
+                        @_selectedIspAcquisitionArea.Name
+                    </h2>
+
+                </div>
+
+                <div class="detail-subtitle">
+                    ID. 
+                    @_selectedIspAcquisitionArea.Id.ToString()
+                </div>
+
+            </div>
+
+            <div>
+                <HxButton Text="Edit Info"
+                    Color="ThemeColor.Warning"
+                    OnClick="ShowModalEditInfoAsync"/>
+            </div>
+        </div>
+
+        @if(_selectedIspAcquisitionArea.IspAcquisition is not null)
+        {
+            IspAcquisition Isp = _selectedIspAcquisitionArea.IspAcquisition;
+
+            <div class="detail-section">
+                <div class="section-header">
+                    ISP Acquisition Information
+                </div>
+
+
+                <div class="detail-grid">
+                    <div class="field-item">
+                        <div class="field-icon">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div class="detail-item">
+                            <span>Contact Name</span>
+                            <strong>@(Isp.ContactName ?? "-")</strong>
+                        </div>
+                    </div>
+
+                    <div class="field-item">
+                        <div class="field-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Contact Email</span>
+                            <strong>@(Isp.ContactEmail ?? "-")</strong>
+                        </div>
+                    </div>
+
+                    <div class="field-item">
+                        <div class="field-icon">
+                            <i class="bi bi-telephone"></i>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Contact Phone</span>
+                            <strong>@(Isp.ContactPhone ?? "-")</strong>
+                        </div>
+                    </div>
+
+                    <div class="field-item">
+                        <div class="field-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Contact Address</span>
+                            <strong>@(Isp.ContactAddress ?? "-")</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="detail-section">
+            <div class="section-header">
+                Coordinate
+            </div>
+
+            <div class="detail-item">
+                <span>Address</span>
+                <strong>@(_selectedIspAcquisitionArea.Address ?? "-")</strong>
+            </div>
+
+            <br>
+
+            <a href="@_selectedIspAcquisitionArea.GetGoogleMapsUrl()" target="_blank"
+                class="value">@_selectedIspAcquisitionArea.GetCoordinate()
+            </a>
+
+            <div class="map-container">
+                <iframe
+                    width="100%"
+                    height="300"
+                    style="border:0"
+                    loading="lazy"
+                    allowfullscreen
+                    src="@_selectedIspAcquisitionArea.GetGoogleMapsEmbed()">
+                </iframe>
+            </div>
+        </div>
+    </div>
+}
+
+<HxModal Title="Filter"
+    @ref="_modalFilter"
+    Size="ModalSize.Regular"
+    Animated="true"
+    Centered="true">
+    <BodyTemplate>
+        <HxInputText Label="Filter by Area name"
+            Value="@_filterAreaName"
+            ValueChanged="OnSearchAreaChangedAsync"
+            ValueExpression="() => _filterAreaName"
+            CssClass="mb-2"/>
+
+        <HxSelect Label="Filter by ISP Name"
+            TItem="IspAcquisition"
+            TValue="string"
+            Value="_filterIspName"
+            ValueChanged="OnFilterIspNameChangedAsync"
+            ValueExpression="() => _filterIspName"
+            Data="_ispAcquisitions"
+            TextSelector="@(isp => isp.IspName)"
+            ValueSelector="@(isp => isp.IspName)"
+            NullText="Select ISP Name"
+            NullDataText="Loading ISP Name..."/>
+    </BodyTemplate>
+</HxModal>
+
+<HxModal Title="Confirmation"
+    @ref="_modalConfirmation"
+    Size="ModalSize.Regular"
+    Animated="true"
+    Centered="true">
+    <BodyTemplate>
+        <div class="review-body">
+            <div class="review-row">
+                <div class="review-label">ISP Name</div>
+                <div class="review-value">
+                    @(_createIspAcquisitionAreaForm.IspAcquisition?.IspName ?? "-")
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Area Name</div>
+                <div class="review-value">
+                    @_createIspAcquisitionAreaForm.AreaName
+                </div>
+            </div>
+
+            <div class="review-row">
+                <div class="review-label">Address</div>
+                <div class="review-value">
+                    @(_createIspAcquisitionAreaForm.Address is not null ? _createIspAcquisitionAreaForm.Address : "-")
+                </div>
+            </div>
+
+            <div class="latlong-input" style="margin-bottom: 0;">
+                <div>
+                    <div class="review-label">Latitude</div>
+                    <div class="review-value latlong">
+                        @_createIspAcquisitionAreaForm.Latitude
+                    </div>
+                </div>
+
+                <div>
+                    <div class="review-label">Longitude</div>
+                    <div class="review-value latlong">
+                        @_createIspAcquisitionAreaForm.Longitude
+                    </div>
+                </div>
+            </div>
+
+            <div class="group-item">
+                <div class="map-container">
+                    <iframe
+                        width="100%"
+                        height="300"
+                        style="border:0"
+                        loading="lazy"
+                        allowfullscreen
+                        src="@_createIspAcquisitionAreaForm.GetGoogleMapsEmbed()">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <div class="modal-footer">
+            <HxCheckbox @bind-value="@_isConsent"
+                Text="I confirm the data is correct"/>
+
+            <HxButton Text="Confirm"
+                Color="ThemeColor.Primary"
+                Enabled="@_isConsent"
+                OnClick="CreateIspAcquisitionAreaAsync"/>
+        </div>
+    </FooterTemplate>
+</HxModal>
+
+<HxModal Title="Edit Info"
+    @ref="_modalEditInfo"
+    Size="ModalSize.Large"
+    Centered="true"
+    Animated="true">
+    <BodyTemplate>
+        <EditForm EditContext="_editContextEditIspArea">
+            <DataAnnotationsValidator/>
+            <div>
+                @if(_editIspAcquisitionAreaForm.IspAcquisition is not null)
+                {
+                    <div class="contact-field-layout">
+
+                        <HxInputText
+                            Label="Area Name"
+                            @bind-Value="_editIspAcquisitionAreaForm.AreaName"
+                            CssClass="w-100"/>
+
+                        <HxInputTextArea
+                            Label="Address"
+                            @bind-Value="_editIspAcquisitionAreaForm.Address" />
+
+                        <div class="latlong-input">
+                            <HxInputNumber
+                                Label="Latitude"
+                                @bind-Value="_editIspAcquisitionAreaForm.Latitude"
+                                Decimals="8"
+                                Min="-90"
+                                Max="90" />
+
+                            <HxInputNumber
+                                Label="Longitude"
+                                @bind-Value="_editIspAcquisitionAreaForm.Longitude"
+                                Decimals="8"
+                                Min="-180"
+                                Max="180" />
+                        </div>
+
+                        <div class="group-item">
+                            <div class="item">Coordinate</div>
+                            <a
+                                href="@_editIspAcquisitionAreaForm.GetGoogleMapsUrl()" target="_blank"
+                                class="value">@_editIspAcquisitionAreaForm.GetCoordinate()
+                            </a>
+
+                            <div class="map-container">
+                                <iframe
+                                    width="100%"
+                                    height="300"
+                                    style="border:0"
+                                    loading="lazy"
+                                    allowfullscreen
+                                    src="@_editIspAcquisitionAreaForm.GetGoogleMapsEmbed()">
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 align-items-center">
+                        <HxCheckbox Text="Data is correct"
+                            @bind-Value="_isConsent"/>
+
+                        <HxButton
+                            Text="Confirm Edit"
+                            Enabled="_isConsent"
+                            Color="ThemeColor.Warning"
+                            OnValidClick="@EditAreaInfoAsync" />
+                    </div>
+                }
+            </div>
+        </EditForm>
+    </BodyTemplate>    
+</HxModal>
+
+<br>
+
+@code
+{
+    private HxGrid<IspAcquisitionAreaDto>? _grid;
+    private HxModal? _modalFilter;
+    private HxModal? _modalConfirmation;
+    private HxModal? _modalEditInfo;
+    private bool _formCreate = false;
+    private bool _isConsent = false;
+
+    private async Task ShowModalFilter()
+    {
+        if(_modalFilter is not null)
+            await _modalFilter.ShowAsync();
+    }
+
+    private async Task HideModalFilter()
+    {
+        if(_modalFilter is not null)
+            await _modalFilter.HideAsync();
+    }
+
+    private async Task ShowModalConfirmation()
+    {
+        if(_modalConfirmation is not null)
+            await _modalConfirmation.ShowAsync();
+    }
+
+    private void ToggleCreateAreaForm()
+    {
+        _formCreate = !_formCreate;
+    }
+
+    private IconBase GetIcon()
+	{
+		return BootstrapIcon.Building;
+	}
+
+    private async Task ShowModalEditInfoAsync()
+    {
+        if(_selectedIspAcquisitionArea is null || _modalEditInfo is null)
+            return;
+
+        await SetIspAcquisitionAreaEditForm(_selectedIspAcquisitionArea);    
+        await _modalEditInfo.ShowAsync();
+    }
+
+    private Task SetIspAcquisitionAreaEditForm(IspAcquisitionAreaDto area)
+    {
+        IspAcquisition? ispAcquisition = _ispAcquisitions
+            .FirstOrDefault(x => x.Id == area.IspAcquisitionId);
+
+        if(ispAcquisition is null)
+            return Task.CompletedTask;
+
+        _editIspAcquisitionAreaForm = new IspAcquisitionAreaForm
+        {
+            IspAcquisition = ispAcquisition,
+            AreaName = area.Name,
+            Address = area.Address,
+            IspAcquisitionId = area.IspAcquisitionId,
+            Latitude = area.ExactCoordinate.Y,
+            Longitude = area.ExactCoordinate.X
+        };
+
+        _editContextEditIspArea = new EditContext(_editIspAcquisitionAreaForm);
+
+        return Task.CompletedTask;
+    }
+}
+

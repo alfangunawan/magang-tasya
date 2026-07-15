@@ -1,0 +1,291 @@
+.page-header {
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.page-subtitle {
+    margin: 3px 0 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.form-container{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.form-section{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.form-title{
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.review-card {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    padding: 20px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.review-header h5 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.review-badge {
+    font-size: 12px;
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.review-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.left {
+    margin-bottom: 2rem;
+}
+
+.right {
+    margin-bottom: 2rem;
+}
+
+.review-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.review-label {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.review-value {
+    font-weight: 500;
+    color: #111827;
+}
+
+.review-divider {
+    height: 1px;
+    background: #f1f5f9;
+    margin: 6px 0;
+}
+
+.password-value {
+    letter-spacing: 2px;
+}
+
+.password-default {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.form-action{
+    margin-top: 20px;
+}
+
+.confirm-item span{
+    color: #777;
+}
+
+.information-password {
+    margin-top: 16px;
+}
+
+.password-info-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 13px;
+}
+
+.info-icon {
+    font-size: 18px;
+    margin-top: 2px;
+}
+
+.info-text strong {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.info-text p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.modal-footer-custom{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.password-regex-information {
+    margin-top: 16px;
+}
+
+.password-rules-card {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #fafafa;
+    font-size: 13px;
+}
+
+.rules-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #111827;
+}
+
+.rules-description {
+    margin: 0 0 8px 0;
+    color: #6b7280;
+}
+
+.rules-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #6b7280;
+}
+
+.rules-list li {
+    margin-bottom: 3px;
+}
+
+@media (max-width: 768px)
+{
+    .form-container{
+        grid-template-columns: 1fr;
+    }
+
+    .left{
+        order: 2;
+    }
+
+    .right{
+        order: 1;
+        margin-bottom: 0;
+    }
+}
+
+.confirmation-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.confirmation-section {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 1rem;
+    background: #fff;
+}
+
+.confirmation-section-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .9rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.confirmation-grid {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.confirmation-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.confirmation-label {
+    min-width: 130px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.confirmation-value {
+    flex: 1;
+    text-align: right;
+    font-size: .875rem;
+    font-weight: 500;
+    color: #111827;
+    word-break: break-word;
+}
+
+.confirmation-password {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.confirmation-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: .35rem .75rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.confirmation-section:hover {
+    border-color: #dbeafe;
+    transition: .2s ease;
+}
+
+@media (max-width: 768px) {
+    .confirmation-item {
+        flex-direction: column;
+        gap: .25rem;
+    }
+
+    .confirmation-value {
+        text-align: left;
+    }
+}

@@ -1,0 +1,3 @@
+namespace Persada.Pmo.ManagedService.WebApp.Contracts.GetSitePermitPreviewsByApplicant;
+
+public record GetSitePermitPreviewsByApplicantRequest(string ApplicantEmail);

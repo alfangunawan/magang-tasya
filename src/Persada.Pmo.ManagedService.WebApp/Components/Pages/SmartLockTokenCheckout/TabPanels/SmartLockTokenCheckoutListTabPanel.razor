@@ -1,0 +1,297 @@
+@using DapperQueryBuilder
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.KeyCheckout.Components
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.SmartLockTokenCheckout.Components
+@rendermode InteractiveServer
+
+@inject IConfiguration Configuration
+
+<PageTitle>Token Checkout</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center">
+    <div class="page-header">
+        <h2>Checkout Token List</h2>
+        <p>Manage and monitor all checkout token requests</p>
+    </div>
+
+    <HxButton Text="Refresh"
+        Icon="BootstrapIcon.ArrowClockwise"
+        Color="ThemeColor.Primary"
+        OnClick="RefreshGridAsync"/>
+</div>
+
+<HxAccordion CssClass="mb-3 accordion-filter">
+	<HxAccordionItem>
+		<HeaderTemplate>
+            <div class="header-layout">
+                <div class="filter-header-content">
+                    <div class="title">Filter Permit Request</div>
+                    <div class="subtitle">
+                        @_filterForm.GetActiveFilterLabel()
+                    </div>
+                    @if (_filterForm.HasFilter())
+                    {
+                        <div class="filter-chips">
+                            @foreach (var filter in _filterForm.GetActiveFilters())
+                            {
+                                <div class="chip">
+                                    <span>@filter.Label</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </HeaderTemplate>
+		<BodyTemplate>
+			<div class="filter-wrapper">
+
+                <div class="filter-row">
+                    <div class="filter-col">
+                        <HxInputText Label="Checkout Number"
+                            Value="@_filterForm.CheckoutNumber"
+                            ValueExpression="() => _filterForm.CheckoutNumber"
+                            ValueChanged="OnFilterCheckoutNumberChangedAsync"/>
+                    </div>
+
+                    <div class="filter-col">
+                        <HxInputText Label="Permit Number"
+                            Value="@_filterForm.PermitNumber"
+                            ValueExpression="() => _filterForm.PermitNumber"
+                            ValueChanged="OnFilterPermitNumberChangedAsync"/>
+                    </div>
+                </div>
+
+                @if(HasElevatedPrivilege)
+                {
+                    <div class="filter-row">
+                        <div class="filter-col">
+                            <HxInputText Label="Sender Name"
+                                Value="@_filterForm.ApplicantName"
+                                ValueExpression="() => _filterForm.ApplicantName"
+                                ValueChanged="OnFilterApplicantNameChangedAsync"/>
+                        </div>
+
+                        <div class="filter-col">
+                            <HxInputText Label="Sender Email"
+                                Value="@_filterForm.ApplicantEmail"
+                                ValueExpression="() => _filterForm.ApplicantEmail"
+                                ValueChanged="OnFilterApplicantEmailChangedAsync"/>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex justify-content-between align-items-end mt-1">
+                    <div class="filter-row align-center">
+                        <div class="filter-col auto">
+                            <div class="filter-group">
+                                <div class="filter-header">
+                                    <div>
+                                        <div class="filter-title">
+                                            Status
+                                        </div>
+
+                                        <div class="filter-subtitle">
+                                            Multiple selection available
+                                        </div>
+                                    </div>
+
+                                    @if (_statusSelected.Count > 0)
+                                    {
+                                        <div class="selected-badge">
+                                            @_statusSelected.Count Selected
+                                        </div>
+                                    }
+
+                                </div>
+
+                                <HxCheckboxList TItem="string"
+                                    AutoSort="false"
+                                    TValue="string"
+                                    Value="_statusSelected"
+                                    ValueExpression="@(() => _statusSelected)"
+                                    ValueChanged="OnFilterStatusChangedAsync"
+                                    Data="_filterForm.StatusOptions"
+                                    Inline="true"
+                                    ItemTextSelector="@(option => _filterForm.GetStatusLabel(option).ToTitleCase())"
+                                    ItemValueSelector="@(option => option)"
+                                    RenderMode="CheckboxListRenderMode.ToggleButtons"
+                                    Color="ThemeColor.Primary"
+                                    Outline="true" />
+                            </div>
+
+                        </div>
+
+                        <div class="filter-col auto">
+                            <div class="filter-group">
+                                <div>
+                                    <div class="filter-title">
+                                        Evidence
+                                    </div>
+
+                                    <div class="filter-subtitle">
+                                        Filter by availablity evidence
+                                    </div>
+                                </div>
+
+                                <HxRadioButtonList TItem="string"
+                                    AutoSort="false"
+                                    TValue="string"
+                                    Value="_filterForm.Evidence"
+                                    ValueExpression="@(() => _filterForm.Evidence)"
+                                    ValueChanged="OnFilterEvidenceChangedAsync"
+                                    Data="@_filterForm.EvidenceOptions"
+                                    Inline="true"
+                                    ItemTextSelector="@(option => option)"
+                                    ItemValueSelector="@(option => option)"
+                                    RenderMode="RadioButtonListRenderMode.ToggleButtons"
+                                    Color="ThemeColor.Primary"
+                                    Outline="true"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <HxButton Text="Reset Filter"
+                        Color="ThemeColor.Danger"
+                        OnClick="ResetFilterAsync"/>
+                </div>
+
+            </div>
+		</BodyTemplate>
+	</HxAccordionItem>
+</HxAccordion>
+
+<HxGrid TItem="SiteSmartLockTokenCheckoutDetailDto"
+    @ref="_grid"
+    DataProvider="GetGridData"
+    SelectedDataItem="@_selectedCheckoutDetail"
+    SelectedDataItemChanged="@OnSelectedOrderAsync"
+    PageSize="@_pageSize"
+    Responsive="true">
+    <Columns>
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Checkout Number">
+            <ItemTemplate Context="checkout">
+                <div>@checkout.CheckoutNumber</div>
+                <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                    @checkout.SiteId
+                </div>
+
+                <div style="font-size:12px;
+                            color:#9b9b9b;
+                            font-weight: 500;
+                            padding-top: 10px;">
+                    Requester: @checkout.FullName
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Status">
+            <ItemTemplate Context="checkout">
+                <div class="status-badge @checkout.Status">
+                    <i class="@GetStatusIcon(checkout.Status) me-1"></i>
+                    @checkout.GetStatusFormatted()
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Request Date">
+            <ItemTemplate Context="checkout">
+                <div>@(checkout.GetCheckoutDateForFormatted())</div>
+                @if(checkout.HasBeenAcknowledged())
+                {
+                    <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                        @(checkout.Status == "checked_out"
+                            ? "acknowledged at"
+                            : "rejected at")
+                         : @(checkout.GetAcknowledgeAtFormatted())
+                    </div>
+                }
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Checkout Evidence">
+            <ItemTemplate Context="checkout">
+                <div class="status-badge @(checkout.GetStatusCheckoutEvidence())">
+                    <i class="@GetStatusIcon(checkout.GetStatusCheckoutEvidence()) me-1"></i>
+                    @(checkout.GetStatusCheckoutEvidence().ToTitleCase())
+                </div>
+                @if(checkout.IsSubmittedEvidence())
+                {
+                    <div style="font-size:12px; color:#9b9b9b; font-weight: 400; padding-top: 5px;">
+                        submitted at : @(checkout.GetCheckoutEvidenceSubmittedAtFormatted())
+                    </div>
+                }
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Permit Number"
+            ItemTextSelector="checkout => checkout.GetPermitNumber()" />
+    </Columns>
+    <PaginationTemplate Context="pagination">
+		@{
+			int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+			int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+			int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+		}
+		<div class="row">
+			<div class="col d-flex gap-2 align-items-center">
+				Rows per page:
+                <HxSelect @bind-Value="@_pageSize"
+                    Data="_pageSizes"
+                    Nullable="false"
+                    AutoSort="false"
+                    InputSize="InputSize.Small" />
+			</div>
+			<div class="col d-flex justify-content-center align-items-center">
+				Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+			</div>
+			<div class="col d-flex align-items-center justify-content-end">
+				<HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+			</div>
+		</div>
+	</PaginationTemplate>
+</HxGrid>
+
+<br>
+
+<SmartLockTokenCheckoutDetailViewer
+    TokenCheckout="_selectedCheckoutDetail"
+    OnSubmitted="RefreshGridAsync"/>
+
+<br>
+
+@code{
+    private string GetStatusIcon(string status)
+    {
+        return status.ToLowerInvariant() switch
+        {
+            "pending"   => "bi bi-clock-history",
+            "checked_out"  => "bi bi-check-circle",
+            "returned"  => "bi bi-arrow-return-left",
+            "rejected"  => "bi bi-x-circle",
+            "menunggu-evidence"   => "bi bi-clock-history",
+            "evidence-tersedia"  => "bi bi-check-circle",
+            "cancelled" => "bi bi-slash-circle",
+            _           => ""
+        };
+    }
+}

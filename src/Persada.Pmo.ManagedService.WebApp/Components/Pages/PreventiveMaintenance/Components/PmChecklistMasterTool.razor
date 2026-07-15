@@ -1,0 +1,53 @@
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms.Filter
+
+<div>
+    <HxButton Text="Generate PM Checklist"
+        Color="ThemeColor.Success"
+        Icon="BootstrapIcon.FileEarmarkSpreadsheetFill"
+        OnClick="GeneratePMChecklistAsync"/>
+</div>
+
+@code{
+    [Parameter] public PmChecklistFilterForm FormFilter { get; set; } = default!;
+
+    [Inject] IJSRuntime JS { get; set; } = default!;
+    [Inject] PreventiveMaintenanceHandler PmHandler { get; init; } = default!;
+    [Inject] PreventiveMaintenanceXlsxReportService XlsxReportService { get; set; } = default!;
+
+    private async Task GeneratePMChecklistAsync()
+    {
+        if(FormFilter is null)
+            return;
+
+        PmChecklistFilter filter = FormFilter.GetPmChecklistFilter();
+
+        Either<IError, IReadOnlyList<PmChecklistDto>> result = await PmHandler
+            .GetPmChecklistAsync(filter);
+
+        IReadOnlyList<PmChecklistDto> pmChecklists = [];
+
+        result.Match(
+            onSuccess: pm => {
+                pmChecklists = pm;
+            },
+            onError: _ => {
+
+            }
+        );
+
+        byte[] report = XlsxReportService.GeneratePmChecklistMaster(pmChecklists);
+
+        string generatedAt = DateTimeOffset.UtcNow.ToJakartaTime().ToString("yyyyMMdd-HHmm");
+
+        await JS.DownloadExcelAsync(report, $"PM Checklists {generatedAt}.xlsx");
+    }
+}

@@ -1,0 +1,212 @@
+@inherits DeviceAuditViewBase
+
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+
+@if (Odp is not null)
+{
+    <div class="audit-layout">
+
+        <div class="audit-left">
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-cpu"></i> Device Info
+                </div>
+
+                <div class="info-row">
+                    <span>Brand</span>
+                    <div>@Odp.BrandMerk</div>
+                </div>
+
+                <div class="info-row">
+                    <span>Model</span>
+                    <div>@Odp.Model</div>
+                </div>
+
+                <div class="info-row">
+                    <span>Serial</span>
+                    <div>@Odp.SerialNumber</div>
+                </div>
+            </div>
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-diagram-3"></i> Port Info
+                </div>
+
+                <div class="info-row">
+                    <span>Splitter</span>
+                    <div>@Odp.AdditionalInfo.SplitterRatio</div>
+                </div>
+
+                <div class="info-row">
+                    <span>Used Port</span>
+                    <div>@Odp.AdditionalInfo.PortUsed</div>
+                </div>
+            </div>
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-upc-scan"></i> RFID
+                </div>
+
+                <div class="info-row">
+                    <span>RFID Number</span>
+                    <div>@Odp.AdditionalInfo.RfidNumber</div>
+                </div>
+
+                @if(Odp.AdditionalInfo.PhotoRfidTag.IsNotEmptyString())
+                {
+                    <a href="@GetPhotoUrl(Odp.AdditionalInfo.PhotoRfidTag)" target="_blank" class="photo-link" rel="noopener noreferrer">
+                        View RFID Tag
+                    </a>
+                }else{
+                    <span style="font-size: 10pt; color: #898989;">
+                        No RFID Tagged
+                    </span>
+                }
+            </div>
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-chat-left-text"></i> Remark
+                </div>
+
+                <div class="remark">
+                    @if (!string.IsNullOrWhiteSpace(Odp.AdditionalNotes))
+                    {
+                        @Odp.AdditionalNotes
+                    }
+                    else
+                    {
+                        <div class="empty-remark">
+                            <i class="bi bi-chat-left-dots"></i>
+                            <span>No remark available</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <div class="audit-right">
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-images"></i> ODP Photos
+                </div>
+
+                @{
+                    var images = Odp.DevicePhotos
+                        .Select(GetPhotoUrl)
+                        .ToList();
+                }
+
+                <div class="photo-list">
+                    @for (int i = 0; i < images.Count; i++)
+                    {
+                        var url = images[i];
+                        var index = i;
+
+                        <div class="image-container"
+                            @onclick="() => OpenImage(images, index)">
+                            <img src="@url" class="image-preview" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-hdd-network"></i> Ports
+                </div>
+
+                <div class="port-list-scroll">
+                    @foreach (PhotoPerPortOpmDto port in Odp.AdditionalInfo.PhotoPerPortOpm)
+                    {
+                        <div class="port-item">
+                            <div>
+                                @{
+                                    string? portStatus = port.Status.IsNotEmptyString()
+                                        ? $"({port.Status})"
+                                        : string.Empty;
+                                }
+                                <div class="port-name">
+                                    Port @port.Port @portStatus
+                                </div>
+                                @if(port.Notes.IsNotEmptyString())
+                                {
+                                    <div style="font-size: 9pt; color: #b0b0b0;">@port.Notes</div>
+                                }
+                                else
+                                {
+                                    <div style="font-size: 9pt; color: #bbbbbb; font-style: italic;">No notes</div>
+                                }
+                            </div>
+
+                            @if(port.Filename.IsNotEmptyString())
+                            {
+                                <a href="@GetPhotoUrl(port.Filename)"
+                                target="_blank"
+                                class="port-view"
+                                rel="noopener noreferrer">
+                                    <i class="bi bi-image"></i>
+                                    View Photo
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-geo"></i> Surrounding
+                </div>
+
+                <div class="photo-grid">
+                    @foreach (string filename in Odp.AdditionalInfo.PhotoAroundOdp)
+                    {
+                        <a href="@GetPhotoUrl(filename)" target="_blank" class="photo-item" rel="noopener noreferrer">
+                            <i class="bi bi-image"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <ImagesArrayPreview
+        Images="@_previewImages"
+        StartIndex="_currentIndex"
+        Visible="_showImagePreview"
+        OnClose="CloseImage" />
+}
+
+@code
+{
+    [Parameter]
+    public AuditDetailDto? Odp { get; set; } = default!;
+
+    private bool _showImagePreview;
+    private List<string>? _previewImages;
+    private int _currentIndex;
+
+    private void OpenImage(List<string> urls, int index)
+    {
+        _previewImages = urls;
+        _currentIndex = index;
+        _showImagePreview = true;
+    }
+
+    private void CloseImage()
+    {
+        _showImagePreview = false;
+        _previewImages = null;
+        _currentIndex = 0;
+    }
+}

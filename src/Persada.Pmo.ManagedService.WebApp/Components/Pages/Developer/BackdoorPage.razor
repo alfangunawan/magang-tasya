@@ -1,0 +1,41 @@
+@page "/developer/backdoor"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Developer Backdoor</PageTitle>
+
+<AuthorizeView Policy="@RbacPolicy.RoleDeveloper">
+    <Authorized>
+
+        <HxTabPanel >
+            <HxTab Id="tab1">
+                <TitleTemplate>Bulk Import</TitleTemplate>
+                <Content>
+                    <BulkImportSite />
+                </Content>
+            </HxTab>
+            <HxTab Id="tab2">
+                <TitleTemplate>EMPTY</TitleTemplate>
+                <Content>
+                    EMPTY
+                </Content>
+            </HxTab>
+        </HxTabPanel>
+
+    </Authorized>
+        <NotAuthorized>
+            <RedirectToLogout />
+        </NotAuthorized>
+</AuthorizeView>
+
+@code
+{
+    [Inject] ILogger<BackdoorPage> Logger { get; init; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+    }
+}

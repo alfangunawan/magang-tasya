@@ -1,0 +1,133 @@
+.page-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgb(255 255 255 / 16%);
+    backdrop-filter: blur(16px) saturate(100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 0.6rem 1rem;
+    display: flex;
+    justify-content: end;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    margin: 1rem;
+    border-radius: 20px;
+    transition: all 0.25s ease-out;
+}
+
+.page-header:hover {
+    transform: translateY(-1px);
+    background: rgb(255 255 255 / 22%);
+    backdrop-filter: blur(18px) saturate(120%);
+    box-shadow:
+        0 12px 40px rgba(0,0,0,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+}
+
+.page-header.scrolled {
+    padding: 0.25rem 0.75rem;
+
+    backdrop-filter: blur(20px) saturate(120%);
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.5);
+}
+
+.page-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        rgba(255,255,255,0.25),
+        rgba(255,255,255,0.05)
+    );
+    opacity: 0.6;
+    transition: all 0.3s ease-out;
+}
+
+.page-header:hover::before {
+    background: linear-gradient(
+        120deg,
+        rgba(255,255,255,0.5),
+        rgba(255,255,255,0.1)
+    );
+
+    opacity: 1;
+}
+
+.user-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #1f2937;
+    text-align: end;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.page-header.scrolled .user-menu {
+    transform: scale(0.95);
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    cursor: pointer;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #212529;
+    display: block;
+}
+
+.user-role,
+.user-email {
+    color: #6c757d;
+}
+
+.user-email {
+    font-size: 0.9rem;
+}
+
+.user-role {
+    font-weight: 400;
+}
+
+.user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+
+    border: 1px solid rgba(255,255,255,0.35);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.5),
+        0 2px 8px rgba(0,0,0,0.08);
+}
+
+.user-avatar i {
+    font-size: 1.4rem;
+    color: #374151;
+}
+
+.user-avatar {
+    transition: all 0.25s ease;
+}
+
+.user-menu:hover .user-avatar {
+    transform: scale(1.05);
+    background: rgba(255,255,255,0.35);
+}

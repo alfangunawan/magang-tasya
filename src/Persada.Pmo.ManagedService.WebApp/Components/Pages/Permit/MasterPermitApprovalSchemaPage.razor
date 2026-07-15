@@ -1,0 +1,371 @@
+@page "/permit-and-key-management/master"
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.Permit.Components
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Permit Master Approval</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.RoleDeveloper" Redirect=true>
+    <div class="page-header">
+        <h2>Master Permit Approval</h2>
+        <p>Manage schema approval schema</p>
+    </div>
+
+    <div class="d-flex justify-content-end mb-2">
+        <HxButton Text="New Approval Line"
+            Icon="BootstrapIcon.PlusCircle"
+            Color="ThemeColor.Primary"
+            OnClick="ToggleCreateView"/>
+    </div>
+
+    @if(_createNewApprovalLineView)
+    {
+        <CreateApprovalLineViewer
+            UserAccountOptions="_userAccountOptions"
+            OnCreatedNewApprovalLine="OnSuccessCreation"/>
+    }
+
+    <HxGrid TItem="SitePermitApprovalSchemaDetailDto"
+        @ref="_grid"
+        DataProvider="GetGridDataAsync"
+        SelectedDataItem="@_selectedApproval"
+        SelectedDataItemChanged="@OnSelectedApprovalAsync"
+        PageSize="_pageSize"
+        Responsive="true">
+        <Columns>
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Approval ID"
+                ItemTextSelector="x => x.Id.ToString()"/>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Permit Category"
+                ItemTextSelector="x => x.PermitCategory"/>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Approval Line">
+
+                <ItemTemplate Context="schema">
+
+                    <div class="approval-list-grid">
+                        @foreach ((UserAccount approver, int index) in
+                            schema.ApprovalLine.Select((value, index) => (value, index)))
+                        {
+                            <div class="approval-item-grid">
+                                <span class="approval-number">
+                                    L@(index + 1)
+                                </span>
+
+                                <div class="approval-content-grid">
+                                    <div class="approval-item-name">
+                                        @approver.FullName
+                                    </div>
+
+                                    <div class="approval-item-email">
+                                        @approver.Email
+                                    </div>
+                                </div>
+
+                                <div class="approval-item-role @($"role-{approver.Role?.ToLower()}")">
+                                    @approver.Role
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                </ItemTemplate>
+
+            </HxGridColumn>
+
+        </Columns>
+        <PaginationTemplate Context="pagination">
+            @{
+                int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+                int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+                int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+            }
+            <div class="row">
+                <div class="col d-flex gap-2 align-items-center">
+                    Rows per page:
+                    <HxSelect @bind-Value="@_pageSize"
+                        Data="_pageSizes"
+                        Nullable="false"
+                        AutoSort="false"
+                        InputSize="InputSize.Small" />
+                </div>
+                <div class="col d-flex justify-content-center align-items-center">
+                    Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+                </div>
+                <div class="col d-flex align-items-center justify-content-end">
+                    <HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+                </div>
+            </div>
+        </PaginationTemplate>
+    </HxGrid>
+
+    <br>
+
+    <HxModal Title="Update Data"
+        @ref="_modalUpdate"
+        Size="ModalSize.Large"
+        Centered="true"
+        Animated="true"
+        Backdrop="ModalBackdrop.Static"
+        OnHiding="HideModalUpdate">
+        <BodyTemplate>
+            @if (_selectedApproval is not null && _editContext is not null)
+            {
+                <EditForm EditContext="@_editContext">
+                    <DataAnnotationsValidator/>
+
+                    <div class="approval-modal-body">
+
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="bi bi-diagram-3"></i>
+                                Approval Information
+                            </div>
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+                                    <label>Approval ID</label>
+
+                                    <HxFormValue Value="@_permitApprovalSchemaForm.Id.ToString()"/>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Permit Category</label>
+
+                                    <HxInputText
+                                        @bind-Value="_permitApprovalSchemaForm.PermitCategory"
+                                        CssClass="custom-input" />
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="bi bi-people"></i>
+                                Approval Line
+                            </div>
+
+                            <div class="approval-list">
+
+                                @for (int i = 0; i < _permitApprovalSchemaForm.ApprovalLineId.Count; i++)
+                                {
+                                    int index = i;
+
+                                    <div class="approval-item"
+                                        @ondragover:preventDefault
+                                        @ondrop="@(() => DropItem(index))">
+
+                                        <div class="approval-order">
+                                            L@(index + 1)
+                                        </div>
+
+                                        <div class="drag-handle"
+                                            draggable="true"
+                                            @ondragstart="@(() => StartDrag(index))">
+                                            <i class="bi bi-grip-vertical"></i>
+                                        </div>
+
+                                        <div class="approval-content">
+
+                                            <HxSelect TItem="UserAccount"
+                                                    TValue="Guid?"
+                                                    Nullable="true"
+                                                    NullText="Select Approver"
+                                                    Data="@(_userAccountOptions ?? [])"
+                                                    TextSelector="x => x.FullName"
+                                                    ValueSelector="x => (Guid?)x.Id"
+                                                    Value="@_permitApprovalSchemaForm.ApprovalLineId[index]"
+                                                    ValueChanged="value => SetApproval(index, value)"
+                                                    ValueExpression="@(() => _permitApprovalSchemaForm.ApprovalLineId[index])" />
+
+                                            @{
+                                                UserAccount? selectedUser = _userAccountOptions?
+                                                    .FirstOrDefault(x => x.Id == _permitApprovalSchemaForm.ApprovalLineId[index]);
+                                            }
+
+                                            @if (selectedUser is not null)
+                                            {
+                                                <div class="approval-detail">
+
+                                                    <div class="approval-detail-header">
+                                                        <i class="bi bi-person-check-fill"></i>
+                                                        <span>Selected Approver</span>
+                                                    </div>
+
+                                                    <div class="approval-grid">
+
+                                                        <div class="approval-field">
+                                                            <label>Name</label>
+                                                            <div>@selectedUser.FullName</div>
+                                                        </div>
+
+                                                        <div class="approval-field">
+                                                            <label>Email</label>
+                                                            <div>@selectedUser.Email</div>
+                                                        </div>
+
+                                                        <div class="approval-field">
+                                                            <label>Role</label>
+                                                            <div>
+                                                                <span class="approval-role">
+                                                                    @selectedUser.Role
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            }
+
+                                        </div>
+
+                                        <button type="button"
+                                                class="remove-btn"
+                                                @onclick="() =>
+                                                {
+                                                    _permitApprovalSchemaForm.RemoveApproval(index);
+                                                }">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                    </div>
+                                }
+
+                                <HxValidationMessage For="() => _permitApprovalSchemaForm.ApprovalLineId"/>
+                            </div>
+
+                            <button type="button"
+                                    class="btn btn-primary add-btn mt-2"
+                                    @onclick="() =>
+                                    {
+                                        _permitApprovalSchemaForm.AddApproval();
+                                        StateHasChanged();
+                                    }">
+                                <i class="bi bi-plus-circle"></i>
+                                Add Approval
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </EditForm>
+            }
+        </BodyTemplate>
+        <FooterTemplate>
+            <div class="w-100 d-flex justify-content-between">
+                <HxButton Text="Cancel"
+                    Color="ThemeColor.Secondary"
+                    OnClick="HideModalUpdate" />
+
+                <CascadingValue Value="_editContext">
+                    <HxButton Text="Confirm"
+                        Color="ThemeColor.Success"
+                        OnValidClick="@OnChangeApprovalLineAsync"/>
+                </CascadingValue>
+            </div>
+        </FooterTemplate>
+    </HxModal>
+</RequireAuth>
+
+@code{
+    private HxModal? _modalUpdate;
+    private int? _draggedIndex;
+    private bool _createNewApprovalLineView = false;
+
+    private void StartDrag(int index)
+    {
+        _draggedIndex = index;
+    }
+
+    private void DropItem(int targetIndex)
+    {
+        if (_draggedIndex is null)
+            return;
+
+        int sourceIndex = _draggedIndex.Value;
+
+        if (sourceIndex == targetIndex)
+            return;
+
+        Guid? item = _permitApprovalSchemaForm.ApprovalLineId[sourceIndex];
+
+        _permitApprovalSchemaForm.ApprovalLineId.RemoveAt(sourceIndex);
+
+        if (sourceIndex < targetIndex)
+        {
+            targetIndex--;
+        }
+
+        _permitApprovalSchemaForm.ApprovalLineId.Insert(
+            targetIndex,
+            item);
+
+        _draggedIndex = null;
+
+        StateHasChanged();
+    }
+
+    private async Task ShowModalUpdate()
+    {
+        if (_selectedApproval is null)
+            return;
+
+        _permitApprovalSchemaForm = new PermitApprovalSchemaForm
+        {
+            Id = _selectedApproval.Id,
+            PermitCategory = _selectedApproval.PermitCategory,
+
+            ApprovalLineId = _selectedApproval.ApprovalLineId
+                .Select(x => (Guid?)x)
+                .ToList(),
+
+            ApprovalLine = _selectedApproval.ApprovalLine
+        };
+
+        _editContext = new EditContext(_permitApprovalSchemaForm);
+
+        if (_modalUpdate is null)
+            return;
+
+        await _modalUpdate.ShowAsync();
+    }
+
+    private async Task HideModalUpdate()
+    {
+        if (_modalUpdate is null)
+            return;
+
+        await _modalUpdate.HideAsync();
+
+        _selectedApproval = null;
+        _permitApprovalSchemaForm = new();
+        _editContext = null;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleCreateView()
+    {
+        _createNewApprovalLineView = !_createNewApprovalLineView;
+    }
+}

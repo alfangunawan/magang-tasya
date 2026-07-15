@@ -1,0 +1,97 @@
+@page "/audit/isp-acquisition"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.AuditIspAcquisition.TabPanels
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Audit Task</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.IspAcquisitionAccess" Redirect=true>
+
+    <h1 class="mb-0">Audit Task</h1>
+    <div style="color: #bbbbbb; margin-bottom: 20px;">Manage and maintain audit task</div>
+
+    <HxTabPanel InitialActiveTabId="Daily" NavVariant="NavVariant.Pills">
+        <HxTab Id="Daily">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-calendar"></i>
+                        <span class="nav-title-menu">Daily Device Audit</span>
+                    </div>
+                    <div class="nav-desc">
+                        See daily device audit
+                    </div>
+                </div>
+            </TitleTemplate>
+            <Content>
+                <DailyDeviceAuditTabPanel/>
+            </Content>
+        </HxTab>
+        <HxTab Id="List">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-ui-checks"></i>
+                        <span class="nav-title-menu">List Task</span>
+                    </div>
+                    <div class="nav-desc">
+                        See list audit task
+                    </div>
+                </div>
+            </TitleTemplate>
+            <Content>
+                <ViewAuditTaskTabPanel />
+            </Content>
+        </HxTab>
+
+        @if(_canCreateTask)
+        {
+            <HxTab Id="Create">
+                <TitleTemplate>
+                    <div>
+                        <div class="nav-group">
+                            <i class="bi bi-plus-circle"></i>
+                            <span class="nav-title-menu">Create Task</span>
+                        </div>
+                        <div class="nav-desc">
+                            Create audit task
+                        </div>
+                    </div>
+                </TitleTemplate>
+                <Content>
+                    <CreateAuditTaskTabPanel/>
+                </Content>
+            </HxTab>
+        }
+
+    </HxTabPanel>
+
+</RequireAuth>
+
+<br>
+
+@code
+{
+    [Inject] IConfiguration Configuration { get; init; } = default!;
+    [Inject] WhoIAm WhoIAm { get; init; } = default!;
+    [Inject] IAuthorizationService AuthorizationService { get; init; } = default!;
+    [Inject] AuthenticationStateProvider AuthStateProvider { get; init; } = default!;
+
+    private bool _canCreateTask;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        var result = await AuthorizationService.AuthorizeAsync(
+            user,
+            resource: null,
+            policyName: RbacPolicy.CanCreateTask);
+
+        _canCreateTask = result.Succeeded;
+    }
+}

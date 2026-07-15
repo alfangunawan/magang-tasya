@@ -1,0 +1,65 @@
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Common
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms.Filter
+
+<HxButton Text="@TextButton"
+    Icon="BootstrapIcon.FileEarmarkSpreadsheetFill"
+    Enabled="@Enabled"
+    Color="ThemeColor.Success"
+    OnClick="GetDailyAuditReportAsync"/>
+
+@code
+{
+    [Parameter] public DailyDeviceAuditFilterForm Filter { get; set; } = new();
+    [Parameter] public string? TextButton { get; set; }
+    [Parameter] public bool Enabled { get; set; }
+
+    [Inject] IHxMessengerService HxMessenger { get; set; } = default!;
+    [Inject] IspAcquisitionHandler IspAcquisitionHandler { get; set; } = default!;
+    [Inject] IJSRuntime JS { get; set; } = default!;
+    [Inject] AuditIspAcquisitionReportService ReportService { get; set; } = default!;
+
+    private IReadOnlyList<DeviceAuditDetailDto> _listData = [];
+
+    private async Task GetDailyAuditReportAsync()
+    {
+        try
+        {
+            await GetListData();
+
+            byte[] report = ReportService.GenerateDeviceAuditReport(_listData);
+            string filename = $"Audit Report {Filter.CreatedAt:dd MMM yyyy}";
+
+            await JS.DownloadExcelAsync(report, $"{filename}.xlsx");
+        }
+        catch (Exception ex)
+        {
+            HxMessenger.AddError("Error", ex.Message);
+        }
+    }
+
+    private async Task<IReadOnlyList<DeviceAuditDetailDto>> GetListData()
+    {
+        DeviceAuditFilter filter = Filter.GetFilter();
+
+        Either<IError, PagedResult<DeviceAuditDetailDto>> result = await IspAcquisitionHandler
+            .GetDeviceAuditsAsync(
+                filter: filter,
+                skip: 0,
+                take: int.MaxValue);
+
+        return result.Match(
+            onSuccess: audits =>
+            {
+                return _listData = audits.Items;
+            },
+            onError: _ => _listData = []
+        );
+    }
+}

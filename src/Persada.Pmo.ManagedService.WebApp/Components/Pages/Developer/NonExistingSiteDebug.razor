@@ -1,0 +1,203 @@
+@using System.Linq
+@using NetTopologySuite.Geometries
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Parseable
+
+<div style="display:grid; gap:16px;">
+
+    <!-- Summary -->
+    <section>
+        <h3>Data Summary</h3>
+        <ul>
+            <li>Parsed Sites (CSV): @ParsedMasterSites.Count</li>
+            <li>Existing Sites (DB): @SiteDetails.Count</li>
+            <li>Existing Users (DB): @Users.Count</li>
+            <li>Non-existing Sites: @NonExistingSites.Count</li>
+            <li>Non-existing Users: @NonExistingUsers.Count</li>
+            <li>Site Teams: @SiteTeams.Count</li>
+        </ul>
+    </section>
+
+    @if (ParsedMasterSites.Count == 0 && Users.Count == 0 && SiteDetails.Count == 0)
+    {
+        <p>No data loaded.</p>
+    }
+    else
+    {
+        @* <!-- Sites --> *@
+        <section>
+            <h3>Non-existing Sites (@NonExistingSites.Count)</h3>
+
+            @if (NonExistingSites.Count == 0)
+            {
+                <p>None</p>
+            }
+            else
+            {
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Category</th>
+                            <th>Site ID</th>
+                            <th>Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in NonExistingSites.Select((x, i) => (x, i)))
+                        {
+                            <tr>
+                                <td>@(item.i + 1)</td>
+                                <td>@item.x.SiteCategory</td>
+                                <td>@item.x.SiteId</td>
+                                <td>@item.x.SiteName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+        </section>
+
+        <HxButton
+            Text="Migrate Sites"
+            Color="ThemeColor.Danger"
+            OnClick="@MigrateSitesAsync" />
+
+        @* <!-- Users --> *@
+        <section>
+            <h3>Non-existing Users (@NonExistingUsers.Count)</h3>
+
+            @if (NonExistingUsers.Count == 0)
+            {
+                <p>None</p>
+            }
+            else
+            {
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name (normalized)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in NonExistingUsers.Select((x, i) => (x, i)))
+                        {
+                            <tr>
+                                <td>@(item.i + 1)</td>
+                                <td>@item.x</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    }
+</div>
+
+@code
+{
+    [Parameter] public IReadOnlyList<MasterSiteParseObject> ParsedMasterSites { get; set; } = [];
+    [Parameter] public IReadOnlyList<UserDto> Users { get; set; } = [];
+    [Parameter] public IReadOnlyList<SiteDetailDto> SiteDetails { get; set; } = [];
+    [Parameter] public IReadOnlyList<SiteTeam> SiteTeams { get; set; } = [];
+    [Parameter] public IReadOnlyList<Cluster> Clusters { get; set; } = [];
+
+    [Inject] ILogger<NonExistingSiteDebug> Logger { get; init; } = default!;
+    [Inject] SiteHandler SiteHandler { get; init; } = default!;
+
+    private List<MasterSiteParseObject> NonExistingSites = [];
+    private List<string> NonExistingUsers = [];
+
+    protected override void OnParametersSet()
+    {
+        ComputeSites();
+        ComputeUsers();
+    }
+
+    private void ComputeSites()
+    {
+        var existingSiteIds = SiteDetails
+            .Select(x => x.SiteId)
+            .ToHashSet();
+
+        NonExistingSites = ParsedMasterSites
+            .Where(site => !existingSiteIds.Contains(site.SiteId))
+            .ToList();
+    }
+
+    private void ComputeUsers()
+    {
+        static string Normalize(string? value) =>
+            string.Join(" ",
+                (value ?? string.Empty)
+                    .Trim()
+                    .ToLowerInvariant()
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            );
+
+        var existingUsers = Users
+            .Select(x => Normalize(x.FullName))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToHashSet();
+
+        var parsedUsers = ParsedMasterSites
+            .SelectMany(site => new[]
+            {
+                site.MsManager,
+                site.OperationLeaderName,
+                site.SpvName,
+                site.Fm1Name,
+                site.Fm2Name
+            })
+            .Select(Normalize)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct();
+
+        NonExistingUsers = parsedUsers
+            .Where(name => !existingUsers.Contains(name))
+            .ToList();
+    }
+
+
+    private async Task MigrateSitesAsync()
+    {
+        List<Site> newSites = NonExistingSites
+            .Select(site =>
+            {
+                return new Site
+                {
+                    Id = site.SiteId,
+                    Name = site.SiteName,
+                    SiteCategory = site.SiteCategory,
+                    SiteType = site.SiteType,
+                    Status = site.SiteStatus,
+                    TlpId = site.TlpId,
+                    TlpName = site.TlpName,
+                    DaopKai = site.TlpOrDaopKai,
+                    ExactCoordinate = new Point(
+                        (double)site.Longitude,
+                        (double)site.Latitude)
+                        { SRID = 4326 },
+                    ClusterId = Clusters
+                        .Single(cluster => cluster.Name == site.Cluster)
+                        .Id
+                };
+            })
+            .ToList();
+
+        foreach (var site in newSites)
+        {
+            Logger.LogWarning("{category} cluster: {cluster} - id: {id} - site: {name} ",
+                site.SiteCategory,
+                site.ClusterId,
+                site.Id,
+                site.Name);    
+        }
+
+        await SiteHandler.AddBulkSitesAsync(newSites);
+    }
+}

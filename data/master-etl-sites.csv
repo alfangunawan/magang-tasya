@@ -1,0 +1,455 @@
+Site Status;Site Id;Site Name;Site Category;Site Type;TLP Id;TLP Name;DAOP KAI;Latitude;Longitude;Region;Cluster Id;Cluster;MS Manager;Operation Leader Name;SPV Name;FM_1 Name;FM_2 Name
+On Air;BDG_0004;BANDUNG;POP;Shelter;;;Daop II Bandung;-6.9146008;107.602286;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0005;CIKUDAPATEUH;POP;WM;;;Daop II Bandung;-6.9188793;107.626161;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0006;KIARACONDONG;POP;RBS;;;Daop II Bandung;-6.9251233;107.646234;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0001;CIMINDI;POP;WM + RBS;;;Daop II Bandung;-6.8962499;107.561067;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0003;CIROYOM;POP;RBS;;;Daop II Bandung;-6.914152;107.590312;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0012;NAGREG;POP;WM + RBS;;;Daop II Bandung;-7.0183771;107.886223;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0011;CICALENGKA;POP;RBS;;;Daop II Bandung;-6.9816137;107.832834;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0010;HAURPUGUR;POP;WM + RBS;;;Daop II Bandung;-6.9807502;107.799869;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+TBD;BDG_0009;RANCAEKEK;POP;TBD;;;Daop II Bandung;-6.9647286;107.755748;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0007;GEDEBAGE;POP;RBS;;;Daop II Bandung;-6.94096;107.689438;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0002;ANDIR;POP;RBS;;;Daop II Bandung;-6.9081623;107.579262;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;BDG_0008;CIMEKAR;POP;WM;;;Daop II Bandung;-6.948952;107.712456;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0009;PADALARANG;POP;Shelter;;;Daop II Bandung;-6.8431108;107.497337;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0001;CIKADONGDONG;POP;WM + RBS;;;Daop II Bandung;-6.7157091;107.390867;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0002;RENDEH;POP;WM + RBS;;;Daop II Bandung;-6.7362311;107.398576;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0003;MASWATI;POP;WM + RBS;;;Daop II Bandung;-6.761003;107.408898;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0004;SASAKSAAT;POP;RBS;;;Daop II Bandung;-6.7802406;107.432126;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0005;CILAME;POP;WM + RBS;;;Daop II Bandung;-6.8034345;107.463547;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0010;GADOBANGKONG;POP;WM + RBS;;;Daop II Bandung;-6.8648095;107.515148;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0008;TAGOGAPU;POP;WM + RBS;;;Daop II Bandung;-6.8112536;107.46494;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0007;CIPATAT;POP;WM + RBS;;;Daop II Bandung;-6.8221834;107.386079;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;NPH_0006;RAJAMANDALA;POP;WM + RBS;;;Daop II Bandung;-6.8246613;107.346618;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;BJR_0003;LANGEN;POP;WM + RBS;;;Daop V Purwokerto;-7.3600968;108.636836;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;BJR_0002;BANJAR;POP;RBS;;;Daop II Bandung;-7.3763468;108.542441;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;BJR_0001;KARANGPUCUNG;POP;WM + RBS;;;Daop II Bandung;-7.353616;108.49395;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;BTL_0001;REWULU;POP;WM + RBS;;;Daop VI Yogyakarta;-7.7960031;110.284218;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Hendra Suhendar
+On Air;PWT_0003;PURWOKERTO;POP;Shelter;;;Daop V Purwokerto;-7.419363;109.222017;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;PWT_0001;KARANGSARI JAWA TENGAH;POP;WM + RBS;;;Daop V Purwokerto;-7.3826408;109.121072;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;PWT_0002;KARANG GANDUL;POP;RBS;;;Daop V Purwokerto;-7.388304311;109.1860246;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;PWT_0004;NOTOG;POP;WM + RBS;;;Daop V Purwokerto;-7.4860217;109.213412;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;PWT_0005;KEBASEN;POP;RBS;;;Daop V Purwokerto;-7.53025;109.2029;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;PWT_0006;TAMBAK;POP;RBS;;;Daop V Purwokerto;-7.6129939;109.408636;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;PWT_0007;SUMPIUH;POP;RBS;;;Daop V Purwokerto;-7.615168;109.361103;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;PWT_0008;KEMRANJEN;POP;RBS;;;Daop V Purwokerto;-7.62143;109.31506;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;BYW_0001;KALIBARU;POP;Shelter;;;Daop IX Jember;-8.2889241;113.984281;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ammirul Komarudin
+On Air;BYW_0010;BANYUWANGI KETAPANG;POP;Shelter;;;Daop IX Jember;-8.1412783;114.397329;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0008;BANYUWANGI KOTA;POP;WM + RBS;;;Daop IX Jember;-8.222987;114.340768;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0002;GLENMORE;POP;WM + RBS;;;Daop IX Jember;-8.299662;114.049483;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0003;SUMBERWADUNG;POP;WM + RBS;;;Daop IX Jember;-8.3019011;114.105513;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0004;KALISETAIL;POP;WM + RBS;;;Daop IX Jember;-8.3028951;114.139792;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0005;TEMUGURUH;POP;WM + RBS;;;Daop IX Jember;-8.3094595;114.20216;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0006;SINGOJURUH;POP;WM + RBS;;;Daop IX Jember;-8.3065948;114.240573;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0007;ROGOJAMPI;POP;WM + RBS;;;Daop IX Jember;-8.3047972;114.292353;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BYW_0009;ARGOPURO;POP;WM + RBS;;;Daop IX Jember;-8.1839992;114.369287;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;BTG_0001;BATANG;POP;Shelter;;;Daop IV Semarang;-6.910096;109.747859;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Kafi Mahbubillah Lutfi
+On Air;BTG_0002;UJUNGNEGORO;POP;RBS;;;Daop IV Semarang;-6.9088734;109.789156;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;BTG_0003;KURIPAN;POP;RBS;;;Daop IV Semarang;-6.9240225;109.893958;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;BTG_0004;PLABUAN;POP;RBS;;;Daop IV Semarang;-6.9200302;109.956398;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;BTG_0005;KRENGSENG;POP;RBS;;;Daop IV Semarang;-6.9523583;110.027949;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;BKS_0007;CIKARANG;POP;Shelter;;;Daop I Jakarta;-6.2557107;107.145198;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ibnu Mitra Utama
+On Air;BKS_0001;KRANJI;POP;WM + RBS;;;Daop I Jakarta;-6.224553;106.979809;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BKS_0003;BEKASI TIMUR;POP;WM + RBS;;;Daop I Jakarta;-6.2467978;107.018158;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BKS_0004;TAMBUN;POP;WM + RBS;;;Daop I Jakarta;-6.2586961;107.05585;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BKS_0005;CIBITUNG;POP;WM + RBS;;;Daop I Jakarta;-6.2619616;107.083669;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BKS_0006;METLAND TELAGA MURNI;POP;WM + RBS;;;Daop I Jakarta;-6.257334;107.111189;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BKS_0008;LEMAHABANG;POP;WM + RBS;;;Daop I Jakarta;-6.2706186;107.179819;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BKS_0009;KEDUNGGEDEH;POP;WM + RBS;;;Daop I Jakarta;-6.2700437;107.261236;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Firdaus
+On Air;BKS_0002;BEKASI;POP;WM + RBS;;;Daop I Jakarta;-6.236572;106.999029;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ahmad Fadhil Winarko
+On Air;BLT_0001;BLITAR;POP;Shelter;;;Daop VII Madiun;-8.101363;112.162817;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Firdaus
+On Air;BLT_0006;POHGAJIH;POP;WM + RBS;;;Daop VIII Surabaya;-8.1570457;112.42014;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;BLT_0005;KESAMBEN;POP;WM + RBS;;;Daop VIII Surabaya;-8.1492257;112.363448;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;BLT_0004;WLINGI;POP;WM + RBS;;;Daop VIII Surabaya;-8.088338;112.320058;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;BLT_0003;TALUN;POP;WM + RBS;;;Daop VII Madiun;-8.0916011;112.288533;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;BLT_0002;GARUM;POP;WM + RBS;;;Daop VII Madiun;-8.0735217;112.216997;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;BLA_0005;CEPU;POP;Shelter;;;Daop IV Semarang;-7.154545;111.59079;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Gery Akhmadi
+On Air;BLA_0001;DOPLANG;POP;WM + RBS;;;Daop IV Semarang;-7.1830024;111.288018;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;BLA_0002;RANDUBLATUNG;POP;WM + RBS;;;Daop IV Semarang;-7.1923528;111.398012;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;BLA_0003;WADU;POP;WM + RBS;;;Daop IV Semarang;-7.196501;111.500531;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;BLA_0004;KAPUAN;POP;WM + RBS;;;Daop IV Semarang;-7.1892723;111.554272;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;BGR_0011;BOGOR;POP;Shelter;;;Daop I Jakarta;-6.59561;106.790354;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;M. Hilmy Irfan Maulana
+On Air;BGR_0004;CITAYAM;POP;WM + Shelter;;;Daop I Jakarta;-6.448838;106.802467;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BGR_0012;BOGOR PALEDANG;POP;WM;;;Daop I Jakarta;-6.5980422;106.790565;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BGR_0001;TENJO;POP;WM + RBS;;;Daop I Jakarta;-6.3272517;106.461367;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BGR_0002;CILEJIT;POP;WM + RBS;;;Daop I Jakarta;-6.3544022;106.50957;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;BGR_0003;PARUNG PANJANG;POP;WM + RBS;;;Daop I Jakarta;-6.3443101;106.569841;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;BGR_0015;CIGOMBONG;POP;WM + RBS;;;Daop I Jakarta;-6.7424033;106.803142;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ryan Darmawan
+On Air;BGR_0014;MASENG;POP;WM + RBS;;;Daop I Jakarta;-6.7027808;106.814576;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;BGR_0013;BATUTULIS;POP;WM + RBS;;;Daop I Jakarta;-6.62596;106.809608;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;BGR_0010;CILEBUT;POP;WM + RBS;;;Daop I Jakarta;-6.530491;106.800573;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Indra Kusumah
+On Air;BGR_0009;BOJONGGEDE;POP;WM + RBS;;;Daop I Jakarta;-6.493185;106.794874;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BGR_0005;PONDOK RAJEG;POP;WM;;;Daop I Jakarta;-6.4607316;106.824719;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BGR_0006;CIBINONG;POP;WM + RBS;;;Daop I Jakarta;-6.4641998;106.852509;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BGR_0007;BOGASARI/GUNUNG PUTRI;POP;WM + RBS;;;Daop I Jakarta;-6.471867;106.888515;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BGR_0008;NAMBO;POP;WM + RBS;;;Daop I Jakarta;-6.46631;106.906327;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;BJN_0002;BOJONEGORO;POP;Shelter;;;Daop VIII Surabaya;-7.164108;111.886589;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Firdaus
+On Air;BJN_0001;KALITIDU;POP;WM + RBS;;;Daop VIII Surabaya;-7.1318099;111.767651;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;BJN_0003;KAPAS;POP;WM + RBS;;;Daop VIII Surabaya;-7.1992495;111.93342;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;BJN_0004;SUMBERREJO;POP;WM + RBS;;;Daop VIII Surabaya;-7.1776122;112.001565;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;BJN_0006;BOWERNO;POP;WM + RBS;;;Daop VIII Surabaya;-7.1311741;112.099787;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;BJN_0005;SROYO;POP;WM;;;Daop VIII Surabaya;-7.1639538;112.044089;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;BYL_0001;TELAWA;POP;WM + RBS;;;Daop IV Semarang;-7.1856888;110.751923;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ramadhany H
+On Air;BBS_0001;TANJUNG;POP;WM + RBS;;;Daop III Cirebon;-6.8769514;108.860358;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;BBS_0002;BREBES;POP;WM + RBS;;;Daop III Cirebon;-6.874464;109.043911;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;BBS_0006;LINGGAPURA;POP;WM + RBS;;;Daop V Purwokerto;-7.1850245;109.012503;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;BBS_0007;BUMIAYU;POP;WM + RBS;;;Daop V Purwokerto;-7.2374349;109.009852;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;BBS_0008;KRETEK;POP;WM + RBS;;;Daop V Purwokerto;-7.2857368;109.029664;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;BBS_0009;PATUGURAN;POP;WM + RBS;;;Daop V Purwokerto;-7.328217;109.057682;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;BBS_0010;LEGOK;POP;WM + RBS;;;Daop V Purwokerto;-7.3556511;109.087441;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;BBS_0005;KETANGGUNGAN;POP;WM + RBS;;;Daop III Cirebon;-6.9383984;108.884336;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;BBS_0004;LARANGAN, BREBES;POP;WM + RBS;;;Daop III Cirebon;-6.9905968;108.948626;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;BBS_0003;SONGGOM;POP;WM + RBS;;;Daop III Cirebon;-7.0246268;108.988798;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;CMS_0001;CIAMIS;POP;RBS;;;Daop II Bandung;-7.329151;108.356054;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ibnu Mitra Utama
+On Air;CMS_0002;BOJONG;POP;RBS;;;Daop II Bandung;-7.3473711;108.430327;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;CJR_0004;CIANJUR;POP;Shelter;;;Daop II Bandung;-6.8245751;107.142662;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;CJR_0008;CIPEUYEUM;POP;RBS;;;Daop II Bandung;-6.8184846;107.298232;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+TBD;CJR_0007;CIRANJANG;POP;TBD;;;Daop II Bandung;-6.8141103;107.251225;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;CJR_0006;SELAJAMBE;POP;WM + RBS;;;Daop II Bandung;-6.8136392;107.222659;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;CJR_0005;MALEBER;POP;RBS;;;Daop II Bandung;-6.8179942;107.175636;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;CJR_0003;CILAKU;POP;WM + RBS;;;Daop II Bandung;-6.8879193;107.12639;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;CJR_0002;CIBEBER;POP;WM + RBS;;;Daop II Bandung;-6.9376556;107.121241;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;CJR_0001;LAMPEGAN;POP;WM + RBS;;;Daop II Bandung;-6.9501354;107.061478;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;CLP_0002;KROYA;POP;Shelter;;;Daop V Purwokerto;-7.6303293;109.253483;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Indra Kusumah
+On Air;CLP_0015;CILACAP;POP;Shelter;;;Daop V Purwokerto;-7.7363425;109.007013;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0010;SIDAREJA;POP;Shelter;;;Daop V Purwokerto;-7.4862928;108.807552;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0001;RANDEGAN;POP;RBS;;;Daop V Purwokerto;-7.5701106;109.219902;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0003;SIKAMPUH;POP;RBS;;;Daop V Purwokerto;-7.625791;109.1975;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0004;MAOS;POP;WM + RBS;;;Daop V Purwokerto;-7.6192941;109.139484;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0005;KASUGIHAN;POP;WM + RBS;;;Daop V Purwokerto;-7.6183353;109.121677;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0006;LEBENG;POP;WM + RBS;;;Daop V Purwokerto;-7.6214333;109.076894;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0007;JERUKLEGI;POP;WM + RBS;;;Daop V Purwokerto;-7.6230612;109.018078;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0008;KAWUNGANTEN;POP;WM + RBS;;;Daop V Purwokerto;-7.590757;108.919444;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0009;GANDRUNGMANGUN;POP;WM + RBS;;;Daop V Purwokerto;-7.5283763;108.858986;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0011;CIPARI;POP;WM + RBS;;;Daop V Purwokerto;-7.4402984;108.76113;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0012;MELUWUNG;POP;WM + RBS;;;Daop V Purwokerto;-7.3942882;108.699589;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0013;KARANGKANDRI;POP;WM + RBS;;;Daop V Purwokerto;-7.6663268;109.075706;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLP_0014;GUMILIR;POP;WM + RBS;;;Daop V Purwokerto;-7.6851596;109.042503;CENTRAL JAVA;PWT_1;MC PURWOKERTO;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ammirul Komarudin
+On Air;CLG_0002;CIGADING;POP;WM + RBS;;;Daop I Jakarta;-6.0207697;105.966373;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ammirul Komarudin
+On Air;CLG_0001;MERAK;POP;WM + RBS;;;Daop I Jakarta;-5.9301756;105.99684;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;CLG_0003;KRENCENG;POP;WM + RBS;;;Daop I Jakarta;-6.00981;106.023069;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;CLG_0004;CILEGON;POP;WM + RBS;;;Daop I Jakarta;-6.0196324;106.053135;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;CMH_0001;CIMAHI;POP;WM + RBS;;;Daop II Bandung;-6.8858364;107.536153;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ryan Darmawan
+On Air;CBN_0004;CIREBON;POP;Shelter;;;Daop III Cirebon;-6.7054473;108.555478;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;CBN_0008;LOSARI BARU;POP;WM + Shelter;;;Daop III Cirebon;-6.8464544;108.798366;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0001;ARJAWINANGUN;POP;WM + RBS;;;Daop III Cirebon;-6.6446789;108.414532;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0002;BANGODUWA;POP;WM + RBS;;;Daop III Cirebon;-6.663217;108.460044;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0005;CIREBON PRUJAKAN;POP;WM + RBS;;;Daop III Cirebon;-6.7193531;108.558802;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0006;WARUDUWUR;POP;RBS;;;Daop III Cirebon;-6.7855533;108.625403;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0007;BABAKAN;POP;WM + RBS;;;Daop III Cirebon;-6.8604392;108.718824;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0013;BULAKAMBA;POP;WM + RBS;;;Daop III Cirebon;-6.8761346;108.948526;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Fadhil Winarko
+On Air;CBN_0009;LUWUNG;POP;WM + RBS;;;Daop III Cirebon;-6.7777554;108.593151;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ibnu Mitra Utama
+On Air;CBN_0010;SINDANGLAUT;POP;WM + RBS;;;Daop III Cirebon;-6.8307752;108.624244;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0011;KARANGSUWUNG;POP;RBS;;;Daop III Cirebon;-6.8579093;108.6477;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;CBN_0012;CILEDUG;POP;WM + RBS;;;Daop III Cirebon;-6.9029841;108.743988;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+TBD;CBN_0003;CANGKRING;POP;TBD;;;Daop III Cirebon;-6.6795698;108.500692;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;DMK_0001;BRUMBUNG;POP;Shelter;;;Daop IV Semarang;-7.025677;110.522081;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Fadhil Winarko
+On Air;DPK_0004;DEPOK LAMA;POP;WM + RBS;;;Daop I Jakarta;-6.4050953;106.817213;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;M. Hilmy Irfan Maulana
+On Air;DPK_0003;DEPOK BARU;POP;WM + RBS;;;Daop I Jakarta;-6.3911804;106.821751;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;DPK_0002;PONDOK CINA;POP;WM + RBS;;;Daop I Jakarta;-6.3691337;106.832169;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;DPK_0001;UNIVERSITAS INDONESIA;POP;WM + RBS;;;Daop I Jakarta;-6.3615347;106.831597;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;GRT_0005;CIBATU;POP;Shelter;;;Daop II Bandung;-7.1001901;107.979708;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Firdaus
+On Air;GRT_0011;CIPEUNDEUY;POP;WM + RBS;;;Daop II Bandung;-7.0936491;108.100589;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0010;BUMIWALUYA;POP;WM + RBS;;;Daop II Bandung;-7.0586688;108.070549;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0009;WARUNGBANDREK;POP;WM + RBS;;;Daop II Bandung;-7.0646977;108.006979;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0004;LEUWIGOONG;POP;WM + RBS;;;Daop II Bandung;-7.1034355;107.958283;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0003;KARANGSARI JAWA BARAT;POP;WM + RBS;;;Daop II Bandung;-7.0983632;107.931219;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0002;LELES;POP;WM + RBS;;;Daop II Bandung;-7.084512;107.899641;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0001;LEBAKJERO;POP;WM + RBS;;;Daop II Bandung;-7.053755;107.893854;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0006;PASIRJENGKOL;POP;WM + RBS;;;Daop II Bandung;-7.128259802;107.9924026;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0007;WANARAJA;POP;WM + RBS;;;Daop II Bandung;-7.165018354;107.9766794;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GRT_0008;GARUT;POP;RBS;;;Daop II Bandung;-7.213518739;107.9035793;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;GSK_0001;DUDUK;POP;WM + RBS;;;Daop VIII Surabaya;-7.154847;112.520344;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Hendra Suhendar
+On Air;GSK_0002;CERME;POP;WM + RBS;;;Daop VIII Surabaya;-7.2243555;112.570586;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;PWD_0005;NGROMBO;POP;Shelter;;;Daop IV Semarang;-7.1452884;110.900596;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ramadhany H
+On Air;PWD_0006;GAMBRINGAN;POP;Shelter;;;Daop IV Semarang;-7.143974;110.915095;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0009;KRADENAN;POP;Shelter;;;Daop IV Semarang;-7.1502658;111.146853;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0015;GUNDIH;POP;Shelter;;;Daop IV Semarang;-7.2188438;110.900004;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0001;TEGOWANU;POP;WM + RBS;;;Daop IV Semarang;-7.0529848;110.602379;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0002;GUBUG;POP;WM + RBS;;;Daop IV Semarang;-7.06096;110.669559;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0003;KARANGJATI;POP;WM + RBS;;;Daop IV Semarang;-7.10135;110.77909;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0004;SEDADI;POP;WM + RBS;;;Daop IV Semarang;-7.1407153;110.848851;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0016;GOPRAK;POP;RBS;;;Daop VI Yogyakarta;-7.2730199;110.897297;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0011;TANGGUNG;POP;WM + RBS;;;Daop IV Semarang;-7.0914231;110.603231;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0012;KEDUNGJATI;POP;WM + RBS;;;Daop IV Semarang;-7.163709;110.635654;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0013;PADAS;POP;WM + RBS;;;Daop IV Semarang;-7.1792859;110.671892;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0014;KARANGSONO;POP;WM + RBS;;;Daop IV Semarang;-7.1962867;110.825697;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0007;JAMBON;POP;WM + RBS;;;Daop IV Semarang;-7.1503318;111.010173;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0008;PANUNGGALAN;POP;WM + RBS;;;Daop IV Semarang;-7.1526117;111.06067;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;PWD_0010;SULUR;POP;WM + RBS;;;Daop IV Semarang;-7.1740943;111.222772;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;IDM_0004;TERISI;POP;Shelter;;;Daop III Cirebon;-6.469857;108.161079;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;M. Hilmy Irfan Maulana
+On Air;IDM_0007;JATIBARANG;POP;Shelter;;;Daop III Cirebon;-6.4729921;108.306406;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;IDM_0001;HAURGEULIS;POP;WM + RBS;;;Daop III Cirebon;-6.4586579;107.940954;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;IDM_0002;CILEGEUH;POP;WM + RBS;;;Daop III Cirebon;-6.4640387;108.035291;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;IDM_0003;KADOKANGABUS;POP;WM + RBS;;;Daop III Cirebon;-6.4678138;108.106792;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;IDM_0005;TELAGASARI;POP;WM + RBS;;;Daop III Cirebon;-6.4647853;108.234788;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;IDM_0006;KERTASEMAYA;POP;WM + RBS;;;Daop III Cirebon;-6.5284062;108.353268;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;JKB_0007;RAWA BUAYA;POP;Shelter;;;Daop I Jakarta;-6.1626817;106.72365;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ahmad Fadhil Winarko
+On Air;JKB_0008;KALIDERES;POP;WM;;;Daop I Jakarta;-6.1660139;106.703755;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKB_0001;ANGKE;POP;WM;;;Daop I Jakarta;-6.144787;106.800898;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKB_0006;BOJONG INDAH;POP;RBS;;;Daop I Jakarta;-6.159876;106.737264;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKB_0005;TAMAN KOTA;POP;WM + RBS;;;Daop I Jakarta;-6.158528;106.756002;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKB_0004;PESING;POP;WM + RBS;;;Daop I Jakarta;-6.1613721;106.772325;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKB_0003;GROGOL;POP;WM + RBS;;;Daop I Jakarta;-6.162027;106.789365;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKB_0002;DURI;POP;WM + RBS;;;Daop I Jakarta;-6.155273;106.801478;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0013;MANGGA BESAR;POP;WM;;;Daop I Jakarta;-6.149851;106.82706;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0008;KARET;POP;WM;;;Daop I Jakarta;-6.2008472;106.815742;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0015;JUANDA;POP;WM;;;Daop I Jakarta;-6.166715;106.830503;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0017;GONDANGDIA;POP;WM;;;Daop I Jakarta;-6.1861972;106.832657;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0016;GAMBIR;POP;WM;;;Daop I Jakarta;-6.1768245;106.830557;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0018;CIKINI;POP;WM;;;Daop I Jakarta;-6.1985376;106.8412;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0005;GANG SENTIONG;POP;WM;;;Daop I Jakarta;-6.185994;106.850665;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0014;SAWAH BESAR;POP;WM;;;Daop I Jakarta;-6.16071;106.827539;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0011;PALMERAH;POP;WM + RBS;;;Daop I Jakarta;-6.2070375;106.797606;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0007;TANAH ABANG;POP;RBS;;;Daop I Jakarta;-6.1858349;106.810816;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0012;JAYAKARTA;POP;WM + RBS;;;Daop I Jakarta;-6.141415;106.823014;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0002;RAJAWALI;POP;WM + RBS;;;Daop I Jakarta;-6.145107;106.836747;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0003;KEMAYORAN;POP;WM + RBS;;;Daop I Jakarta;-6.1618227;106.841467;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0004;PASAR SENEN;POP;WM + RBS;;;Daop I Jakarta;-6.174743;106.844425;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKP_0001;JAKARTA KOTA;POP;RBS;;;Daop I Jakarta;-6.137731;106.814665;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+TBD;JKP_0006;KRAMAT;POP;TBD;;;Daop I Jakarta;-6.193581;106.856334;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+TBD;JKP_0009;SUDIRMAN;POP;TBD;;;Daop I Jakarta;-6.202345;106.823354;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+TBD;JKP_0010;SUDIRMAN BARU (BNI CITY);POP;TBD;;;Daop I Jakarta;-6.201558;106.819718;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKS_0002;MANGGARAI;POP;Shelter;;;Daop I Jakarta;-6.2104424;106.849943;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKS_0001;KEBAYORAN;POP;WM + RBS;;;Daop I Jakarta;-6.2372281;106.782483;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKS_0010;UNIVERSITAS PANCASILA;POP;WM + RBS;;;Daop I Jakarta;-6.338913;106.834475;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKS_0009;LENTENG AGUNG;POP;WM + RBS;;;Daop I Jakarta;-6.3303546;106.834812;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKS_0008;TANJUNG BARAT;POP;WM + RBS;;;Daop I Jakarta;-6.307882;106.838876;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKS_0007;PASAR MINGGU;POP;WM + RBS;;;Daop I Jakarta;-6.284246;106.844773;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKS_0006;PASAR MINGGU BARU;POP;WM + RBS;;;Daop I Jakarta;-6.262815;106.85184;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKS_0005;DUREN KALIBATA;POP;WM + RBS;;;Daop I Jakarta;-6.255326;106.855092;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKS_0004;CAWANG;POP;WM + RBS;;;Daop I Jakarta;-6.2426293;106.858834;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKS_0003;TEBET;POP;WM + RBS;;;Daop I Jakarta;-6.2262451;106.858329;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKT_0007;MATRAMAN;POP;WM;;;Daop I Jakarta;-6.212496;106.859994;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKT_0008;CIPINANG;POP;RBS;;;Daop I Jakarta;-6.213642;106.8854;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKT_0003;KLENDER;POP;WM + RBS;;;Daop I Jakarta;-6.213381;106.899429;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKT_0004;BUARAN;POP;WM + RBS;;;Daop I Jakarta;-6.215469;106.923292;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKT_0005;KLENDER BARU;POP;WM + RBS;;;Daop I Jakarta;-6.2176498;106.940097;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKT_0006;CAKUNG;POP;WM + RBS;;;Daop I Jakarta;-6.2192049;106.952572;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+TBD;JKT_0001;PONDOK JATI;POP;TBD;;;Daop I Jakarta;-6.209177;106.862277;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKT_0002;JATINEGARA;POP;WM + RBS;;;Daop I Jakarta;-6.2151328;106.870295;JABODETABEK;JKT_1;MC JAKARTA_1;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKU_0002;ANCOL;POP;WM;;;Daop I Jakarta;-6.1280363;106.845144;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Firdaus
+On Air;JKU_0001;TANJUNG PRIOK;POP;WM + RBS;;;Daop I Jakarta;-6.1107659;106.881629;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JKU_0003;KAMPUNG BANDAN;POP;RBS;;;Daop I Jakarta;-6.1327916;106.828429;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;JMR_0005;JEMBER;POP;Shelter;;;Daop IX Jember;-8.16483;113.703623;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Robert Firma Sihite
+On Air;JMR_0001;TANGGUL;POP;WM + RBS;;;Daop IX Jember;-8.162734;113.448302;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0002;BANGSALSARI;POP;WM + RBS;;;Daop IX Jember;-8.2029075;113.533282;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0003;RAMBIPUJI;POP;WM + RBS;;;Daop IX Jember;-8.203468;113.61452;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0004;MANGLI;POP;WM + RBS;;;Daop IX Jember;-8.191009;113.648316;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0006;ARJASA;POP;WM + RBS;;;Daop IX Jember;-8.1294694;113.742708;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0007;KOTOK;POP;WM + RBS;;;Daop IX Jember;-8.1261399;113.779016;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0008;KALISAT;POP;WM + RBS;;;Daop IX Jember;-8.1269155;113.812246;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0009;LEDOKOMBO;POP;WM + RBS;;;Daop IX Jember;-8.1406843;113.87554;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0010;SEMPOLAN;POP;WM + RBS;;;Daop IX Jember;-8.1927051;113.89629;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0011;GARAHAN;POP;WM + RBS;;;Daop IX Jember;-8.2249752;113.895786;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JMR_0012;MRAWAN;POP;WM + RBS;;;Daop IX Jember;-8.2724892;113.92678;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JBG_0004;JOMBANG;POP;Shelter;;;Daop VII Madiun;-7.5582483;112.233068;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;JBG_0001;CURAHMALANG;POP;WM + RBS;;;Daop VII Madiun;-7.5072683;112.370092;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;JBG_0002;SUMOBITO;POP;WM + RBS;;;Daop VII Madiun;-7.5196324;112.339207;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;JBG_0003;PETERONGAN;POP;WM + RBS;;;Daop VII Madiun;-7.541778979;112.2793754;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;JBG_0005;SEMBUNG;POP;WM + RBS;;;Daop VII Madiun;-7.5827994;112.167188;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;KRG_0001;KALIOSO;POP;RBS;;;Daop VI Yogyakarta;-7.4662261;110.805098;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Didik Prasetyo
+On Air;KRG_0003;KEMIRI;POP;RBS;;;Daop VI Yogyakarta;-7.5349052;110.901336;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;KRG_0002;PALUR;POP;WM + RBS;;;Daop VI Yogyakarta;-7.5682458;110.875655;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;KWG_0001;KARAWANG;POP;Shelter;;;Daop I Jakarta;-6.3051825;107.300216;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Tafiq Irvany
+On Air;KWG_0005;CIKAMPEK;POP;Shelter;;;Daop I Jakarta;-6.4067216;107.458824;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;KWG_0002;KLARI;POP;WM + RBS;;;Daop I Jakarta;-6.3499041;107.345369;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;KWG_0003;KOSAMBI;POP;WM + RBS;;;Daop I Jakarta;-6.3692405;107.374768;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;KWG_0004;DAWUAN;POP;WM + RBS;;;Daop I Jakarta;-6.3931776;107.433245;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;KBM_0004;KEBUMEN;POP;Shelter;;;Daop V Purwokerto;-7.6818361;109.662592;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Fadhil Winarko
+On Air;KBM_0001;PREMBUN;POP;WM + RBS;;;Daop V Purwokerto;-7.7242628;109.797881;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KBM_0002;KUTOWINANGUN;POP;WM + RBS;;;Daop V Purwokerto;-7.7167696;109.733866;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KBM_0003;WONOSARI;POP;RBS;;;Daop V Purwokerto;-7.6973857;109.701277;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KBM_0005;SOKA;POP;WM + RBS;;;Daop V Purwokerto;-7.6792029;109.639591;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KBM_0006;SRUWENG;POP;WM + RBS;;;Daop V Purwokerto;-7.6543471;109.601902;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KBM_0007;KARANGANYAR;POP;RBS;;;Daop V Purwokerto;-7.6331509;109.573421;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KBM_0008;GOMBONG;POP;RBS;;;Daop V Purwokerto;-7.610664;109.507761;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KBM_0009;IJO;POP;WM + RBS;;;Daop V Purwokerto;-7.6153442;109.446925;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;KDR_0001;KEDIRI;POP;Shelter;;;Daop VII Madiun;-7.81748;112.01554;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Oni Widi Prasetya
+On Air;KDL_0001;WELERI;POP;WM + Shelter;;;Daop IV Semarang;-6.9709526;110.069804;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Gery Akhmadi
+On Air;KDL_0002;KALIBODRI;POP;WM + RBS;;;Daop IV Semarang;-6.9735985;110.1481;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;KDL_0003;KALIWUNGU;POP;RBS;;;Daop IV Semarang;-6.9597503;110.254734;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;KLN_0001;DELANGGU;POP;WM + RBS;;;Daop VI Yogyakarta;-7.6221725;110.706539;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;KLN_0002;CEPER;POP;WM + RBS;;;Daop VI Yogyakarta;-7.6691257;110.674635;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;KLN_0003;KLATEN;POP;WM + RBS;;;Daop VI Yogyakarta;-7.7123604;110.602928;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;KLN_0004;SROWOT;POP;WM + RBS;;;Daop VI Yogyakarta;-7.741409;110.549091;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;KLN_0005;BRAMBANAN;POP;WM + RBS;;;Daop VI Yogyakarta;-7.7566079;110.500375;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;WAT_0001;SENTOLO;POP;WM + RBS;;;Daop VI Yogyakarta;-7.8332555;110.220129;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;WAT_0002;WATES;POP;WM + RBS;;;Daop VI Yogyakarta;-7.8597218;110.15752;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;WAT_0003;KEDUNDANG;POP;WM + RBS;;;Daop VI Yogyakarta;-7.8785772;110.098485;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;LMG_0001;BABAT;POP;Shelter;;;Daop VIII Surabaya;-7.106309;112.168625;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Oni Widi Prasetya
+On Air;LMG_0002;GEMBONG;POP;WM + RBS;;;Daop VIII Surabaya;-7.102248;112.222312;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;LMG_0003;PUCUK;POP;WM + RBS;;;Daop VIII Surabaya;-7.0978251;112.269853;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;LMG_0004;SURABAYAN;POP;WM + RBS;;;Daop VIII Surabaya;-7.1000113;112.355479;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;LMG_0005;LAMONGAN;POP;RBS;;;Daop VIII Surabaya;-7.112729;112.420128;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;RKB_0001;RANGKASBITUNG;POP;WM + RBS;;;Daop I Jakarta;-6.3527133;106.2515;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ramadhany H
+On Air;RKB_0002;CITERAS;POP;WM + RBS;;;Daop I Jakarta;-6.3349952;106.332647;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;RKB_0003;MAJA;POP;WM + RBS;;;Daop I Jakarta;-6.332459;106.396486;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;LMJ_0002;KLAKAH;POP;Shelter;;;Daop IX Jember;-7.994052;113.249443;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ryan Darmawan
+On Air;LMJ_0001;RANUYOSO;POP;WM + RBS;;;Daop IX Jember;-7.9544571;113.236961;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;LMJ_0003;RANDUAGUNG;POP;WM + RBS;;;Daop IX Jember;-8.0700889;113.305262;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;LMJ_0004;JATIROTO;POP;WM + RBS;;;Daop IX Jember;-8.12334;113.364189;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;MAD_0004;MADIUN;POP;Shelter;;;Daop VII Madiun;-7.6187878;111.52489;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;MAD_0001;SARADAN;POP;WM + RBS;;;Daop VII Madiun;-7.5477402;111.732292;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;MAD_0002;CARUBAN;POP;WM + RBS;;;Daop VII Madiun;-7.5510159;111.655995;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;MAD_0003;BABADAN;POP;WM + RBS;;;Daop VII Madiun;-7.5868719;111.589643;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;MGT_0001;MAGETAN;POP;WM + RBS;;;Daop VII Madiun;-7.56281;111.451508;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;MLG_0006;MALANG;POP;Shelter;;;Daop VIII Surabaya;-7.977611;112.637067;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;MLG_0009;LAWANG;POP;WM + RBS;;;Daop VIII Surabaya;-7.8366432;112.69765;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MLG_0008;SINGOSARI;POP;WM + RBS;;;Daop VIII Surabaya;-7.8970612;112.665937;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MLG_0007;BLIMBING;POP;WM + RBS;;;Daop VIII Surabaya;-7.940061;112.644951;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MLG_0005;MALANG KOTA LAMA;POP;WM + RBS;;;Daop VIII Surabaya;-7.9950101;112.632537;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MLG_0004;PAKISAJI;POP;WM + RBS;;;Daop VIII Surabaya;-8.0693392;112.598456;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MLG_0003;KEPANJEN;POP;WM + RBS;;;Daop VIII Surabaya;-8.132011;112.573272;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MLG_0002;NGEBRUK;POP;WM + RBS;;;Daop VIII Surabaya;-8.151858;112.516776;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MLG_0001;SUMBERPUCUNG;POP;WM + RBS;;;Daop VIII Surabaya;-8.1583265;112.478395;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;MJK_0001;MOJOKERTO;POP;WM + RBS;;;Daop VIII Surabaya;-7.472367;112.434208;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;NJK_0004;NGANJUK;POP;WM + Shelter;;;Daop VII Madiun;-7.6001836;111.902743;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NJK_0001;KERTOSONO;POP;WM + RBS;;;Daop VII Madiun;-7.5921356;112.100605;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NJK_0002;BARON;POP;WM + RBS;;;Daop VII Madiun;-7.6026683;112.039383;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NJK_0003;SUKOMORO;POP;WM + RBS;;;Daop VII Madiun;-7.602543;111.942474;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NJK_0005;BAGOR;POP;WM + RBS;;;Daop VII Madiun;-7.571842;111.853282;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+TBD;NJK_0006;WILANGAN;POP;TBD;;;Daop VII Madiun;-7.5612345;111.803743;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NGW_0004;WALIKUKUN;POP;WM + Shelter;;;Daop VII Madiun;-7.399157;111.224493;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NGW_0001;GENENG;POP;WM + RBS;;;Daop VII Madiun;-7.4981347;111.418998;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NGW_0002;NGAWI;POP;WM + RBS;;;Daop VII Madiun;-7.442114;111.386977;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;NGW_0003;KEDUNGGALAR;POP;WM + RBS;;;Daop VII Madiun;-7.41833;111.30704;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;PSN_0001;BANGIL;POP;Shelter;;;Daop VIII Surabaya;-7.59898;112.778348;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;PSN_0004;WONOKERTO;POP;WM + RBS;;;Daop VIII Surabaya;-7.6621547;112.754984;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;PSN_0003;SUKOREJO;POP;WM + RBS;;;Daop VIII Surabaya;-7.7194017;112.723471;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;PSN_0002;SENGON;POP;WM + RBS;;;Daop VIII Surabaya;-7.7551575;112.724422;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;PSN_0005;PASURUAN;POP;WM + RBS;;;Daop IX Jember;-7.6378524;112.909996;EAST JAVA;SBY_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;PSN_0006;REJOSO;POP;WM + RBS;;;Daop IX Jember;-7.6914186;112.967884;EAST JAVA;SBY_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;PSN_0007;GRATI;POP;WM + RBS;;;Daop IX Jember;-7.7175951;113.012093;EAST JAVA;SBY_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;PKL_0002;PEKALONGAN;POP;Shelter;;;Daop IV Semarang;-6.8896871;109.66429;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Kafi Mahbubillah Lutfi
+On Air;PKL_0001;SRAGI;POP;WM + RBS;;;Daop IV Semarang;-6.9238265;109.570994;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;PML_0001;PEMALANG;POP;WM + RBS;;;Daop IV Semarang;-6.887445;109.388202;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;PML_0002;PETARUKAN;POP;WM + RBS;;;Daop IV Semarang;-6.8976136;109.449717;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;PML_0003;COMAL;POP;WM + RBS;;;Daop IV Semarang;-6.9092077;109.536794;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;PBL_0002;PROBOLINGGO;POP;Shelter;;;Daop IX Jember;-7.7428388;113.215984;EAST JAVA;SBY_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ibnu Mitra Utama
+On Air;PBL_0001;BAYEMAN;POP;WM + RBS;;;Daop IX Jember;-7.7346016;113.11851;EAST JAVA;SBY_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;PBL_0003;LECES;POP;WM + RBS;;;Daop IX Jember;-7.8463976;113.229047;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;PBL_0004;MALASAN;POP;WM + RBS;;;Daop IX Jember;-7.886107;113.260336;EAST JAVA;JBR_1;MC JEMBER;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Kafi Mahbubillah Lutfi
+On Air;PWK_0003;PURWAKARTA;POP;Shelter;;;Daop II Bandung;-6.552578;107.446209;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Kafi Mahbubillah Lutfi
+On Air;PWK_0001;CIBUNGUR;POP;WM + RBS;;;Daop II Bandung;-6.4680363;107.479623;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;PWK_0002;SADANG;POP;WM + RBS;;;Daop II Bandung;-6.5107248;107.456331;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;PWK_0004;CIGANEA;POP;WM + RBS;;;Daop II Bandung;-6.5735228;107.430868;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;PWK_0005;SUKATANI;POP;WM + RBS;;;Daop II Bandung;-6.610933;107.40856;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;PWK_0006;PLERED;POP;WM + RBS;;;Daop II Bandung;-6.6410163;107.391181;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;PWK_0007;CISOMANG;POP;WM + RBS;;;Daop II Bandung;-6.6861806;107.398026;WEST JAVA;BDG_1;MC BANDUNG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Krisnayadi Sucipto
+On Air;PWR_0004;KUTOARJO;POP;Shelter;;;Daop VI Yogyakarta;-7.7258925;109.907165;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Krisnayadi Sucipto
+On Air;PWR_0002;JENAR;POP;Shelter;;;Daop VI Yogyakarta;-7.8027444;110.001279;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;PWR_0001;WOJO;POP;WM + RBS;;;Daop VI Yogyakarta;-7.8620318;110.040535;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;PWR_0005;BUTUH;POP;WM + RBS;;;Daop V Purwokerto;-7.7243616;109.858633;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+TBD;PWR_0003;PURWOREJO;POP;TBD;;;Daop V Purwokerto;-7.7085996;110.011108;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;SMG_0004;SEMARANG TAWANG;POP;Shelter;;;Daop IV Semarang;-6.9644886;110.427916;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;SMG_0001;MANGKANG;POP;WM + RBS;;;Daop IV Semarang;-6.9710118;110.302237;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;SMG_0002;JERAKAH;POP;WM + RBS;;;Daop IV Semarang;-6.9806031;110.36257;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;SMG_0003;SEMARANG PONCOL;POP;RBS;;;Daop IV Semarang;-6.973087;110.414735;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;SMG_0005;ALASTUA;POP;RBS;;;Daop IV Semarang;-6.9845828;110.475953;CENTRAL JAVA;SMG_1;MC SEMARANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;M. Hilmy Irfan Maulana
+On Air;SRG_0003;SERANG;POP;Shelter;;;Daop I Jakarta;-6.1124063;106.158621;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;M. Hilmy Irfan Maulana
+On Air;SRG_0001;TONJONG BARU;POP;WM + RBS;;;Daop I Jakarta;-6.0314297;106.121408;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;SRG_0002;KARANGANTU;POP;WM + RBS;;;Daop I Jakarta;-6.0391392;106.161929;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;SRG_0004;WALANTAKA;POP;WM + RBS;;;Daop I Jakarta;-6.1554732;106.218828;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;SRG_0005;CIKEUSAL;POP;WM + RBS;;;Daop I Jakarta;-6.2170506;106.244658;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;SRG_0006;CATANG;POP;WM + RBS;;;Daop I Jakarta;-6.2659174;106.267898;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;SRG_0007;JAMBU BARU;POP;WM + RBS;;;Daop I Jakarta;-6.3030205;106.260556;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;SDA_0005;SIDOARJO;POP;Shelter;;;Daop VIII Surabaya;-7.456921;112.71289;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ryan Darmawan
+On Air;SDA_0001;WARU;POP;WM + RBS;;;Daop VIII Surabaya;-7.3526914;112.729267;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0002;GEDANGAN;POP;WM + RBS;;;Daop VIII Surabaya;-7.3890974;112.728478;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0003;BUDURAN;POP;WM + RBS;;;Daop VIII Surabaya;-7.4281777;112.722845;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0004;PAGERWOJO;POP;WM + RBS;;;Daop VIII Surabaya;-7.4421977;112.715245;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0006;TANGGULANGIN;POP;WM + RBS;;;Daop VIII Surabaya;-7.5069372;112.708143;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0007;PORONG;POP;RBS;;;Daop VIII Surabaya;-7.5384625;112.701652;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0008;SEPANJANG;POP;WM + RBS;;;Daop VIII Surabaya;-7.3471476;112.697715;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0009;BOHARAN;POP;WM + RBS;;;Daop VIII Surabaya;-7.3880467;112.619739;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0010;KRIAN;POP;WM + RBS;;;Daop VIII Surabaya;-7.4100253;112.586107;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0011;KEDINDING;POP;WM + RBS;;;Daop VIII Surabaya;-7.437206;112.55275;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0012;TARIK;POP;WM + RBS;;;Daop VIII Surabaya;-7.4593468;112.518732;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SDA_0013;TULANGAN;POP;WM + RBS;;;Daop VIII Surabaya;-7.4658301;112.651193;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SMN_0001;MAGUWO;POP;WM + RBS;;;Daop VI Yogyakarta;-7.785075;110.436843;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ramadhany H
+On Air;SMN_0002;PATUKAN;POP;WM + RBS;;;Daop VI Yogyakarta;-7.7909303;110.325381;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;SGN_0001;SUMBER LAWANG;POP;WM + RBS;;;Daop VI Yogyakarta;-7.3278458;110.863837;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya
+On Air;SGN_0002;SALEM;POP;WM + RBS;;;Daop VI Yogyakarta;-7.3956757;110.827344;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SGN_0006;KEDUNGBANTENG;POP;RBS;;;Daop VI Yogyakarta;-7.4052257;111.117084;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SGN_0005;KEBONROMO;POP;WM + RBS;;;Daop VI Yogyakarta;-7.4191645;111.063969;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SGN_0004;SRAGEN;POP;RBS;;;Daop VI Yogyakarta;-7.4293207;111.017884;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SGN_0003;MASARAN;POP;WM + RBS;;;Daop VI Yogyakarta;-7.4680487;110.947654;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SNG_0006;PEGADEN BARU;POP;Shelter;;;Daop III Cirebon;-6.4537539;107.817097;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Tafiq Irvany
+On Air;SNG_0001;TANJUNGRASA;POP;WM + RBS;;;Daop III Cirebon;-6.4084378;107.540643;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;SNG_0002;PABUARAN;POP;WM + RBS;;;Daop III Cirebon;-6.4092852;107.584062;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;SNG_0003;PRINGKASAP;POP;WM + RBS;;;Daop III Cirebon;-6.4181372;107.634332;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;SNG_0004;PASIRBUNGUR;POP;WM + RBS;;;Daop III Cirebon;-6.4264532;107.688504;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;SNG_0005;CIKAUM;POP;WM + RBS;;;Daop III Cirebon;-6.435649;107.739581;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;SNG_0007;CIPUNEGARA;POP;WM + RBS;;;Daop III Cirebon;-6.4554231;107.883047;WEST JAVA;CKP_1;MC CIKAMPEK;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;SKB_0006;SUKABUMI;POP;Shelter;;;Daop I Jakarta;-6.9251914;106.929608;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ahmad Fadhil Winarko
+On Air;SKB_0008;CIREUNGAS;POP;WM + RBS;;;Daop II Bandung;-6.9584925;107.037238;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;SKB_0007;GANDASOLI;POP;WM + RBS;;;Daop II Bandung;-6.9414331;106.992118;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;SKB_0005;CISAAT;POP;WM + RBS;;;Daop I Jakarta;-6.9140747;106.887513;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;SKB_0004;KARANG TENGAH;POP;WM + RBS;;;Daop I Jakarta;-6.8964406;106.822425;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;SKB_0003;CIBADAK;POP;WM + RBS;;;Daop I Jakarta;-6.8882987;106.780423;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;SKB_0002;PARUNG KUDA;POP;WM + RBS;;;Daop I Jakarta;-6.8466629;106.760593;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;SKB_0001;CICURUG;POP;WM + RBS;;;Daop I Jakarta;-6.7905117;106.779603;WEST JAVA;SKB_1;MC SUKABUMI;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Indra Kusumah
+On Air;SKH_0004;GAWOK;POP;RBS;;;Daop VI Yogyakarta;-7.5893343;110.744467;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Indra Kusumah
+On Air;SKH_0001;SUKOHARJO;POP;WM + RBS;;;Daop VI Yogyakarta;-7.679861;110.843286;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+TBD;SKH_0002;KEPUH;POP;TBD;;;Daop VI Yogyakarta;-7.7080096;110.858042;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SKH_0003;PASARNGUTER;POP;WM + RBS;;;Daop VI Yogyakarta;-7.7422174;110.879582;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SBY_0006;SURABAYA GUBENG;POP;Shelter;;;Daop VIII Surabaya;-7.265371;112.752677;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ahmad Tafiq Irvany
+On Air;SBY_0001;BENOWO;POP;WM + RBS;;;Daop VIII Surabaya;-7.2341318;112.615287;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0002;KANDANGAN;POP;WM + RBS;;;Daop VIII Surabaya;-7.2512522;112.658059;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0003;TANDES;POP;WM + RBS;;;Daop VIII Surabaya;-7.2590838;112.687203;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0004;SURABAYA PASAR TURI;POP;WM + RBS;;;Daop VIII Surabaya;-7.248165;112.731024;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0005;SURABAYA KOTA;POP;WM + RBS;;;Daop VIII Surabaya;-7.2431755;112.74214;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0007;NGAGEL;POP;WM + RBS;;;Daop VIII Surabaya;-7.288957;112.747787;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0008;WONOKROMO;POP;WM + RBS;;;Daop VIII Surabaya;-7.3021103;112.739164;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0009;MARGOREJO;POP;WM + RBS;;;Daop VIII Surabaya;-7.314229;112.734649;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SBY_0010;KERTOMENANGGAL;POP;WM + RBS;;;Daop VIII Surabaya;-7.340427;112.7296;EAST JAVA;SBY_1;MC SURABAYA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ramadhany H
+On Air;SKT_0002;SOLO BALAPAN;POP;Shelter;;;Daop VI Yogyakarta;-7.5570919;110.821228;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ramadhany H
+On Air;SKT_0001;KADIPIRO;POP;WM + RBS;;;Daop VI Yogyakarta;-7.530811434;110.8178817;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SKT_0004;PURWOSARI;POP;WM + RBS;;;Daop VI Yogyakarta;-7.5618321;110.79584;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SKT_0005;SOLO KOTA;POP;WM + RBS;;;Daop VI Yogyakarta;-7.575704;110.836327;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;SKT_0003;SOLO JEBRES;POP;WM + RBS;;;Daop VI Yogyakarta;-7.5622556;110.839544;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;TNG_0004;BATUCEPER;POP;RBS;;;Daop I Jakarta;-6.171723;106.665284;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ahmad Tafiq Irvany
+On Air;TNG_0002;TANGERANG;POP;WM;;;Daop I Jakarta;-6.176815;106.632761;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;TNG_0003;TANAH TINGGI;POP;WM;;;Daop I Jakarta;-6.1752893;106.645839;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;TNG_0005;PORIS;POP;RBS;;;Daop I Jakarta;-6.1698212;106.680287;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;TGR_0001;CIKOYA;POP;WM + RBS;;;Daop I Jakarta;-6.3357557;106.411913;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;TGR_0002;TIGARAKSA;POP;WM + RBS;;;Daop I Jakarta;-6.3285153;106.434708;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;TGR_0003;DARU;POP;WM + RBS;;;Daop I Jakarta;-6.338095;106.492461;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;TGR_0004;CICAYUR;POP;WM + RBS;;;Daop I Jakarta;-6.329556;106.618946;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;TGR_0005;CISAUK;POP;WM + RBS;;;Daop I Jakarta;-6.3245123;106.641503;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+TBD;TNG_0001;BANDARA SOEKARNO HATTA;POP;TBD;;;Daop I Jakarta;-6.1272328;106.652505;JABODETABEK;JKT_2;MC JAKARTA_2;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;CPT_0001;SERPONG;POP;Shelter;;;Daop I Jakarta;-6.32016;106.6656;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Robert Firma Sihite
+On Air;CPT_0002;RAWA BUNTU;POP;WM + RBS;;;Daop I Jakarta;-6.314978;106.676116;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;CPT_0003;SUDIMARA;POP;WM + RBS;;;Daop I Jakarta;-6.2969797;106.712738;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;CPT_0004;JURANGMANGU;POP;WM + RBS;;;Daop I Jakarta;-6.2889648;106.728676;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;CPT_0005;PONDOK RANJI;POP;WM + RBS;;;Daop I Jakarta;-6.2770536;106.744339;JABODETABEK;TNG_1;MC TANGERANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Wahyudin;Ryan Darmawan
+On Air;TSM_0005;TASIKMALAYA;POP;Shelter;;;Daop II Bandung;-7.322376;108.22379;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Ryan Darmawan
+On Air;TSM_0007;MANONJAYA;POP;WM + RBS;;;Daop II Bandung;-7.353169;108.302715;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;TSM_0006;AWIPARI;POP;WM + RBS;;;Daop II Bandung;-7.3540685;108.274339;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;TSM_0004;INDIHIANG;POP;WM + RBS;;;Daop II Bandung;-7.2869585;108.200881;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;TSM_0003;RAJAPOLAH;POP;WM + RBS;;;Daop II Bandung;-7.2195914;108.191114;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;TSM_0002;CIAWI;POP;WM + RBS;;;Daop II Bandung;-7.1575138;108.14571;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;TSM_0001;CIRAHAYU;POP;WM + RBS;;;Daop II Bandung;-7.1345972;108.118231;WEST JAVA;GRT_1;MC GARUT;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Dendy Sanjaya;Hendra Suhendar
+On Air;TGL_0006;PRUPUK;POP;Shelter;;;Daop V Purwokerto;-7.1229502;108.982677;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Hendra Suhendar
+On Air;TGL_0001;TEGAL;POP;Shelter;;;Daop IV Semarang;-6.8687689;109.142564;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;TGL_0002;BANJARAN;POP;RBS;;;Daop V Purwokerto;-6.9360015;109.134329;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;TGL_0003;SLAWI;POP;WM + RBS;;;Daop V Purwokerto;-6.9819493;109.13666;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;TGL_0004;BALAPULANG;POP;WM + RBS;;;Daop V Purwokerto;-7.049804;109.096428;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;TGL_0005;MARGASARI;POP;WM + RBS;;;Daop V Purwokerto;-7.0922134;109.023683;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;TGL_0008;SURADADI;POP;WM + RBS;;;Daop IV Semarang;-6.8804393;109.276038;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+TBD;TGL_0007;LARANGAN;POP;TBD;;;Daop IV Semarang;-6.8680705;109.185825;CENTRAL JAVA;PKL_1;MC PEKALONGAN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ibnu Mitra Utama
+On Air;TLG_0005;REJOTANGAN;POP;WM + RBS;;;Daop VII Madiun;-8.1211086;112.081034;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Ibnu Mitra Utama
+On Air;TLG_0004;NGUNUT;POP;WM + RBS;;;Daop VII Madiun;-8.103063;112.012002;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;TLG_0003;SUMBERGEMPOL;POP;WM + RBS;;;Daop VII Madiun;-8.0823936;111.944698;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;TLG_0002;TULUNGAGUNG;POP;WM + RBS;;;Daop VII Madiun;-8.0629661;111.904586;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;TLG_0001;NGUJANG;POP;WM + RBS;;;Daop VII Madiun;-8.0103192;111.927145;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;WAT_0009;KRAS;POP;WM + RBS;;;Daop VII Madiun;-7.9487963;111.960336;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;WAT_0008;NGADILUWIH;POP;WM + RBS;;;Daop VII Madiun;-7.8985432;111.987903;EAST JAVA;MLG_1;MC MALANG;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;WAT_0007;SUSUHAN;POP;WM + RBS;;;Daop VII Madiun;-7.7712405;112.02607;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Gery Akhmadi
+On Air;WAT_0006;MINGGIRAN;POP;WM + RBS;;;Daop VII Madiun;-7.7281385;112.057676;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;WAT_0005;PAPAR;POP;WM + RBS;;;Daop VII Madiun;-7.6976549;112.079576;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;WAT_0004;PURWOASRI;POP;WM + RBS;;;Daop VII Madiun;-7.6473948;112.100154;EAST JAVA;MDN_1;MC MADIUN;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Abdul Jamal Baihaki;Didik Prasetyo
+On Air;WNG_0001;WONOGIRI;POP;WM + RBS;;;Daop VI Yogyakarta;-7.8162794;110.921767;CENTRAL JAVA;SKT_1;MC SURAKARTA;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Didik Prasetyo
+On Air;YYK_0002;TUGU JOGJA;POP;Shelter;;;Daop VI Yogyakarta;-7.788959;110.364743;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Ahmad Tafiq Irvany
+On Air;YYK_0001;LEMPUYANGAN;POP;WM + RBS;;;Daop VI Yogyakarta;-7.7902771;110.375296;CENTRAL JAVA;DIY_1;MC DIY;Andi Faturokhman;Rizki Indra Arjuna;Zahra Karenina;Arif Supriyanta;Oni Widi Prasetya

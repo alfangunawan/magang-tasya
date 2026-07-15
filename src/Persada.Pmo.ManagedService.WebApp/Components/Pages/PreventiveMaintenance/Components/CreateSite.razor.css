@@ -1,0 +1,62 @@
+.form-layout {
+    padding: 1.5rem;
+    border: 1px solid #a2a2a2;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.section-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.latlong-input {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.map-container {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e5e5e5;
+    margin-bottom: 1rem;
+}
+
+.review-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.review-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e7e7e7;
+}
+
+.review-label {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.review-value {
+    font-weight: 500;
+    color: #111827;
+    text-align: end;
+}
+
+.latlong {
+    text-align: start !important;
+}
+
+.modal-footer{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0 0 0;
+}

@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Persada.Pmo.ManagedService.Core</RootNamespace>
+    <AssemblyName>Persada.Pmo.ManagedService.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup Label="Core">
+    <PackageReference Include="AliasTopan.EitherPattern" />
+    <PackageReference Include="AliasTopan.SimplyValidate" />
+  </ItemGroup>
+  <ItemGroup Label="AspNetCore">
+    <PackageReference Include="Microsoft.AspNetCore.Http" />
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" />
+    <PackageReference Include="Microsoft.Net.Http.Headers" />
+  </ItemGroup>
+  <ItemGroup Label="Extensions">
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+  <ItemGroup Label="Security">
+    <PackageReference Include="BCrypt.Net-Next" />
+  </ItemGroup>
+  <ItemGroup Label="Data">
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Dapper-QueryBuilder" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.NetTopologySuite" />
+  </ItemGroup>
+  <ItemGroup Label="Files">
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="CsvHelper" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" />
+    <PackageReference Include="QuestPDF" />
+    <PackageReference Include="QRCoder" />
+  </ItemGroup>
+  <ItemGroup Label="Storage">
+    <PackageReference Include="Minio" />
+  </ItemGroup>
+</Project>

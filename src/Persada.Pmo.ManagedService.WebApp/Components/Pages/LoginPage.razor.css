@@ -1,0 +1,174 @@
+.login-page {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(135deg, #eef2ff, #f8fafc);
+}
+
+.login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+    gap: 18px;
+    animation: fadeSlideIn 0.5s ease;
+}
+
+.login-container > .form:nth-child(2) {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.08),
+        0 2px 8px rgba(0,0,0,0.05);
+    transition: all 0.25s ease;
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+.login-container h3 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.3px;
+}
+
+.custom-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.custom-input-login input {
+    border-radius: 12px !important;
+    border: 1px solid #e2e8f0;
+    padding: 11px 13px;
+    background: #f8fafc;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+
+.custom-input-login input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+}
+
+.form-wrapper.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    filter: grayscale(0.2);
+}
+
+.login-btn {
+    width: 100%;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: white;
+
+    transition: all 0.25s ease;
+}
+
+.login-btn:not(.loading):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(37,99,235,0.25);
+}
+
+.login-btn:active {
+    transform: scale(0.98);
+}
+
+.login-btn.loading {
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.login-btn .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid white;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+.loading-text {
+    animation: fadePulse 1.2s ease-in-out infinite;
+}
+
+.invalid-login {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 13px;
+    border: 1px solid #fecaca;
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+.invalid-login.show {
+    animation: fadeInError 0.3s ease, shake 0.25s ease;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.app-version {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 6px;
+    opacity: 0.8;
+}
+
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fadePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes fadeInError {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+}

@@ -1,0 +1,95 @@
+@page "/managed-service/master"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.PreventiveMaintenance.TabPanels
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Master Managed Service</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.ManagedServiceAccess" Redirect=true>
+
+    <h1 class="mb-0">Master Data Managed Service</h1>
+    <div style="color: #bbbbbb; margin-bottom: 20px;">Manage and maintain master data</div>
+
+    <HxTabPanel InitialActiveTabId="List" NavVariant="NavVariant.Pills">
+        <HxTab Id="List">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-geo-fill"></i>
+                        <span class="nav-title-menu">Site</span>
+                    </div>
+                    <div class="nav-desc">
+                        Manage site data
+                    </div>
+                </div>
+            </TitleTemplate>
+            <Content>
+                <SiteTabPanel/>
+            </Content>
+        </HxTab>
+
+        <HxTab Id="Create">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-globe"></i>
+                        <span class="nav-title-menu">Cluster</span>
+                    </div>
+                    <div class="nav-desc">
+                        Manage cluster data
+                    </div>
+                </div>
+            </TitleTemplate>
+            <Content>
+                <ClusterTabPanel/>
+            </Content>
+        </HxTab>
+
+        @if(_canManagePmChecklist)
+        {
+            <HxTab Id="PmChecklist">
+                <TitleTemplate>
+                    <div>
+                        <div class="nav-group">
+                            <i class="bi bi-check2-square"></i>
+                            <span class="nav-title-menu">PM Checklist</span>
+                        </div>
+                        <div class="nav-desc">
+                            Manage PM checklist data
+                        </div>
+                    </div>
+                </TitleTemplate>
+                <Content>
+                    <PmChecklistTabPanel/>
+                </Content>
+            </HxTab>
+        }
+
+    </HxTabPanel>
+
+</RequireAuth>
+
+<br>
+
+@code
+{
+    [Inject] WhoIAm WhoIAm { get; set; } = default!;
+
+    private bool _canManagePmChecklist = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Task<bool>[] privilegeCheck = new[]
+        {
+            WhoIAm.AmIDeveloper(),
+            WhoIAm.HasPermissionAsync(RbacPolicy.CanManagePmChecklist)
+        };
+
+        bool[] privileges = await Task.WhenAll(privilegeCheck);
+
+        _canManagePmChecklist = privileges.Any(access => access);
+    }
+}

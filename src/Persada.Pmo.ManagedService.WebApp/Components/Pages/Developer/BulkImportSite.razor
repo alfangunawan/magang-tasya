@@ -1,0 +1,348 @@
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Models.Parseable
+@using Persada.Pmo.ManagedService.Core.Repositories
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.Developer.Backdoor
+@using Serilog
+
+<div class="border">
+    <FileUploadCsv OnFileSelected="HandleFile"/>
+
+    <HxButton
+        Text="Find Non-Existing SITES"
+        Color="ThemeColor.Primary"
+        OnClick="FindNonExistingSiteAsync"/>
+
+    <HxButton
+        Text="Find Non-Existing USERS"
+        Color="ThemeColor.Primary"
+        OnClick="FindNonExistingUsersAsync"/>
+
+    <HxButton
+        Text="Stage Site Teams"
+        Color="ThemeColor.Primary"
+        OnClick="ProcessSiteTeamsAsync"/>
+
+    <HxButton
+        Text="Upsert Site Teams"
+        Color="ThemeColor.Danger"
+        OnClick="UpsertNewSiteTeamsAsync"/>
+</div>
+<div class="border">
+    <NonExistingSiteDebug
+        ParsedMasterSites="_parsedMasterSite"
+        Users="_users"
+        SiteDetails="_siteDetails"
+        SiteTeams="_siteTeams"
+        Clusters="_clusters" />
+</div>
+
+<div class="border">
+    <MismatchClusterDebug
+        ParsedMasterSites="_parsedMasterSite"
+        SiteDetails="_siteDetails"
+        Clusters="_clusters" />
+</div>
+
+
+
+@code
+{
+    [Inject] ILogger<BulkImportSite> Logger { get; init; } = default!;
+    [Inject] CsvParseService CsvParseService { get; init; } = default!;
+    [Inject] SiteHandler SiteHandler { get; init; } = default!;
+    [Inject] UserAccountHandler UserAccountHandler { get; init; } = default!;
+
+    private IReadOnlyList<Cluster> _clusters = [];
+    private IReadOnlyList<SiteDetailDto> _siteDetails = [];
+    private IReadOnlyList<UserDto> _users = [];
+    private IReadOnlyList<SiteTeam> _siteTeams = [];
+
+    private List<MasterSiteParseObject> _parsedMasterSite = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Task[] tasks =
+        [
+            GetClustersAsync(),
+            GetSitesAsync(),
+            GetUsersAsync()
+        ];
+
+        await Task.WhenAll(tasks);
+        await CountDataAsync();
+    }
+
+    private async Task HandleFile(IBrowserFile file)
+    {
+        Logger.LogInformation($"Filename:{file.Name}");
+        Logger.LogInformation($"Size: {file.Size}");
+
+        await ParseSiteFromFileAsync(file);
+        await CountDataAsync();
+    }
+
+    private async Task ProcessSiteTeamsAsync()
+    {
+        static string Normalize(string? value) =>
+            string.Join(" ",
+                (value ?? string.Empty)
+                    .Trim()
+                    .ToLowerInvariant()
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            );
+
+        Dictionary<string, Guid> userLookup = _users
+            .Where(x => !string.IsNullOrWhiteSpace(x.FullName))
+            .GroupBy(x => Normalize(x.FullName))
+            .ToDictionary(
+                g => g.Key,
+                g => g.First().Id
+            );
+
+        List<SiteTeam> siteTeams = [];
+
+        foreach (MasterSiteParseObject site in _parsedMasterSite)
+        {
+            Guid? TryGetUserId(string? name)
+            {
+                string key = Normalize(name);
+                return userLookup.TryGetValue(key, out var id)
+                    ? id
+                    : null;
+            }
+
+            SiteTeam team = new SiteTeam
+            {
+                SiteId = site.SiteId,
+
+                SiteManager = TryGetUserId(site.MsManager)
+                    ?? throw new InvalidOperationException(
+                        $"SiteManager not found: {site.MsManager} (Site: {site.SiteId})"
+                    ),
+                OpsLeader = TryGetUserId(site.OperationLeaderName),
+                Spv = TryGetUserId(site.SpvName),
+                Fm1 = TryGetUserId(site.Fm1Name),
+                Fm2 = TryGetUserId(site.Fm2Name),
+            };
+
+            siteTeams.Add(team);
+        }
+
+        Logger.LogInformation($"Site Teams: {siteTeams.Count}");
+        _siteTeams = siteTeams;
+    }
+
+    private async Task UpsertNewSiteTeamsAsync()
+    {
+        if (_siteTeams.Count == 0)
+            return;
+
+        Logger.LogInformation("Upserting...");
+
+        // Site lookup (include Name + Cluster)
+        var siteLookup = _parsedMasterSite
+            .GroupBy(x => x.SiteId)
+            .ToDictionary(
+                g => g.Key,
+                g => new
+                {
+                    g.First().SiteName,
+                    g.First().Cluster
+                });
+
+        // User lookup
+        var userLookup = _users
+            .ToDictionary(x => x.Id, x => x.FullName);
+
+        string? GetUserName(Guid? id) =>
+            id.HasValue && userLookup.TryGetValue(id.Value, out var name)
+                ? name
+                : null;
+
+        foreach (var team in _siteTeams)
+        {
+            var result = await SiteHandler.UpsertSiteTeamAsync(team);
+
+            var siteInfo = siteLookup.TryGetValue(team.SiteId, out var info)
+                ? info
+                : null;
+
+            var siteName = siteInfo?.SiteName ?? "UNKNOWN";
+            var cluster = siteInfo?.Cluster ?? "UNKNOWN";
+
+            var fm1 = GetUserName(team.Fm1) ?? "-";
+            var fm2 = GetUserName(team.Fm2) ?? "-";
+
+            result.Match(
+                onSuccess: _ =>
+                {
+                    Logger.LogInformation(
+                        "Upsert OK: {SiteId} - {SiteName} | Cluster: {Cluster} | FM1: {Fm1} | FM2: {Fm2}",
+                        team.SiteId,
+                        siteName,
+                        cluster,
+                        fm1,
+                        fm2
+                    );
+                },
+                onError: error =>
+                {
+                    Logger.LogError(
+                        "Upsert FAILED: {SiteId} - {SiteName} | Cluster: {Cluster} | FM1: {Fm1} | FM2: {Fm2} | Reason: {Msg}",
+                        team.SiteId,
+                        siteName,
+                        cluster,
+                        fm1,
+                        fm2,
+                        error.Detail
+                    );
+                });
+        }
+
+        Logger.LogInformation("Upsert completed.");
+    }
+
+    private async Task FindNonExistingSiteAsync()
+    {
+        if (_parsedMasterSite.Count == 0)
+            return;
+
+        HashSet<string> existingSiteIds = _siteDetails
+            .Select(x => x.SiteId)
+            .ToHashSet();
+
+        List<MasterSiteParseObject> nonExistingSites = _parsedMasterSite
+            .Where(site => !existingSiteIds.Contains(site.SiteId))
+            .ToList();
+
+        int index = 1;
+
+        foreach (var site in nonExistingSites)
+        {
+            Logger.LogInformation(
+                "[{Index}] New: {SiteType} {SiteId} - {SiteName}",
+                index++,
+                site.SiteCategory,
+                site.SiteId,
+                site.SiteName
+            );
+        }
+
+        Logger.LogInformation(
+            "Total non-existing sites: {Count}",
+            nonExistingSites.Count
+        );
+    }
+
+    private Task FindNonExistingUsersAsync()
+    {
+        if (_parsedMasterSite.Count == 0)
+            return Task.CompletedTask;
+
+        static string Normalize(string? value) =>
+            string.Join(" ",
+                (value ?? string.Empty)
+                    .Trim()
+                    .ToLowerInvariant()
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            );
+
+        // Existing users from DB
+        var existingUserNames = _users
+            .Select(x => Normalize(x.FullName))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToHashSet();
+
+        // All names from CSV (flattened)
+        var parsedUserNames = _parsedMasterSite
+            .SelectMany(site => new[]
+            {
+                site.MsManager,
+                site.OperationLeaderName,
+                site.SpvName,
+                site.Fm1Name,
+                site.Fm2Name
+            })
+            .Select(Normalize)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .ToList();
+
+        // Compare
+        var nonExistingUsers = parsedUserNames
+            .Where(name => !existingUserNames.Contains(name))
+            .ToList();
+
+        int index = 1;
+
+        foreach (var name in nonExistingUsers)
+        {
+            Logger.LogInformation(
+                "[{Index}] New User: {Name}",
+                index++,
+                name
+            );
+        }
+
+        Logger.LogInformation(
+            "Total non-existing users: {Count}",
+            nonExistingUsers.Count
+        );
+
+        return Task.CompletedTask;
+    }
+
+    private async Task ParseSiteFromFileAsync(IBrowserFile file)
+    {
+        using Stream stream = file.OpenReadStream(10 * 1024 * 1024);
+
+        List<MasterSiteParseObject> result  = await CsvParseService
+            .ParseCsvFromStreamAsync<MasterSiteParseObject, MasterSiteParseObjectMap>(stream);
+
+        _parsedMasterSite = result.ToList();
+
+        Logger.LogInformation($"parsed_site_master: {_parsedMasterSite.Count} rows");
+    }
+
+    private async Task CountDataAsync()
+    {
+        Logger.LogInformation($"master_cluster: {_clusters.Count} rows");
+        Logger.LogInformation($"master_site: {_siteDetails.Count} rows");
+    }
+
+    private async Task GetClustersAsync()
+    {
+        Either<IError, IReadOnlyList<Cluster>> result = await SiteHandler
+            .GetAllClusterAsync();
+
+        result.Match(
+            onSuccess: clusters => { _clusters = clusters; },
+            onError: error => { } );
+    }
+
+    private async Task GetSitesAsync()
+    {
+        Either<IError, IReadOnlyList<SiteDetailDto>> result = await SiteHandler
+            .GetAllSiteDetailsAsync();
+
+        result.Match(
+            onSuccess: sites => { _siteDetails = sites; },
+            onError: error => { } );
+    }
+
+    private async Task GetUsersAsync()
+    {
+        Either<IError, IReadOnlyList<UserDto>> result = await UserAccountHandler
+            .GetUsersAsync(UserFilter.CreateEmpty());
+
+        result.Match(
+            onSuccess: users => { _users = users; },
+            onError: error => { } );
+    }
+}

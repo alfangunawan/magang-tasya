@@ -1,0 +1,462 @@
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+@if (PermitDetail is not null)
+{
+    <div class="permit-detail-card">
+
+        <div class="detail-header">
+
+            <div>
+                <div class="header-badge-row">
+
+                    <div class="detail-type">
+                        Site Permit
+                    </div>
+
+                    <div class="status-badge @GetStatusClass(PermitDetail.GetPermitStatus())">
+                        @PermitDetail.GetPermitStatus()
+                    </div>
+
+                </div>
+
+                <div class="detail-title-row">
+
+                    <h2 class="detail-title">
+                        @PermitDetail.PermitNumber
+                    </h2>
+
+                    <button class="copy-btn"
+                            @onclick="CopyPermitNumberAsync">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+
+                    @if(_copyLabelStatus)
+                    {
+                        <div class="copy-status">
+                            Copied!
+                        </div>
+                    }
+
+                </div>
+
+                <div class="detail-subtitle">
+                    Requested at
+                    @PermitDetail.RequestedAt.ToString("dd MMM yyyy HH:mm")
+                </div>
+
+            </div>
+
+            <div>
+                <HxButton Text="Generate Permit"
+                    Color="ThemeColor.Success"
+                    Enabled="@IsPermitValid()"
+                    OnClick="@GeneratePermitPdfAsync" />
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Site</span>
+                    <strong>@PermitDetail.SiteId</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Applicant</span>
+                    <strong>@PermitDetail.FullName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Category</span>
+                    <strong>@PermitDetail.PermitCategory</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Email</span>
+                    <strong>@PermitDetail.Email</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Valid Date</span>
+                    <strong>@PermitDetail.GetValidDate()</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Phone Number</span>
+                    <strong>@PermitDetail.PhoneNumber</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Company</span>
+                    <strong>@PermitDetail.CompanyName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>NIK</span>
+                    <strong>@PermitDetail.Nik</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="section-header">
+                Purpose Visit
+            </div>
+
+            <div class="detail-description">
+                @PermitDetail.PurposeVisit
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="section-header">
+                Supporting Documents
+            </div>
+
+            <div class="document-grid">
+
+                <img src="@GetImageUrl(PermitDetail.KtpPhoto)"
+                    class="document-image" />
+
+                <img src="@GetImageUrl(PermitDetail.CompanyIdCardPhoto)"
+                    class="document-image" />
+
+            </div>
+
+        </div>
+
+        @if (PermitDetail.PermitAssessments.Any() == true)
+        {
+            <div class="detail-section">
+                <div class="section-header">
+                    Approval History
+                </div>
+
+                <div class="approval-history-body-inner">
+
+                    <div class="approval-timeline">
+
+                        @foreach ((SitePermitAssessmentDto assessment, int index) in PermitDetail.PermitAssessments.Select((x, i) => (x, i)))
+                        {
+                            <div class="timeline-item">
+
+                                <div class="timeline-line"></div>
+
+                                <div class="timeline-dot @GetApprovalClass(assessment.AssessmentResult)">
+                                    <i class="@GetApprovalIcon(assessment.AssessmentResult)"></i>
+                                </div>
+
+                                <div class="timeline-card">
+
+                                    <div class="timeline-top">
+
+                                        <div class="d-flex gap-2 align-items-center">
+                                            <div class="timeline-result">
+                                                @assessment.AssessmentResult
+                                            </div>
+
+                                            <div class="timeline-step">
+                                                L@(index + 1)
+                                            </div>
+                                        </div>
+
+                                        <div class="timeline-date">
+                                            @assessment.GetAssessedAtFormatted()
+                                        </div>
+
+                                    </div>
+
+                                    <div class="timeline-assessor">
+                                        @assessment.AssessorName
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+            </div>
+        }
+
+        @if (IsApprovalSession() && _hasElevatedPrivilege)
+        {
+            <div class="detail-action">
+
+                <div>
+
+                    <div class="action-title">
+                        Approval Action
+                    </div>
+
+                    <div class="action-subtitle">
+                        Review submitted permit before approval.
+                    </div>
+
+                </div>
+
+                <div class="approval-actions">
+
+                    <HxButton Text="Reject"
+                            Color="ThemeColor.Danger"
+                            OnClick="OpenRejectModalAsync" />
+
+                    <HxButton Text="Approve"
+                            Color="ThemeColor.Success"
+                            OnClick="OpenApproveModalAsync" />
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <HxModal Title="Approve Permit"
+        @ref="_approveModal"
+        Size="ModalSize.Regular"
+        Animated="true"
+        Centered="true">
+
+        <BodyTemplate>
+
+            <div class="confirm-modal-body">
+
+                <div class="confirm-icon approve-icon">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+
+                <div class="confirm-title">
+                    Approve This Permit?
+                </div>
+
+                <div class="confirm-description">
+                    This action will approve the permit request and allow the applicant
+                    to proceed with site access.
+                </div>
+
+            </div>
+
+        </BodyTemplate>
+
+        <FooterTemplate>
+
+            <HxButton Text="Cancel"
+                Color="ThemeColor.Secondary"
+                OnClick="CloseModalAsync" />
+
+            <HxButton Text="Yes, Approve"
+                Color="ThemeColor.Success"
+                Icon="BootstrapIcon.CheckCircle"
+                OnClick="ApproveAsync" />
+
+        </FooterTemplate>
+
+    </HxModal>
+
+    <HxModal Title="Reject Permit"
+        @ref="_rejectModal"
+        Size="ModalSize.Regular"
+        Animated="true"
+        Centered="true">
+        <BodyTemplate>
+
+            <div class="confirm-modal-body">
+
+                <div class="confirm-icon reject-icon">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+
+                <div class="confirm-title">
+                    Reject This Permit?
+                </div>
+
+                <div class="confirm-description">
+                    This action will reject the permit request.
+                    Please make sure the decision is correct before continuing.
+                </div>
+
+            </div>
+
+        </BodyTemplate>
+
+        <FooterTemplate>
+
+            <HxButton Text="Cancel"
+                    Color="ThemeColor.Secondary"
+                    OnClick="CloseModalAsync" />
+
+            <HxButton Text="Yes, Reject"
+                    Color="ThemeColor.Danger"
+                    Icon="BootstrapIcon.XCircle"
+                    OnClick="RejectAsync" />
+
+        </FooterTemplate>
+    </HxModal>
+
+    <HxModal Title="Cancel Permit"
+        @ref="_cancelModal"
+        Size="ModalSize.Regular"
+        Animated="true"
+        Centered="true">
+
+        <BodyTemplate>
+
+            <div class="confirm-modal-body">
+
+                <div class="confirm-icon cancel-icon">
+                    <i class="bi bi-slash-circle-fill"></i>
+                </div>
+
+                <div class="confirm-title">
+                    Cancel This Permit?
+                </div>
+
+                <div class="confirm-description">
+                    This action will cancel the permit request and prevent
+                    further processing. Please confirm before continuing.
+                </div>
+
+            </div>
+
+        </BodyTemplate>
+
+        <FooterTemplate>
+
+            <HxButton Text="Back"
+                Color="ThemeColor.Secondary"
+                OnClick="CloseModalAsync" />
+
+            <HxButton Text="Yes, Cancel Permit"
+                Color="ThemeColor.Danger"
+                Icon="BootstrapIcon.SlashCircle"
+                OnClick="CancelAsync" />
+
+        </FooterTemplate>
+
+    </HxModal>
+}
+
+@code
+{
+    private HxModal? _approveModal;
+    private HxModal? _rejectModal;
+    private HxModal? _cancelModal;
+
+    private bool _copyLabelStatus = false;
+    private bool _showApprovalTimeline = true;
+
+    private void ToggleApprovalTimeline()
+    {
+        _showApprovalTimeline = !_showApprovalTimeline;
+    }
+
+    private bool IsApprovalSession()
+    {
+        return IsApproval
+            && PermitDetail.IsPending()
+            && PermitDetail.IsValid();;
+    }
+
+    private bool IsPermitValid() => PermitDetail.IsApproved() && PermitDetail.IsValid();
+
+    private string GetStatusClass(string status)
+    {
+        return status.ToLower() switch
+        {
+            "active" => "status-approved",
+            "pending" => "status-pending",
+            "rejected" => "status-rejected",
+            "invalid" => "status-invalid",
+            "expired" => "status-expired",
+            _ => "status-default"
+        };
+    }
+
+    private string GetImageUrl(string fileName)
+    {
+        string host = Configuration["S3:ManagedService:Endpoint"]!;
+        string bucket = Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+            ? Configuration["S3:ManagedService:Bucket"]!
+            : Configuration["S3:ManagedService:BucketProdDebug"]!;
+
+        return $"https://{host}/{bucket}/{fileName}";
+    }
+
+    private async Task OpenApproveModalAsync()
+    {
+        if(_approveModal is not null)
+            await _approveModal.ShowAsync();
+    }
+
+    private async Task OpenRejectModalAsync()
+    {
+        if(_rejectModal is not null)
+            await _rejectModal.ShowAsync();
+    }
+
+    private async Task OpenCancelModalAsync()
+    {
+        if(_cancelModal is not null)
+            await _cancelModal.ShowAsync();
+    }
+
+    private async Task CloseModalAsync()
+    {
+        if(_rejectModal is not null)
+            await _rejectModal.HideAsync();
+
+        if(_approveModal is not null)
+            await _approveModal.HideAsync();
+
+        if(_cancelModal is not null)
+            await _cancelModal.HideAsync();
+    }
+
+    private string GetApprovalClass(string result)
+    {
+        return result.ToLower() switch
+        {
+            "approved" => "approval-approved",
+            "rejected" => "approval-rejected",
+            "pending" => "approval-pending",
+            _ => "approval-default"
+        };
+    }
+
+    private string GetApprovalIcon(string result)
+    {
+        return result.ToLower() switch
+        {
+            "approved" => "bi bi-check-circle-fill",
+            "rejected" => "bi bi-x-circle-fill",
+            "pending" => "bi bi-clock-fill",
+            _ => "bi bi-circle-fill"
+        };
+    }
+
+    private async Task CopyPermitNumberAsync()
+    {
+        _copyLabelStatus = true;
+        StateHasChanged();
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", PermitDetail?.PermitNumber);
+
+        await Task.Delay(1500);
+        _copyLabelStatus = false;
+        StateHasChanged();
+    }
+}

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Aspire/">
+    <Project Path="Aspire/ServiceDefaults/ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Persada.Pmo.ManagedService.Core/Persada.Pmo.ManagedService.Core.csproj" />
+    <Project Path="src/Persada.Pmo.ManagedService.WebApp/Persada.Pmo.ManagedService.WebApp.csproj" />
+  </Folder>
+</Solution>

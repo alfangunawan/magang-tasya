@@ -1,0 +1,45 @@
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Services
+
+@foreach(var deviceAudit in _dailyDeviceAudit)
+{
+    <div class="border-primary">
+        <div>@deviceAudit.DeviceCategory</div>
+        <div>@deviceAudit.CreatedAt.ToJakartaTimeFormatted()</div>
+        <div>@deviceAudit.AuditArea</div>
+        <div>@deviceAudit.IspName</div>
+    </div>
+}
+
+@code
+{
+    [Inject] IspAcquisitionHandler IspAcquisitionHandler { get; set; } = default!;
+
+    private IReadOnlyList<DeviceAuditDetailDto> _dailyDeviceAudit = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var date = DateTimeOffset.UtcNow.JakartaToday().DateTime.AddDays(-7);
+        var filter = new DeviceAuditFilter(
+            CreatedAt: date,
+            AreaName: null,
+            IspName: null,
+            RfidFilter: false);
+
+        var result = await IspAcquisitionHandler
+            .GetDeviceAuditsAsync(
+                filter: filter,
+                skip: 0,
+                take: int.MaxValue);
+
+        result.Match(
+            onSuccess: pagedResult =>
+            {
+                _dailyDeviceAudit = pagedResult.Items;
+            },
+            onError: error => {}
+        );
+    }
+}

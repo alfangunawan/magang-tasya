@@ -1,0 +1,64 @@
+@page "/audit/isp-acquisition/master"
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.AuditIspAcquisition.TabPanels
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Master Isp Acquisition</PageTitle>
+
+    <RequireAuth Policy="@RbacPolicy.IspAcquisitionAccess" Redirect=true>
+
+    <h1 class="mb-0">Master Data ISP Acquisition</h1>
+    <div style="color: #bbbbbb; margin-bottom: 20px;">Manage and maintain master data</div>
+
+    <HxTabPanel InitialActiveTabId="AreaTab" NavVariant="NavVariant.Pills">
+        <HxTab Id="AreaTab">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-geo-alt"></i>
+                        <span class="nav-title-menu">Area</span>
+                    </div>
+                    <div class="nav-desc">
+                        Manage ISP acquisition areas
+                    </div>
+                </div>
+            </TitleTemplate>
+            <Content>
+                <IspAcquisitionAreaTabPanel @ref="_areaTabPanel"/>
+            </Content>
+        </HxTab>
+        <HxTab>
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-building"></i>
+                        <span class="nav-title-menu">ISP Acquisition</span>
+                    </div>
+                    <div class="nav-desc">
+                        Manage ISP acquisition data
+                    </div>
+                </div>
+            </TitleTemplate>
+            <Content>
+                <IspAcquisitionTabPanel OnIspCreated="RefreshAreaTabAsync"/>
+            </Content>
+        </HxTab>
+    </HxTabPanel>
+
+</RequireAuth>
+
+<br>
+
+@code {
+    private IspAcquisitionAreaTabPanel? _areaTabPanel;
+
+    private async Task RefreshAreaTabAsync()
+    {
+        if (_areaTabPanel is not null)
+        {
+            await _areaTabPanel.RefreshIspAcquisitionsAsync();
+        }
+    }
+}

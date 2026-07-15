@@ -1,0 +1,493 @@
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.AuditIspAcquisition.Components
+
+<div class="badge-audit-layout">
+
+    <div class="badge-audit total">
+        <div class="left">
+            <div class="badge-label">Total Audits</div>
+            <div class="badge-count">@_totalAudits?.Count()</div>
+            <div class="badge-desc">Total audited devices</div>
+        </div>
+        <div class="right">
+            <div class="badge-icon">
+                <i class="bi bi-hdd"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="badge-audit today">
+        <div class="left">
+            <div class="badge-label">@GetAuditLabel()</div>
+            <div class="badge-count">@_numberCurrentData</div>
+            <div class="badge-desc">Devices audited today</div>
+        </div>
+        <div class="right">
+            <div class="badge-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="badge-audit rfid">
+        <div class="left">
+            <div class="badge-label">RFID-Tagged Devices</div>
+            <div class="badge-count">@_deviceTagged (@GetRfidTaggedPercent())
+                <span style="color: #797979; font-size: 8pt;">
+                    @_totalOdpOdc ODC & ODP
+                </span>
+            </div>
+            <div class="badge-desc">Devices tagged with RFID</div>
+        </div>
+        <div class="right">
+            <div class="badge-icon">
+                <i class="bi bi-tag"></i>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="summary-card report-card-consistent">
+
+    <div class="card-info">
+        <div class="card-icon report-icon">
+            <i class="bi bi-file-earmark-text"></i>
+        </div>
+
+        <div class="card-text">
+            <div class="card-title">Audit Report (@_numberCurrentData row)</div>
+            <div class="card-subtitle">
+                Generate an audit task report from current data
+            </div>
+        </div>
+    </div>
+
+    <div class="card-action">
+        <AuditReportTool
+            Filter="_filterForm"
+            TextButton="Generate Daily Audit Report .xlsx"
+            Enabled="CanGenerateReport()"/>
+        @* <AuditReportTool
+            Filter="_filterForm"
+            TextButton="Generate Daily Audit Report .xlsx"
+            Enabled="false"/> *@
+    </div>
+
+</div>
+
+<HxAccordion CssClass="mb-3 accordion-filter">
+	<HxAccordionItem>
+		<HeaderTemplate>
+            <div class="header-layout">
+                <div class="filter-header-content">
+                    <div class="title">Filter Audit Task</div>
+                    <div class="subtitle">
+                        @_filterForm.GetActiveFilterLabel()
+                    </div>
+                    @if (_filterForm.HasFilter())
+                    {
+                        <div class="filter-chips">
+                            @foreach (var filter in _filterForm.GetActiveFilters())
+                            {
+                                <div class="chip">
+                                    <span>@filter.Label</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </HeaderTemplate>
+		<BodyTemplate>
+			<div class="filter-wrapper">
+                <div class="filter-row">
+                    <div class="filter-col grow">
+                        <HxInputDate TValue="DateTime?"
+                            Label="Created At"
+                            Value="_filterForm.CreatedAt"
+                            ValueChanged="@(async (DateTime? value) => await OnDateFilterChangedAsync(value))"
+                            ValueExpression="() => _filterForm.CreatedAt"
+                            CalendarIcon="BootstrapIcon.Calendar" />
+                    </div>
+                </div>
+
+                <div class="filter-row-group">
+                    <div class="filter-row">
+                        <div class="filter-col grow">
+                            <HxAutosuggest Label="ISP Name"
+                                TItem="IspAcquisition"
+                                TValue="string"
+                                Value="@_filterForm.IspName"
+                                ValueExpression="() => _filterForm.IspName"
+                                ValueChanged="OnFilterIspNameChangedAsync"
+                                DataProvider="ProvideSuggestions"
+                                MinimumLength="0"
+                                ValueSelector="option => option.IspName"
+                                TextSelector="option => option.IspName"
+                                ItemFromValueResolver="ResolveIspFromValue">
+                                <EmptyTemplate>
+                                    <span class="p-2">Couldn't find any matching option</span>
+                                </EmptyTemplate>
+                            </HxAutosuggest>
+                        </div>
+                        <div class="filter-col grow">
+                            <HxInputText
+                                Label="Area Name"
+                                Value="@_filterForm.AreaName"
+                                ValueChanged="OnAreaNameFilterChangedAsync"
+                                ValueExpression="() => _filterForm.AreaName"/>
+                        </div>
+                        <div class="filter-col grow">
+                            <HxRadioButtonList Label="RFID Filter"
+                                TItem="string"
+                                TValue="string"
+                                Value="_filterForm.RfidFilter"
+                                ValueChanged="OnRfidFilterChangedAsync"
+                                ValueExpression="() => _filterForm.RfidFilter"
+                                Data="_filterForm.RfidOption"
+                                Inline="true"
+                                ItemTextSelector="@(option => option)"
+                                ItemValueSelector="@(option => option)"
+                                RenderMode="RadioButtonListRenderMode.ButtonGroup"
+                                Color="ThemeColor.Secondary"
+                                Outline="true"
+                                CssClass="mt-2" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-2">
+                        <HxButton Text="Reset Filter"
+                            Color="ThemeColor.Danger"
+                            OnClick="ResetFilterAsync"
+                            style="width: max-content;" />
+                    </div>
+                </div>
+            </div>
+		</BodyTemplate>
+	</HxAccordionItem>
+</HxAccordion>
+
+<HxGrid TItem="DeviceAuditDetailDto"
+    @ref="_grid"
+    DataProvider="GetGridData"
+    SelectedDataItem="@_selectedDevice"
+    SelectedDataItemChanged="@OnSelectedDeviceAuditAsync"
+    PageSize="_pageSize"
+    Responsive="true">
+	<Columns>
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Device Name">
+            <ItemTemplate Context="device">
+                <div>@device.DeviceName</div>
+
+                @if (device.DeviceDependencies?.Any() == true)
+                {
+                    <div class="dependency-wrapper">
+                        <div class="dependency-list">
+                            @if (device.DeviceDependencies?.Any() == true)
+                            {
+                                @foreach (var device in device.DeviceDependencies)
+                                {
+                                    <span class="dependency-chip @GetDependencyColor(device.Dependency)">
+                                        @device.Dependency.DeviceName
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <em class="text-muted small">No dependency</em>
+                            }
+                        </div>
+                    </div>
+                }
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Area Name">
+            <ItemTemplate Context="device">
+                <div>@device.AuditArea</div>
+                <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                    @device.IspName
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Category">
+            <ItemTemplate Context="device">
+                <div class="category-badge @GetDependencyColor(device)">
+                    @device.DeviceCategory
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Coordinates"
+            ItemTextSelector="device => device.GetCoordinates()" />
+
+        <HxGridColumn
+            HeaderCssClass="header-cell"
+            ItemCssClass="item-cell"
+            HeaderText="Created At">
+            <ItemTemplate Context="device">
+                <div>@device.GetCreatedAt()</div>
+                <div style="font-size:12px; color:#9b9b9b; font-weight: 400;">
+                    by @device.CreatedByName
+                </div>
+            </ItemTemplate>
+        </HxGridColumn>
+
+	</Columns>
+	<PaginationTemplate Context="pagination">
+		@{
+			int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+			int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+			int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+		}
+		<div class="row">
+			<div class="col d-flex gap-2 align-items-center">
+				Rows per page:
+                <HxSelect @bind-Value="@_pageSize"
+                    Data="_pageSizes"
+                    Nullable="false"
+                    AutoSort="false"
+                    InputSize="InputSize.Small" />
+			</div>
+			<div class="col d-flex justify-content-center align-items-center">
+				Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+			</div>
+			<div class="col d-flex align-items-center justify-content-end">
+				<HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+				<HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+			</div>
+		</div>
+	</PaginationTemplate>
+</HxGrid>
+
+<br>
+
+<HxModal Title="Audit Detail"
+    @ref="_modalAudit"
+    Size="ModalSize.ExtraLarge"
+    ShowCloseButton="true"
+    Centered="true"
+    OnClosed="OnHideModalAsync">
+    <BodyTemplate>
+        <a class="inspect-card-lite" href="@GetInspectUrl(_selectedDevice!.Id)" target="_blank">
+
+            <div class="inspect-card-text">
+                <div class="inspect-card-title">
+                    See detailed device audit
+                </div>
+
+                <div class="inspect-card-sub">
+                    Open full inspection page
+                </div>
+            </div>
+
+            <div class="inspect-card-action">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+
+        </a>
+
+        <div class="audit-card">
+            <div class="audit-header">
+                <div class="d-flex gap-3 align-items-start">
+
+                    <div class="device-icon @GetDeviceColor(_selectedDevice!)">
+                        <i class="bi @GetDeviceIcon(_selectedDevice!)"></i>
+                    </div>
+
+                    <div>
+                        <div class="device-name">@_selectedDevice!.DeviceName</div>
+
+                        <div class="device-meta d-flex align-items-center gap-2">
+                            @_selectedDevice!.CreatedAt.ToJakartaTimeFormatted()
+                        </div>
+                    </div>
+                </div>
+
+                <a href="@_selectedDevice!.GetGoogleMapsUrl()" target="_blank" class="map-link">
+                    <i class="bi bi-geo-alt"></i>
+                </a>
+            </div>
+
+            <div class="dependency-list">
+                @if (_selectedDevice!.DeviceDependencies?.Any() == true)
+                {
+                    @foreach (var device in _selectedDevice!.DeviceDependencies)
+                    {
+                        <span class="dependency-chip">
+                            @device.Dependency.DeviceCategory : @device.Dependency.DeviceName
+                        </span>
+                    }
+                }
+                else
+                {
+                    <em class="text-muted small ">No dependency</em>
+                }
+            </div>
+        </div>
+
+        <div class="audit-body">
+
+            @if(_selectedDevice!.IsOlt)
+            {
+                <OltAuditView Olt="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+            @if(_selectedDevice!.IsPole)
+            {
+                <PoleAuditView Pole="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+            @if(_selectedDevice!.IsOdc)
+            {
+                <OdcAuditView Odc="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+            @if(_selectedDevice!.IsOdp)
+            {
+                <OdpAuditView Odp="@_selectedDevice!.GetAuditDetails()" />
+            }
+
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <div class="kv-right mt-2 w-100">
+            <span>Audit ID: @_selectedDevice?.Id</span>
+
+            <button class="copy-btn" @onclick="CopyAuditIdAsync" title="Copy">
+                <i class="bi bi-clipboard"></i>
+            </button>
+
+            @if(_copyLabelStatus)
+            {
+                <div class="copy-status">
+                    Copied!
+                </div>
+            }
+        </div>
+    </FooterTemplate>
+</HxModal>
+
+@code{
+    [Inject] IJSRuntime JS { get; init; } = default!;
+    private HxModal? _modalAudit;
+
+    private bool _copyLabelStatus = false;
+
+    private bool CanGenerateReport()
+        => _numberCurrentData > 0;
+
+    private string GetAuditLabel()
+    {
+        var today = DateTimeOffset.UtcNow.JakartaToday().Date;
+
+        if (_filterForm.CreatedAt.HasValue)
+        {
+            var selected = _filterForm.CreatedAt.Value.Date;
+
+            if (selected == today)
+                return "Today's Audits";
+
+            return $"Audits on {selected:dd MMM yyyy}";
+        }
+
+        return "Today's Audits";
+    }
+
+    private string GetRfidTaggedPercent()
+    {
+        if(_totalAudits is null)
+            return "0%";
+
+        var totalFiberDevices = _totalAudits.Count(x =>
+            x.DeviceCategory?.Equals("ODP", StringComparison.OrdinalIgnoreCase) == true ||
+            x.DeviceCategory?.Equals("ODC", StringComparison.OrdinalIgnoreCase) == true
+        );
+
+        var taggedDevices = _totalAudits.Count(x =>
+            (x.DeviceCategory?.Equals("ODP", StringComparison.OrdinalIgnoreCase) == true ||
+            x.DeviceCategory?.Equals("ODC", StringComparison.OrdinalIgnoreCase) == true)
+            &&
+            !string.IsNullOrWhiteSpace(
+                x.GetAuditDetails()?.AdditionalInfo?.RfidNumber
+            )
+        );
+
+        double percentage = totalFiberDevices == 0
+            ? 0
+            : (double)taggedDevices / totalFiberDevices * 100;
+
+        return $"{percentage:F1}%";
+    }
+
+    private string GetDependencyColor(DeviceAuditDetailDto? device)
+    {
+        if (device is null)
+            return "dep-default";
+
+        if (device.IsOlt) return "dep-olt";
+        if (device.IsPole) return "dep-pole";
+        if (device.IsOdc) return "dep-odc";
+        if (device.IsOdp) return "dep-odp";
+
+        return "dep-default";
+    }
+
+    private string GetDeviceIcon(DeviceAuditDetailDto? device)
+    {
+        if (device is null)
+            return "bi-cpu";
+
+        if (device.IsOlt) return "bi-router";
+        if (device.IsPole) return "bi-broadcast-pin";
+        if (device.IsOdc) return "bi-hdd-rack";
+        if (device.IsOdp) return "bi-diagram-3";
+
+        return "bi-cpu";
+    }
+
+    private string GetDeviceColor(DeviceAuditDetailDto? device)
+    {
+        if (device is null)
+            return "device-default";
+
+        if (device.IsOlt) return "device-olt";
+        if (device.IsPole) return "device-pole";
+        if (device.IsOdc) return "device-odc";
+        if (device.IsOdp) return "device-odp";
+
+        return "device-default";
+    }
+
+    private string GetInspectUrl(Guid id)
+        => $"/audit/isp-acquisition/inspect/{id}";
+
+    private async Task CopyAuditIdAsync()
+    {
+        _copyLabelStatus = true;
+        StateHasChanged();
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _selectedDevice?.Id.ToString());
+
+        await Task.Delay(1500);
+        _copyLabelStatus = false;
+        StateHasChanged();
+    }
+}

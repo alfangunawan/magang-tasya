@@ -1,0 +1,104 @@
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Common
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Extensions
+
+<div class="p-1">
+    <HxButton Text="Generate PM Report Matrix .xlsx"
+        Color="ThemeColor.Primary"
+        OnClick="@GetPmReportMatrixAsync" />
+</div>
+
+@code
+{
+    [Inject] IJSRuntime JS { get; set; } = default!;
+    [Inject] PreventiveMaintenanceHandler PmHandler { get; init; } = default!;
+    [Inject] TaskHandler TaskHandler { get; set; } = default!;
+    [Inject] PreventiveMaintenanceXlsxReportService XlsxReportService { get; set; } = default!;
+
+    private Dictionary<string, PmChecklistDto[]> _pmChecklists = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetPmChecklistsAsync();
+    }
+
+    private async Task GetPmReportMatrixAsync()
+    {
+        TaskFilter filter = new TaskFilter(
+            TaskTypes: [
+                "preventive_maintenance_1",
+                "preventive_maintenance_3",
+                "preventive_maintenance_6"
+            ],
+            SiteName: null);
+
+        Either<IError, PagedResult<TaskDetailDto>> getTaskDetails =
+            await TaskHandler.GetTaskDetailsAsync(
+                filter: filter,
+                skip: 0,
+                take: int.MaxValue);
+
+        IReadOnlyList<TaskDetailDto> taskDetails = [];
+        List<PmPerTaskDto> pmPerTasks = [];
+
+        getTaskDetails.Match(
+            onSuccess: pagedResult =>
+            {
+                taskDetails = pagedResult.Items;
+            },
+            onError: error =>
+            {
+
+            });
+
+        foreach (TaskDetailDto task in taskDetails)
+        {
+            Either<IError, IReadOnlyList<PmSectionDto>> getPms = await PmHandler
+                .GetPreventiveMaintenanceByTaskIdAsync(task.Id);
+
+            getPms.Match(
+                onSuccess: pms =>
+                {
+                    pmPerTasks.Add(new PmPerTaskDto(task, pms));
+                },
+                onError: error =>
+                {
+
+                });
+        }
+
+        byte[] report = XlsxReportService.GenerateMatrixReport(pmPerTasks, _pmChecklists);
+        string date = DateTimeOffset.UtcNow.ToJakartaTime().ToString("yyyyMMdd-HHmm");
+
+        await JS.DownloadExcelAsync(report, $"pm-report-matrix-{date}.xlsx");
+    }
+
+    private async Task GetPmChecklistsAsync()
+    {
+        PmChecklistFilter filter = new PmChecklistFilter(
+            ScopeSection: null,
+            MaintenanceCycle: null);
+
+        Either<IError, IReadOnlyList<PmChecklistDto>> result = await PmHandler
+            .GetPmChecklistAsync(filter);
+
+        result.Match(
+            onSuccess: checklists =>
+            {
+                _pmChecklists = checklists
+                    .GroupBy(x => x.ScopeSection)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.ToArray()
+                    );
+            },
+            onError: error => { });
+    }
+}

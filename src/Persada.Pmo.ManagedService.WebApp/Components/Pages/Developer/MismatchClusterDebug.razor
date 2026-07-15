@@ -1,0 +1,266 @@
+@using NetTopologySuite.Geometries
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.Core.Models.Parseable
+
+<div style="display:grid; gap:16px;">
+
+    <!-- Summary -->
+    <section>
+        <h3>Cluster Debug Summary</h3>
+        <ul>
+            <li>Parsed Sites (CSV): @ParsedMasterSites.Count</li>
+            <li>Existing Sites (DB): @SiteDetails.Count</li>
+            <li>Master Clusters: @Clusters.Count</li>
+            <li>Mismatched Clusters: @Mismatches.Count</li>
+            <li>Non-existing Clusters (CSV → Master): @NonExistingClusters.Count</li>
+        </ul>
+    </section>
+
+
+    @if (ParsedMasterSites.Count == 0 || SiteDetails.Count == 0)
+    {
+        <p>Insufficient data to compare.</p>
+    }
+    else
+    {
+        @* <!-- Mismatch Section --> *@
+        <section>
+            <h3>Cluster Mismatches (@Mismatches.Count)</h3>
+
+            @if (Mismatches.Count == 0)
+            {
+                <p>None</p>
+            }
+            else
+            {
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>Cluster (NEW)</th>
+                            <th>Cluster (CURRENT)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Mismatches.Select((x, i) => (x, i)))
+                        {
+                            <tr>
+                                <td>@(item.i + 1)</td>
+                                <td>@item.x.SiteId</td>
+                                <td>@item.x.SiteName</td>
+                                <td>@item.x.CsvCluster</td>
+                                <td>@item.x.DbCluster</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <HxButton
+            Text="Sync Cluster"
+            Color="ThemeColor.Danger"
+            OnClick="@SyncClusterAsync" />
+
+        @* <!-- Non-existing cluster section --> *@
+        <section>
+            <h3>Non-existing Clusters (@NonExistingClusters.Count)</h3>
+
+            @if (NonExistingClusters.Count == 0)
+            {
+                <p>None</p>
+            }
+            else
+            {
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cluster Name (CSV)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in NonExistingClusters.Select((x, i) => (x, i)))
+                        {
+                            <tr>
+                                <td>@(item.i + 1)</td>
+                                <td>@item.x.ToUpper()</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    }
+
+</div>
+
+@code
+{
+    private sealed class MismatchItem
+    {
+        public string SiteId { get; set; } = default!;
+        public string SiteName { get; set; } = default!;
+        public string CsvCluster { get; set; } = default!;
+        public string DbCluster { get; set; } = default!;
+    }
+
+    [Parameter] public IReadOnlyList<MasterSiteParseObject> ParsedMasterSites { get; set; } = [];
+    [Parameter] public IReadOnlyList<SiteDetailDto> SiteDetails { get; set; } = [];
+    [Parameter] public IReadOnlyList<Cluster> Clusters { get; set; } = [];
+
+    [Inject] ILogger<MismatchClusterDebug> Logger { get; init; } = default!;
+    [Inject] SiteHandler SiteHandler { get; init; } = default!;
+
+    private List<MismatchItem> Mismatches = [];
+    private List<string> NonExistingClusters = [];
+
+    protected override void OnParametersSet()
+    {
+        ComputeMismatch();
+        ComputeNonExistingClusters();
+    }
+
+    private void ComputeMismatch()
+    {
+        static string Normalize(string? value) =>
+            (value ?? string.Empty).Trim().ToLowerInvariant();
+
+        var dbLookup = SiteDetails
+            .Where(x => !string.IsNullOrWhiteSpace(x.SiteId))
+            .ToDictionary(x => x.SiteId, x => x);
+
+        Mismatches = ParsedMasterSites
+            .Where(csv => dbLookup.TryGetValue(csv.SiteId, out _))
+            .Where(csv =>
+            {
+                var db = dbLookup[csv.SiteId];
+                return Normalize(csv.Cluster) != Normalize(db.ClusterName);
+            })
+            .Select(csv =>
+            {
+                var db = dbLookup[csv.SiteId];
+                return new MismatchItem
+                {
+                    SiteId = csv.SiteId,
+                    SiteName = csv.SiteName,
+                    CsvCluster = csv.Cluster,
+                    DbCluster = db.ClusterName
+                };
+            })
+            .ToList();
+    }
+
+    private void ComputeNonExistingClusters()
+    {
+        static string Normalize(string? value) =>
+            (value ?? string.Empty).Trim().ToLowerInvariant();
+
+        var masterClusters = Clusters
+            .Select(x => Normalize(x.Name)) // adjust if property differs
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToHashSet();
+
+        NonExistingClusters = ParsedMasterSites
+            .Select(x => Normalize(x.Cluster))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .Where(cluster => !masterClusters.Contains(cluster))
+            .ToList();
+    }
+
+    private List<Site> GetReclusterSites()
+    {
+        static string Normalize(string? value) =>
+            (value ?? string.Empty).Trim().ToLowerInvariant();
+
+        // ClusterName -> ClusterId
+        var clusterLookup = Clusters
+            .GroupBy(x => Normalize(x.Name))
+            .ToDictionary(
+                g => g.Key,
+                g => g.First().Id);
+
+        // SiteId -> parsed site (CSV)
+        var parsedLookup = ParsedMasterSites
+            .GroupBy(x => x.SiteId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.First());
+
+        // Only mismatched siteIds
+        var mismatchSiteIds = Mismatches
+            .Select(x => x.SiteId)
+            .ToHashSet();
+
+        var result = new List<Site>();
+
+        foreach (var site in SiteDetails.Where(x => mismatchSiteIds.Contains(x.SiteId)))
+        {
+            if (!parsedLookup.TryGetValue(site.SiteId, out var parsed))
+                continue; // skip if CSV missing
+
+            var normalizedCluster = Normalize(parsed.Cluster);
+
+            if (!clusterLookup.TryGetValue(normalizedCluster, out var clusterId))
+            {
+                // cluster not found → skip or log
+                Logger.LogWarning(
+                    "Cluster not found: {Cluster} (Site: {SiteId})",
+                    parsed.Cluster,
+                    site.SiteId
+                );
+                continue;
+            }
+
+            var mapped = new Site
+            {
+                Id = site.SiteId,
+                Name = site.SiteName,
+                SiteCategory = site.SiteCategory,
+                SiteType = site.SiteType,
+                Status = site.SiteStatus,
+                TlpId = site.TlpId,
+                TlpName = site.TlpName,
+                DaopKai = site.DaopKai,
+                Address = site.Address,
+                ExactCoordinate = new Point(
+                    (double)site.Longitude,
+                    (double)site.Latitude)
+                    { SRID = 4326 },
+                ClusterId = clusterId
+            };
+
+            result.Add(mapped);
+        }
+
+        return result;
+    }
+
+    private async Task SyncClusterAsync()
+    {
+        if (NonExistingClusters.Count > 0)
+            Logger.LogError("Aborting. Non-existing Cluster was found.");
+
+        var reclusteredSites = GetReclusterSites();
+
+        foreach (var site in reclusteredSites)
+        {
+            Logger.LogInformation("Synching. {siteId} {siteName} to cluster {cluster}",
+                site.Id,
+                site.Name,
+                site.ClusterId);
+
+            var result = await SiteHandler
+                .UpdateSiteAsync(site);
+
+            result.Match(
+                onSuccess: _ => { },
+                onError: error => { });
+        }
+    }
+}

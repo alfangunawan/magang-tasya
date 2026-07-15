@@ -1,0 +1,115 @@
+@page "/managed-service/preventive-maintenance"
+@rendermode InteractiveServer
+
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.PreventiveMaintenance.TabPanels
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Preventive Maintenance</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.ManagedServiceAccess" Redirect=true>
+    <h1 class="mb-0">Preventive Maintenance Task</h1>
+    <div style="color: #bbbbbb; margin-bottom: 20px;">Manage and maintain preventive maintenance task</div>
+
+    <HxTabPanel InitialActiveTabId="List" NavVariant="NavVariant.Pills">
+        <HxTab Id="List">
+            <TitleTemplate>
+                <div>
+                    <div class="nav-group">
+                        <i class="bi bi-ui-checks"></i>
+                        <span class="nav-title-menu">List Task</span>
+                    </div>
+                    <div class="nav-desc">
+                        See list PM task
+                    </div>
+                </div>
+            </TitleTemplate>
+            <Content>
+                <ViewPmTaskTabPanel @ref="_viewTab" />
+            </Content>
+        </HxTab>
+
+        @if(_canCreateTask)
+        {
+            <HxTab Id="Create">
+                <TitleTemplate>
+                    <div>
+                        <div class="nav-group">
+                            <i class="bi bi-plus-circle"></i>
+                            <span class="nav-title-menu">Create Task</span>
+                        </div>
+                        <div class="nav-desc">
+                            Create PM task
+                        </div>
+                    </div>
+                </TitleTemplate>
+                <Content>
+                    <CreatePmTaskTabPanel OnTaskCreated="HandleTaskCreatedAsync"/>
+                </Content>
+            </HxTab>
+        }
+
+        @if(_canReviewPm)
+        {
+            <HxTab Id="Review">
+                <TitleTemplate>
+                    <div>
+                        <div class="nav-group">
+                            <i class="bi bi-journal-check"></i>
+                            <span class="nav-title-menu">Review Task</span>
+                        </div>
+                        <div class="nav-desc">
+                            Review PM task
+                        </div>
+                    </div>
+                </TitleTemplate>
+                <Content>
+                    <ReviewTabPanel/>
+                </Content>
+            </HxTab>
+        }
+
+    </HxTabPanel>
+</RequireAuth>
+
+<br>
+
+@code
+{
+    [Inject] IConfiguration Configuration { get; init; } = default!;
+    [Inject] ILogger<PreventiveMaintenancePage> Logger { get; init; } = default!;
+    [Inject] IAuthorizationService AuthorizationService { get; init; } = default!;
+    [Inject] AuthenticationStateProvider AuthStateProvider { get; init; } = default!;
+    [Inject] WhoIAm WhoIAm { get; init; } = default!;
+
+    private ViewPmTaskTabPanel? _viewTab;
+
+    private bool _canCreateTask;
+    private bool _canReviewPm;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        _canCreateTask = await HasPolicyAsync(user, RbacPolicy.CanCreateTask);
+        _canReviewPm  = await HasPolicyAsync(user, RbacPolicy.CanReviewPm);
+
+        // Logger.LogInformation($"_canCreateTask {_canCreateTask}");
+        // Logger.LogInformation($"_canReviewPm {_canReviewPm}");
+
+        async Task<bool> HasPolicyAsync(ClaimsPrincipal user, string policy)
+        {
+            var result = await AuthorizationService.AuthorizeAsync(user, null, policy);
+            return result.Succeeded;
+        }
+    }
+
+    private async Task HandleTaskCreatedAsync()
+    {
+        if (_viewTab is not null)
+            await _viewTab.ReloadGridDataAsync();
+    }
+}

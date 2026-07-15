@@ -1,0 +1,347 @@
+@inherits DeviceAuditViewBase
+
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+
+@rendermode InteractiveServer
+
+@if(DeviceAudit is not null)
+{
+    <div class="audit-layout">
+        <div class="audit-left">
+            @if(_category is not "pole")
+            {
+                <div class="audit-card">
+                    <div class="section-title">
+                        <i class="bi bi-cpu"></i> Device Info
+                    </div>
+
+                    <div class="info-row">
+                        <span>Brand</span>
+                        <div>@DeviceAudit.BrandMerk</div>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Model</span>
+                        <div>@DeviceAudit.Model</div>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Serial</span>
+                        <div>@DeviceAudit.SerialNumber</div>
+                    </div>
+                </div>
+            }
+
+            @if(_needPortInfo)
+            {
+                <div class="audit-card">
+                    <div class="section-title">
+                        <i class="bi bi-diagram-3"></i> Port Info
+                    </div>
+
+                    @if(_category == "odp" || _category == "odc")
+                    {
+                        <div class="info-row">
+                            <span>Splitter</span>
+                            <div>@DeviceAudit.AdditionalInfo.SplitterRatio</div>
+                        </div>
+                    }
+
+                    @if(_category is "router" or "switch")
+                    {
+                        <div class="info-row">
+                            <span>Total Port</span>
+                            <div>@DeviceAudit.AdditionalInfo.PortTotal</div>
+                        </div>
+                    }
+
+                    @if(_category is "olt")
+                    {
+                        <div class="info-row">
+                            <span>PON Port</span>
+                            <div>@DeviceAudit.AdditionalInfo.PonPort</div>
+                        </div>
+                    }
+
+                    <div class="info-row">
+                        <span>Used Port</span>
+                        <div>@DeviceAudit.AdditionalInfo.PortUsed</div>
+                    </div>
+                </div>
+            }
+
+            @if(_category is "odp" or "odc")
+            {
+                <div class="audit-card">
+                    <div class="section-title">
+                        <i class="bi bi-upc-scan"></i> RFID
+                    </div>
+
+                    <div class="info-row">
+                        <span>RFID Number</span>
+                        <div>@DeviceAudit.AdditionalInfo.RfidNumber</div>
+                    </div>
+
+                    @if(DeviceAudit.AdditionalInfo.PhotoRfidTag.IsNotEmptyString())
+                    {
+                        var imageUrl = GetPhotoUrl(DeviceAudit.AdditionalInfo.PhotoRfidTag);
+
+                        <div class="photo-list">
+                            <div class="rfid-image-container"
+                                @onclick="() => OpenSingleImage(imageUrl)">
+                                <img src="@imageUrl" class="image-preview" />
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="empty-text">
+                            No RFID Tagged
+                        </span>
+                    }
+                </div>
+            }
+
+            @if(_category is "odp")
+            {
+                <div class="audit-card">
+                    <div class="section-title">
+                        <i class="bi bi-geo"></i> Surrounding
+                    </div>
+
+                    @{
+                        var img = DeviceAudit.AdditionalInfo.PhotoAroundOdp
+                            .Select(GetPhotoUrl)
+                            .ToList();
+                    }
+
+                    <div class="photo-grid clean">
+                        @for (int i = 0; i < img.Count; i++)
+                        {
+                            var url = img[i];
+                            var index = i;
+
+                            <div class="photo-box"
+                                @onclick="() => OpenImageArray(img, index)">
+                                <img src="@url" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if(_category is "server")
+            {
+                <div class="audit-card">
+                    <div class="section-title">
+                        <i class="bi bi-memory"></i> Specification
+                    </div>
+
+                    <div class="info-row">
+                        <span>RAM</span>
+                        <div>@DeviceAudit.AdditionalInfo.RamCapacity</div>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Storage</span>
+                        <div>@DeviceAudit.AdditionalInfo.StorageCapacity</div>
+                    </div>
+
+                    <div class="info-row">
+                        <span>CPU Core</span>
+                        <div>@DeviceAudit.AdditionalInfo.CpuCore</div>
+                    </div>
+                </div>
+            }
+
+            @if(_category is "pole")
+            {
+                <div class="audit-section">
+                    @if (DeviceAudit.AdditionalInfo.IsPoleExist)
+                    {
+                        <div class="section-title">
+                            <i class="bi bi-building"></i> Pole Info
+                        </div>
+                        <div class="info-grid">
+                            <div>
+                                <span>Pole Owner</span>
+                                @DeviceAudit.AdditionalInfo.PoleOwner
+                            </div>
+
+                            <div>
+                                <span>Pole Height</span>
+                                @DeviceAudit.AdditionalInfo.PoleHeight meter
+                            </div>
+                        </div>
+
+                    }
+                    else
+                    {
+                        <div class="section-title">
+                            <i class="bi bi-info-circle"></i> Pole Description
+                        </div>
+
+                        <div class="remark">
+                            @DeviceAudit.AdditionalInfo.PoleShapeDescription
+                        </div>
+                    }
+                </div>
+            }
+
+        </div>
+
+        <div class="audit-right">
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-images"></i> @_category Photos
+                </div>
+
+                @{
+                    var images = DeviceAudit.DevicePhotos
+                        .Select(GetPhotoUrl)
+                        .ToList();
+                }
+
+                <div class="photo-list">
+                    @for (int i = 0; i < images.Count; i++)
+                    {
+                        var url = images[i];
+                        var index = i;
+
+                        <div class="image-container"
+                            @onclick="() => OpenImageArray(images, index)">
+                            <img src="@url" class="image-preview" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if(_category is "odp")
+            {
+                <div class="audit-card">
+                    <div class="section-title">
+                        <i class="bi bi-hdd-network"></i> Ports
+                    </div>
+
+                    <div class="port-list">
+                        @foreach (PhotoPerPortOpmDto port in DeviceAudit.AdditionalInfo.PhotoPerPortOpm)
+                        {
+                            var imageUrl = port.Filename.IsNotEmptyString()
+                                ? GetPhotoUrl(port.Filename)
+                                : null;
+
+                            <div class="port-row">
+                                <div class="port-info">
+                                    @{
+                                        string? portStatus = port.Status.IsNotEmptyString()
+                                            ? $"({port.Status})"
+                                            : string.Empty;
+                                    }
+
+                                    <div class="port-name">
+                                        Port @port.Port <span>@portStatus</span>
+                                    </div>
+
+                                    <div class="port-notes @(port.Notes.IsNotEmptyString() ? "" : "empty")">
+                                        @(port.Notes ?? "No notes")
+                                    </div>
+                                </div>
+
+                                @if (imageUrl is not null)
+                                {
+                                    <div class="port-thumb"
+                                        @onclick="() => OpenSingleImage(imageUrl)">
+                                        <img src="@imageUrl" />
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="audit-card">
+                <div class="section-title">
+                    <i class="bi bi-chat-left-text"></i> Remark
+                </div>
+
+                <div class="remark">
+                    @if (!string.IsNullOrWhiteSpace(DeviceAudit.AdditionalNotes))
+                    {
+                        @DeviceAudit.AdditionalNotes
+                    }
+                    else
+                    {
+                        <div class="empty-remark">
+                            <i class="bi bi-chat-left-dots"></i>
+                            <span>No remark available</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ImagesArrayPreview
+        Images="@_previewImages"
+        StartIndex="_currentIndex"
+        Visible="_showArrayImagePreview"
+        OnClose="CloseImageArray" />
+
+    <ImagePreview
+        Image="@_selectedImage"
+        OnClose="CloseSingleImage"
+        Visible="_showSingleImagePreview"/>
+}
+
+@code{
+    [Parameter] public AuditDetailDto? DeviceAudit { get; set; }
+    [Parameter] public string? DeviceCategory { get; set; }
+
+    private string? _category;
+    private bool _showArrayImagePreview;
+    private List<string>? _previewImages;
+    private int _currentIndex;
+    private string? _selectedImage;
+    private bool _showSingleImagePreview;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _category = DeviceCategory?.ToLower();
+    }
+
+    private bool _needPortInfo
+        => _category is "odp"
+            or "odc"
+            or "olt"
+            or "router"
+            or "switch";
+
+    private void OpenImageArray(List<string> urls, int index)
+    {
+        _previewImages = urls;
+        _currentIndex = index;
+        _showArrayImagePreview = true;
+    }
+
+    private void CloseImageArray()
+    {
+        _showArrayImagePreview = false;
+        _previewImages = null;
+        _currentIndex = 0;
+    }
+
+    private void OpenSingleImage(string url)
+    {
+        _selectedImage = url;
+        _showSingleImagePreview = true;
+    }
+
+    private void CloseSingleImage()
+    {
+        _showSingleImagePreview = false;
+        _selectedImage = null;
+    }
+}

@@ -1,0 +1,523 @@
+@page "/user-management/create-account"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Add User Account</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.CanAddUser" Redirect=true>
+    <div class="page-header">
+        <h1 class="page-title">Add User Account</h1>
+        <p class="page-subtitle">Create a new user account</p>
+    </div>
+
+    <EditForm EditContext="@_editContext">
+        <DataAnnotationsValidator />
+        <div class="form-container">
+
+            <div class="left">
+                <div class="form-section">
+
+                    <h5 class="form-title">Account </h5>
+
+                    <HxSelect TItem="string"
+                        TValue="string"
+                        Label="Account Type"
+                        Data="_newUserAccountForm.AccountTypeOptions"
+                        AutoSort="false"
+                        Value="_newUserAccountForm.AccountType"
+                        ValueChanged="OnAccountTypeChanged"
+                        ValueExpression="(() => _newUserAccountForm.AccountType)"
+                        TextSelector="@(accountType => accountType)"
+                        ValueSelector="@(accountType => accountType)"
+                        NullText="-select account type-" />
+
+                    <HxSelect Label="Role"
+                        TItem="string"
+                        TValue="string"
+                        Enabled="@EnableSelectRole()"
+                        Data="_newUserAccountForm.RoleOptions"
+                        @bind-Value="_newUserAccountForm.Role"
+                        TextSelector="@(role => role)"
+                        ValueSelector="@(role => role)"
+                        Nullable="true"
+                        NullText="Select a role"
+                        ValidationMessageMode="ValidationMessageMode.None"/>
+
+                    <HxMultiSelect Label="Access Groups"
+                        AutoSort="false"
+                        TItem="string"
+                        TValue="string"
+                        Enabled="@EnableSelectAccessGroups()"
+                        Data="@_newUserAccountForm.AccessGroupOptions"
+                        @bind-Value="_newUserAccountForm.AccessGroups"
+                        TextSelector="@(accessGroup => accessGroup)"
+                        ValueSelector="@(accessGroup => accessGroup)"
+                        NullDataText="Loading access groups..."
+                        EmptyText="-select access groups-" />
+
+                    <RequireAuth Policy="@RbacPolicy.CanGrantPermission" Redirect=false>
+                        <HxMultiSelect Label="Permissions"
+                            AutoSort="false"
+                            TItem="string"
+                            TValue="string"
+                            Enabled="@EnableSelectPermissions()"
+                            Data="@_newUserAccountForm.PermissionOptions"
+                            @bind-Value="_newUserAccountForm.Permissions"
+                            TextSelector="@(permission => permission)"
+                            ValueSelector="@(permission => permission)"
+                            NullDataText="Loading permissions..."
+                            EmptyText="-select permissions-" />
+                    </RequireAuth>
+
+
+                    @if (_newUserAccountForm.IsViewOnlyIspAcquisition)
+                    {
+                        <HxSearchBox DataProvider="IspAcquisitionsProviderResults"
+                            Label="ISP"
+                            TItem="IspAcquisition"
+                            ItemTitleSelector="isp => isp.IspName"
+                            Placeholder="Search ISP"
+                            MinimumLength="0"
+                            Enabled="@_newUserAccountForm.IsViewOnlyIspAcquisition"
+                            OnItemSelected="OnIspSelectedAsync">
+                            <NotFoundTemplate>
+                                <div class="small py-2 px-3 text-muted">No Area found...</div>
+                            </NotFoundTemplate>
+                        </HxSearchBox>
+                    }
+
+                    <br>
+
+                    <h5 class="form-title">Credential</h5>
+
+                    <HxInputText
+                        Label="Email"
+                        Placeholder="Enter email address"
+                        @bind-Value="_newUserAccountForm.Email"
+                        ValidationMessageMode="ValidationMessageMode.None"/>
+
+                    <HxInputText
+                        Label="Password"
+                        Type="InputTextTypePassword"
+                        Placeholder="Enter password"
+                        InputType="InputType.Password"
+                        @bind-Value="_newUserAccountForm.Password">
+                        <InputGroupEndTemplate>
+                            <HxButton CssClass="password-toggle"
+                                Outline="true"
+                                Color="ThemeColor.Light"
+                                Icon="ToggleShowPasswordIcon"
+                                OnClick="ShowPassword" />
+                        </InputGroupEndTemplate>
+                    </HxInputText>
+
+                    <br>
+
+                    <h5 class="form-title">Personal Information</h5>
+
+                    <HxInputText
+                        Label="Full Name"
+                        Placeholder="Enter full name"
+                        @bind-Value="_newUserAccountForm.FullName"
+                        ValidationMessageMode="ValidationMessageMode.None"/>
+
+                    <HxInputText
+                        Label="Phone Number"
+                        Placeholder="Enter phone number"
+                        @bind-Value="_newUserAccountForm.PhoneNumber" />
+
+                    <div class="form-action">
+                        <HxButton
+                            Text="Create User"
+                            Color="ThemeColor.Primary"
+                            Icon="BootstrapIcon.PersonPlus"
+                            OnValidClick="@OnValidClick"
+                            OnInvalidClick="OnInvalidClick"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right">
+                <div class="review-card">
+                    <div class="review-header">
+                        <h5>User Preview</h5>
+                    </div>
+
+                    <div class="review-body">
+
+                        <div class="review-row">
+                            <div class="review-label">Access Groups</div>
+                            <div class="review-value">
+                                @(_newUserAccountForm.GetAccessGroups())
+                            </div>
+                        </div>
+
+                        <div class="review-row">
+                            <div class="review-label">Permissions</div>
+                            <div class="review-value">
+                                @(_newUserAccountForm.GetPermissions())
+                            </div>
+                        </div>
+
+                        @if (_newUserAccountForm.IsViewOnlyIspAcquisition)
+                        {
+                            <div class="review-row">
+                                <div class="review-label">ISP</div>
+                                <div class="review-value">
+                                    @(_newUserAccountForm.IspAcquisition?.IspName ?? "-")
+                                </div>
+                            </div>
+                        }
+
+                        <div class="review-row">
+                            <div class="review-label">Email</div>
+                            <div class="review-value">
+                                @if(_isSubmitted)
+                                {
+                                    <HxValidationMessage For="() => _newUserAccountForm.Email"/>
+                                    @_newUserAccountForm.Email
+                                }else{
+                                    @(_newUserAccountForm.Email ?? "-")
+                                }
+                            </div>
+                        </div>
+
+                        <div class="review-row password-row">
+                            <div class="d-flex gap-3 align-items-center">
+                                <div class="review-label">Password</div>
+                                <HxButton
+                                    Icon="@(_showPassword ? BootstrapIcon.EyeSlash : BootstrapIcon.Eye)"
+                                    Size="ButtonSize.Small"
+                                    Color="ThemeColor.Light"
+                                    OnClick="ShowPassword" />
+                            </div>
+
+                            <div class="review-value d-flex align-items-center gap-2">
+                                @if (string.IsNullOrEmpty(_newUserAccountForm.Password))
+                                {
+                                    <span class="password-default">
+                                        @(_showPassword
+                                            ? Configuration["AppConfig:DefaultPassword"]!
+                                            : "(default password)")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="password-value">
+                                        @(_showPassword
+                                            ? _newUserAccountForm.Password
+                                            : new string('•', _newUserAccountForm.Password.Length))
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="review-divider"></div>
+
+                        <div class="review-row">
+                            <div class="review-label">Role</div>
+                            <div class="review-value">
+                                @if(_isSubmitted)
+                                {
+                                    <HxValidationMessage For="() => _newUserAccountForm.Role"/>
+                                    @_newUserAccountForm.Role
+                                }else{
+                                    @(_newUserAccountForm.Role ?? "-")
+                                }
+                            </div>
+                        </div>
+
+                        <div class="review-row">
+                            <div class="review-label">Full Name</div>
+                            <div class="review-value">
+                                @if(_isSubmitted)
+                                {
+                                    <HxValidationMessage For="() => _newUserAccountForm.FullName"/>
+                                    @_newUserAccountForm.FullName
+                                }else{
+                                    @(_newUserAccountForm.FullName ?? "-")
+                                }
+                            </div>
+                        </div>
+
+                        <div class="review-row">
+                            <div class="review-label">Phone</div>
+                            <div class="review-value">
+                                @(_newUserAccountForm.PhoneNumber ?? "-")
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="information-password">
+                    <div class="password-info-card">
+                        <div class="info-icon">
+                            <i class="bi bi-info-circle"></i>
+                        </div>
+
+                        <div class="info-text">
+                            <strong>Password Information</strong>
+                            <p>
+                                You may enter your own password or leave it blank.
+                                If no password is provided, the system will automatically assign a default password.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="password-regex-information">
+                    <div class="password-rules-card">
+
+                        <div class="rules-header">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Recommended Password</span>
+                        </div>
+
+                        <p class="rules-description">
+                            For better security, it is recommended that your password includes:
+                        </p>
+
+                        <ul class="rules-list">
+                            <li>At least 8 characters</li>
+                            <li>An uppercase letter</li>
+                            <li>A lowercase letter</li>
+                            <li>A number</li>
+                            <li>A special character</li>
+                        </ul>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </EditForm>
+</RequireAuth>
+
+<EditForm EditContext="@_editContext">
+    <HxModal Size="ModalSize.Regular"
+        Title="Confirmation"
+        @ref="_modalConfirmation"
+        Centered="true">
+
+        <BodyTemplate>
+            <div class="confirmation-summary">
+
+                <div class="confirmation-section">
+                    <div class="confirmation-section-title">
+                        <i class="bi bi-shield-lock"></i>
+                        Account Information
+                    </div>
+
+                    <div class="confirmation-grid">
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Role</span>
+                            <span class="confirmation-badge">
+                                @(_newUserAccountForm.Role ?? "-")
+                            </span>
+                        </div>
+
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Account Type</span>
+                            <span class="confirmation-value">@(_newUserAccountForm.AccountType ?? "-")</span>
+                        </div>
+
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Access Groups</span>
+                            <span class="confirmation-value">
+                                @(string.IsNullOrWhiteSpace(_newUserAccountForm.GetAccessGroups())
+                                    ? "-"
+                                    : _newUserAccountForm.GetAccessGroups())
+                            </span>
+                        </div>
+
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Permissions</span>
+                            <span class="confirmation-value">
+                                @(string.IsNullOrWhiteSpace(_newUserAccountForm.GetPermissions())
+                                    ? "-"
+                                    : _newUserAccountForm.GetPermissions())
+                            </span>
+                        </div>
+
+                        @if (_newUserAccountForm.IsViewOnlyIspAcquisition)
+                        {
+                            <div class="confirmation-item">
+                                <span class="confirmation-label">ISP</span>
+                                <span class="confirmation-value">
+                                    @(_newUserAccountForm.IspAcquisition?.IspName ?? "-")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="confirmation-section">
+                    <div class="confirmation-section-title">
+                        <i class="bi bi-key"></i>
+                        Credential
+                    </div>
+
+                    <div class="confirmation-grid">
+
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Email</span>
+                            <span class="confirmation-value">
+                                @(_newUserAccountForm.Email ?? "-")
+                            </span>
+                        </div>
+
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Password</span>
+
+                            <div class="confirmation-password">
+
+                                <span class="confirmation-value">
+                                    @if (string.IsNullOrEmpty(_newUserAccountForm.Password))
+                                    {
+                                        @(_showPassword
+                                            ? Configuration["AppConfig:DefaultPassword"]
+                                            : "Default Password")
+                                    }
+                                    else
+                                    {
+                                        @(_showPassword
+                                            ? _newUserAccountForm.Password
+                                            : new string('•', _newUserAccountForm.Password.Length))
+                                    }
+                                </span>
+
+                                <HxButton
+                                    Icon="@(_showPassword ? BootstrapIcon.EyeSlash : BootstrapIcon.Eye)"
+                                    Size="ButtonSize.Small"
+                                    Color="ThemeColor.Light"
+                                    OnClick="ShowPassword" />
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="confirmation-section">
+                    <div class="confirmation-section-title">
+                        <i class="bi bi-person"></i>
+                        Personal Information
+                    </div>
+
+                    <div class="confirmation-grid">
+
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Full Name</span>
+                            <span class="confirmation-value">
+                                @(_newUserAccountForm.FullName ?? "-")
+                            </span>
+                        </div>
+
+                        <div class="confirmation-item">
+                            <span class="confirmation-label">Phone Number</span>
+                            <span class="confirmation-value">
+                                @(_newUserAccountForm.PhoneNumber ?? "-")
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </BodyTemplate>
+
+        <FooterTemplate>
+            <div class="modal-footer-custom">
+
+                <HxCheckbox
+                    @bind-Value="_isChecked"
+                    Text="I confirm the data is correct" />
+
+                <HxButton
+                    Text="Confirm Create User"
+                    Color="ThemeColor.Primary"
+                    Enabled="_isChecked"
+                    OnClick="@AddNewUserAsync" />
+
+            </div>
+        </FooterTemplate>
+    </HxModal>
+</EditForm>
+
+@code
+{
+    private HxModal? _modalConfirmation;
+    private bool _isChecked;
+    private bool _isSubmitted = false;
+    private bool _showPassword = false;
+
+    BootstrapIcon ToggleShowPasswordIcon => _showPassword
+        ? BootstrapIcon.EyeSlash
+        : BootstrapIcon.Eye;
+
+    InputType InputTextTypePassword => _showPassword
+        ? InputType.Text
+        : InputType.Password;
+
+    private void ShowPassword()
+        => _showPassword = !_showPassword;
+
+    private async Task OnValidClick()
+    {
+        if (_modalConfirmation is not null)
+            await _modalConfirmation.ShowAsync();
+    }
+
+    private void OnInvalidClick()
+    {
+        _isSubmitted = true;
+    }
+
+	private async Task OnIspSelectedAsync(IspAcquisition isp)
+    {
+        _newUserAccountForm.IspAcquisition = isp;
+    }
+
+    private async Task OnAccountTypeChanged(string value)
+    {
+        _newUserAccountForm.AccountType = value;
+
+        if (_newUserAccountForm.IsViewOnlyIspAcquisition)
+        {
+            _newUserAccountForm.Role = "guest";
+
+            await GetIspAcquisitionsAsync();
+        }
+        else if (_newUserAccountForm.IsPermitGuestAccess)
+        {
+            _newUserAccountForm.Role = "guest";
+            _newUserAccountForm.AccessGroups = [];
+            _newUserAccountForm.Permissions = [];
+        }
+        else if (_newUserAccountForm.IsFme)
+        {
+            _newUserAccountForm.Role = "technician";
+            _newUserAccountForm.AccessGroups = ["managed_service"];
+            _newUserAccountForm.Permissions = [];
+        }
+        else if (_newUserAccountForm.IsAuditIsp)
+        {
+            _newUserAccountForm.Role = "technician";
+            _newUserAccountForm.AccessGroups = ["isp_acquisition"];
+            _newUserAccountForm.Permissions = [];
+        }
+    }
+
+    private bool EnableSelectRole()
+        => _newUserAccountForm.UseAccountTemplate();
+
+    private bool EnableSelectAccessGroups()
+        => _newUserAccountForm.UseAccountTemplate();
+
+    private bool EnableSelectPermissions()
+        => _newUserAccountForm.UseAccountTemplate();
+}

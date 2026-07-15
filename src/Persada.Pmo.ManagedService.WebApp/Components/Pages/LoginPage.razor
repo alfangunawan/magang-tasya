@@ -1,0 +1,185 @@
+@page "/login"
+@rendermode InteractiveServer
+
+@using System.Reflection
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Login</PageTitle>
+
+<div class="">
+    <div class="login-container">
+        <div class="p-1">
+            <h3>Login</h3>
+        </div>
+        <div class="form">
+            <EditForm EditContext="@_editContext" OnValidSubmit="LoginAsync">
+                <DataAnnotationsValidator />
+
+                <div class="p-1 form-wrapper @( _isLoading ? "disabled" : "" )" style="width: 300px; margin-bottom: 5px;">
+                    <label class="custom-label">Username</label>
+                    <HxInputText
+                        CssClass="custom-input-login"
+                        @bind-Value="_form.Email"
+                        @onkeydown="HandleKeyDown"/>
+                </div>
+
+                <div class="p-1 form-wrapper @( _isLoading ? "disabled" : "" )" style="width: 300px; margin-bottom: 5px;">
+                    <label class="custom-label">Password</label>
+                    <HxInputText
+                        CssClass="custom-input-login"
+                        @bind-Value="_form.Password"
+                        Type="InputTextTypePassword"
+                        @onkeydown="HandleKeyDown">
+                        <InputGroupEndTemplate>
+                            <HxButton CssClass="password-toggle"
+                                Outline="true"
+                                Color="ThemeColor.Light"
+                                Icon="ToggleShowPasswordIcon"
+                                OnClick="ShowPassword" />
+                        </InputGroupEndTemplate>
+                    </HxInputText>
+                </div>
+
+                <div class="d-flex justify-content-center">
+                    <HxButton
+                        style="margin-top: 1rem; width: 150px"
+                        Color="ThemeColor.Primary"
+                        Enabled="!_isLoading"
+                        CssClass="@LoginButtonClass"
+                        OnValidClick="@LoginAsync">
+
+                        @if (_isLoading)
+                        {
+                            <span class="loading-text">Logging In...</span>
+                        }
+                        else
+                        {
+                            <span>Login</span>
+                        }
+
+                    </HxButton>
+                </div>
+
+            </EditForm>
+        </div>
+        @if (_loginFailed)
+        {
+            <div class="invalid-login show">
+                <span>Invalid username or password</span>
+            </div>
+        }
+
+        <div class="app-version">
+            v@(AppVersion.Current)
+        </div>
+    </div>
+</div>
+
+@code
+{
+    [Inject] ILogger<LoginPage> Logger { get; init; } = default!;
+    [Inject] IJSRuntime JSRuntime { get; init; } = default!;
+    [Inject] Authenticator Authenticator { get; init; } = default!;
+    [Inject] NavigationManager NavManager { get; init; } = default!;
+    [Inject] ProtectedLocalStorage LocalStorage { get; init; } = default!;
+
+    private bool _showPassword = false;
+    private bool _loginFailed = false;
+
+    private bool _isLoading = false;
+
+    BootstrapIcon ToggleShowPasswordIcon => _showPassword
+        ? BootstrapIcon.EyeSlash
+        : BootstrapIcon.Eye;
+
+    InputType InputTextTypePassword => _showPassword
+        ? InputType.Text
+        : InputType.Password;
+
+    private void ShowPassword()
+        => _showPassword = !_showPassword;
+
+    private LoginForm _form = default!;
+    private EditContext _editContext = default!;
+
+    protected override void OnInitialized()
+    {
+        ResetForm();
+    }
+
+    private async Task LoginAsync()
+    {
+        _isLoading = true;
+        _loginFailed = false;
+
+        var task = Authenticator.LoginAsync(
+            email: _form.Email!,
+            password: _form.Password!);
+
+        var result = await task;
+
+        result.Match(
+            onSuccess: async accessToken =>
+            {
+                await JSRuntime.InvokeVoidAsync("cookieHelper.setToken", accessToken);
+
+                ProtectedBrowserStorageResult<string> storageResult  = await LocalStorage
+                    .GetAsync<string>("target_url");
+
+                string? url = storageResult.Value;
+
+                Logger.LogWarning($"DBG: {url}");
+
+                if (url.IsNotEmptyString())
+                    NavManager.NavigateTo(url!, forceLoad: true);
+                else
+                    NavManager.NavigateTo("/", forceLoad: true);
+            },
+            onError: error =>
+            {
+                Logger.LogError("Auth failed - {title} : {detail}", error.Title, error.Detail);
+                _loginFailed = true;
+            });
+
+        _isLoading = false;
+    }
+
+    private void ResetForm()
+    {
+        _form = new LoginForm();
+        _editContext = new EditContext(_form);
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await LoginAsync();
+        }
+    }
+
+    private string LoginButtonClass
+        => $"login-btn {(_isLoading ? "loading" : "")}";
+
+    public static class AppVersion
+    {
+        public static string Current
+        {
+            get
+            {
+                var version = Assembly
+                    .GetExecutingAssembly()
+                    .GetName()
+                    .Version?
+                    .ToString() ?? "0.0.0";
+
+                var shortVersion = string.Join(".", version.Split('.').Take(3));
+
+                return $"{shortVersion}";
+            }
+        }
+    }
+}

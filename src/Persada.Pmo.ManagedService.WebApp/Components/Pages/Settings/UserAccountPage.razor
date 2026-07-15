@@ -1,0 +1,144 @@
+@page "/settings/account"
+
+<PageTitle>User Account</PageTitle>
+
+<div class="form-container">
+    <EditForm EditContext="_editContext">
+        <DataAnnotationsValidator/>
+
+        <h5>Change Password</h5>
+
+        <HxInputText Label="Current Password"
+            @bind-Value="_PasswordForm.CurrentPassword"
+            Type="InputTextTypePassword"
+            ValidationMessageMode="ValidationMessageMode.None">
+            <InputGroupEndTemplate>
+                <HxButton CssClass="password-toggle"
+                    Outline="true"
+                    Color="ThemeColor.Light"
+                    Icon="ToggleShowPasswordIcon"
+                    OnClick="ShowCurrentPassword" />
+            </InputGroupEndTemplate>
+        </HxInputText>
+
+        <HxInputText Label="New Password"
+            @bind-Value="_PasswordForm.NewPassword"
+            Type="InputTextTypeNewPassword"
+            ValidationMessageMode="ValidationMessageMode.None">
+            <InputGroupEndTemplate>
+                <HxButton CssClass="password-toggle"
+                    Outline="true"
+                    Color="ThemeColor.Light"
+                    Icon="ToggleShowNewPasswordIcon"
+                    OnClick="ShowNewPassword" />
+            </InputGroupEndTemplate>
+        </HxInputText>
+
+        <HxInputText Label="Confirm Password"
+            @bind-Value="_PasswordForm.ConfirmPassword"
+            Type="InputTextTypeNewPassword"
+            ValidationMessageMode="ValidationMessageMode.None">
+            <InputGroupEndTemplate>
+                <HxButton CssClass="password-toggle"
+                    Outline="true"
+                    Color="ThemeColor.Light"
+                    Icon="ToggleShowNewPasswordIcon"
+                    OnClick="ShowNewPassword" />
+            </InputGroupEndTemplate>
+        </HxInputText>
+
+        @if(_isSubmitted)
+        {
+            <div style="display: grid; gap: 3px;">
+                <HxValidationMessage For="() => _PasswordForm.CurrentPassword" />
+                <HxValidationMessage For="() => _PasswordForm.NewPassword" />
+                <HxValidationMessage For="() => _PasswordForm.ConfirmPassword" />
+                <HxValidationMessage For="() => _PasswordForm.IsProperNewPassword" />
+            </div>
+        }
+
+        <HxButton Text="Change"
+            Color="ThemeColor.Primary"
+            OnValidClick="ShowModalConfirm"
+            OnInvalidClick="OnInvalidClick"
+            Icon="BootstrapIcon.ArrowClockwise"/>
+
+    </EditForm>
+</div>
+
+<HxModal Title="Confirmation"
+    Centered="true"
+    @ref="_modalConfirmation"
+    Size="ModalSize.Regular">
+    <BodyTemplate>
+        <div class="px-3 d-flex justify-content-center text-center">
+            <span>
+                <strong>Are you sure you want to change your password?</strong>
+                <br />
+                <small class="text-muted">
+                    Once changed, you will be required to use the new password for all future logins.
+                </small>
+            </span>
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <div class="p-3 d-flex justify-content-end gap-2">
+            <HxButton
+                Text="Cancel"
+                Color="ThemeColor.Secondary"
+                OnClick="@CloseModalConfirm" />
+
+            <HxButton
+                Text="Change Password"
+                Color="ThemeColor.Danger"
+                OnClick="@ConfirmChangePassword" />
+        </div>
+    </FooterTemplate>
+</HxModal>
+
+@code{
+    private HxModal? _modalConfirmation;
+    private bool _showCurrentPassword = false;
+    private bool _showNewPassword = false;
+    private bool _isValid;
+    private bool _isSubmitted = false;
+
+    BootstrapIcon ToggleShowPasswordIcon => _showCurrentPassword
+        ? BootstrapIcon.EyeSlash
+        : BootstrapIcon.Eye;
+
+    InputType InputTextTypePassword => _showCurrentPassword
+        ? InputType.Text
+        : InputType.Password;
+
+    BootstrapIcon ToggleShowNewPasswordIcon => _showNewPassword
+        ? BootstrapIcon.EyeSlash
+        : BootstrapIcon.Eye;
+
+    InputType InputTextTypeNewPassword => _showNewPassword
+        ? InputType.Text
+        : InputType.Password;
+
+    private void ShowCurrentPassword()
+        => _showCurrentPassword = !_showCurrentPassword;
+
+    private void ShowNewPassword()
+        => _showNewPassword = !_showNewPassword;
+
+    private async Task ShowModalConfirm()
+        => _modalConfirmation?.ShowAsync();
+
+    private async Task CloseModalConfirm()
+        => _modalConfirmation?.HideAsync();
+
+    private void OnInvalidClick()
+    {
+        _isSubmitted = true;
+    }
+
+    private void ResetModal()
+    {
+        _modalConfirmation?.HideAsync();
+        _isSubmitted = false;
+    }
+}

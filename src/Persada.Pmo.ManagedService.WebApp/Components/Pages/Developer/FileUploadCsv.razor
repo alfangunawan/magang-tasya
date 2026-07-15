@@ -1,0 +1,28 @@
+@page "/backdoor/bulk-import"
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<RequireAuth Policy="@RbacPolicy.ManagedServiceAccess" Redirect=true>
+
+    <InputFile OnChange="HandleSelected" accept=".csv" />
+
+</RequireAuth>
+
+
+@code
+{
+    [Parameter]
+    public EventCallback<IBrowserFile> OnFileSelected { get; set; }
+
+    private async Task HandleSelected(InputFileChangeEventArgs e)
+    {
+        IBrowserFile? file = e.File;
+
+        if (file is null)
+            return;
+
+        await OnFileSelected.InvokeAsync(file);
+    }
+}

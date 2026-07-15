@@ -1,0 +1,907 @@
+@using System.Net
+@using System.Text.Json
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.WebApp.Contracts.ObjectStorage
+@using Persada.Pmo.ManagedService.WebApp.Endpoints
+
+@inject IConfiguration Configuration
+
+@if(IsComponentReady())
+{
+    <div class="detail-card">
+
+        <div class="detail-header">
+
+            <div>
+                <div class="header-badge-row">
+
+                    <div class="detail-type">
+                        Smart Lock Token Checkout
+                    </div>
+
+                    <div class="status-badge @TokenCheckout!.Status">
+                        <i class="@GetStatusIcon(TokenCheckout.Status) me-1"></i>
+                        @TokenCheckout.GetStatusFormatted()
+                    </div>
+
+                    <div class="status-badge @(TokenCheckout!.GetStatusCheckoutEvidence())">
+                        <i class="@GetStatusIcon(TokenCheckout.GetStatusCheckoutEvidence()) me-1"></i>
+                        @(TokenCheckout.GetStatusCheckoutEvidence().ToTitleCase())
+                    </div>
+
+                </div>
+
+                <div class="detail-title-row">
+
+                    <h2 class="detail-title">
+                        @TokenCheckout.CheckoutNumber
+                    </h2>
+
+                </div>
+
+                <div class="detail-subtitle">
+                    Requested at
+                    @TokenCheckout.GetRequestedAtFormatted()
+                </div>
+
+                @if(TokenCheckout.HasBeenAcknowledged())
+                {
+                    <div class="detail-subtitle-2">
+                        <div class="chip-subtitle">
+                            @(TokenCheckout.Status == "checked_out"
+                                ? "Acknowledged At"
+                                : "Rejected At")
+                            
+                            @TokenCheckout.GetAcknowledgeAtFormatted()
+                        </div>
+
+                        @if(TokenCheckout.IsSubmittedEvidence())
+                        {
+                            <div class="chip-subtitle">
+                                Evidence Submitted At
+                                @TokenCheckout.GetCheckoutEvidenceSubmittedAtFormatted()
+                            </div>
+
+                            <div class="chip-subtitle duration">
+                                Durasi checkout @TokenCheckout.GetEvidenceSubmissionDurationFormatted()
+                            </div>
+                        }
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        <div class="detail-section">
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Site ID</span>
+                    <strong>@TokenCheckout.SiteId</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Applicant</span>
+                    <strong>@TokenCheckout.FullName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Site Name</span>
+                    <strong>@TokenCheckout.SiteName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Email</span>
+                    <strong>@TokenCheckout.Email</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Site Category</span>
+                    <strong>@TokenCheckout.SiteCategory</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Phone Number</span>
+                    <strong>@TokenCheckout.PhoneNumber</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Company</span>
+                    <strong>@TokenCheckout.CompanyName</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>NIK</span>
+                    <strong>@TokenCheckout.Nik</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="section-header">
+                Purpose Visit
+            </div>
+
+            <div class="detail-description">
+                @TokenCheckout.PurposeVisit
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <div class="section-header">
+                Supporting Documents
+            </div>
+
+            <div class="document-grid">
+
+                <img src="@GetImageUrl(TokenCheckout.KtpPhoto)"
+                    class="document-image" />
+
+                <img src="@GetImageUrl(TokenCheckout.OnSiteSelfiePhoto)"
+                    class="document-image" />
+
+            </div>
+
+        </div>
+
+        @if(CanReviewSmartLockTokenCheckout())
+        {
+            <div class="detail-action">
+
+                <div>
+
+                    <div class="action-title">
+                        Approval Action
+                    </div>
+
+                    <div class="action-subtitle">
+                        Review submitted smart token request before approval.
+                    </div>
+
+                </div>
+
+                <div class="approval-actions">
+
+                    @if(!IsClosedStatus())
+                    {
+                        <button class="action-btn danger"
+                            @onclick='() => ShowModalConfirmation("reject")'>
+
+                            <i class="bi bi-x-circle"></i>
+                            Reject
+                        </button>
+
+                        <button class="action-btn success"
+                            @onclick='() => ShowModalConfirmation("approve")'>
+
+                            <i class="bi bi-check-circle"></i>
+                            Acknowledge
+                        </button>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+        @if(CanSubmitCheckoutEvidence())
+        {
+            <EditForm EditContext="_editContext">
+                <DataAnnotationsValidator/>
+
+                <div class="evidence-form">
+                    <div class="action-title">
+                        Submit Checkout Evidence
+                    </div>
+
+                    @* EVIDENCE 1 *@
+                    <div class="identity-group">
+                        <div class="left">
+                            <div class="d-flex gap-3 align-items-end mt-3">
+
+                                <HxInputFile @ref="_evidence1File"
+                                    Enabled="true"
+                                    Label="Evidence 1 (Max 3 MB)"
+                                    UploadUrl="@ApiEndpoints.MediaPipeline.UploadStreamedSmartLockTokenCheckout"
+                                    MaxFileSize="@FileConstraint.Max3Mb"
+                                    OnFileUploaded="@(e => HandleFileUploadedAsync(e, 1))"
+                                    OnChange="@(() => StartUploadAsync(1))"
+                                    Accept="image/*"
+                                    CssClass="w-100"/>
+
+                                @if(_uploadInProgress1)
+                                {
+                                    <div style="padding-bottom:0;">
+                                        <HxSpinner Color="ThemeColor.Primary" />
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="@(_hasUploadEvidence1
+                                ? "evidence-label uploaded"
+                                : "evidence-label")">
+                                <i class="@(_hasUploadEvidence1
+                                    ? "bi bi-check-circle-fill"
+                                    : "bi bi-image-fill")"></i>
+
+                                <span>@_evidenceForm.GetEvidenceLabel(index: 0)</span>
+                            </div>
+
+                            @if(!_hasUploadEvidence1)
+                            {
+                                <HxValidationMessage For="() => _evidenceForm.Evidence1" Mode="ValidationMessageMode.Regular"/>
+                            }
+                        </div>
+
+                        <div class="right">
+                            @if (_evidenceForm.Evidence1.IsNotEmptyString())
+                            {
+                                <img src="@GetImageUrl(_evidenceForm.Evidence1)"
+                                    class="ktp-preview" />
+                            }
+                        </div>
+                    </div>
+
+                    @* EVIDENCE 2 *@
+                    <div class="identity-group">
+                        <div class="left">
+                            <div class="d-flex gap-3 align-items-end mt-3">
+
+                                <HxInputFile @ref="_evidence2File"
+                                    Enabled="true"
+                                    Label="Evidence 2 (Max 3 MB)"
+                                    UploadUrl="@ApiEndpoints.MediaPipeline.UploadStreamedSmartLockTokenCheckout"
+                                    MaxFileSize="@FileConstraint.Max3Mb"
+                                    OnFileUploaded="@(e => HandleFileUploadedAsync(e, 2))"
+                                    OnChange="@(() => StartUploadAsync(2))"
+                                    Accept="image/*"
+                                    CssClass="w-100"/>
+
+                                @if(_uploadInProgress2)
+                                {
+                                    <div style="padding-bottom:0;">
+                                        <HxSpinner Color="ThemeColor.Primary" />
+                                    </div>
+                                }
+
+                            </div>
+                            
+                            <div class="@(_hasUploadEvidence2
+                                ? "evidence-label uploaded"
+                                : "evidence-label")">
+                                <i class="@(_hasUploadEvidence2
+                                    ? "bi bi-check-circle-fill"
+                                    : "bi bi-image-fill")"></i>
+
+                                <span>@_evidenceForm.GetEvidenceLabel(index: 1)</span>
+                            </div>
+
+                            @if(!_hasUploadEvidence2)
+                            {
+                                <HxValidationMessage For="() => _evidenceForm.Evidence2" Mode="ValidationMessageMode.Regular"/>
+                            }
+                        </div>
+
+                        <div class="right">
+                            @if (_evidenceForm.Evidence2.IsNotEmptyString())
+                            {
+                                <img src="@GetImageUrl(_evidenceForm.Evidence2)"
+                                    class="ktp-preview" />
+                            }
+                        </div>
+                    </div>
+
+                    @* EVIDENCE 3 *@
+                    <div class="identity-group">
+                        <div class="left">
+                            <div class="d-flex gap-3 align-items-end mt-3">
+
+                                <HxInputFile @ref="_evidence3File"
+                                    Enabled="true"
+                                    Label="Evidence 3 (Max 3 MB)"
+                                    UploadUrl="@ApiEndpoints.MediaPipeline.UploadStreamedSmartLockTokenCheckout"
+                                    MaxFileSize="@FileConstraint.Max3Mb"
+                                    OnFileUploaded="@(e => HandleFileUploadedAsync(e, 3))"
+                                    OnChange="@(() => StartUploadAsync(3))"
+                                    Accept="image/*"
+                                    CssClass="w-100"/>
+
+                                @if(_uploadInProgress3)
+                                {
+                                    <div style="padding-bottom:0;">
+                                        <HxSpinner Color="ThemeColor.Primary" />
+                                    </div>
+                                }
+
+                            </div>
+                            
+                            <div class="@(_hasUploadEvidence3
+                                ? "evidence-label uploaded"
+                                : "evidence-label")">
+                                <i class="@(_hasUploadEvidence3
+                                    ? "bi bi-check-circle-fill"
+                                    : "bi bi-image-fill")"></i>
+
+                                <span>@_evidenceForm.GetEvidenceLabel(index: 2)</span>
+                            </div>
+
+                            @if(!_hasUploadEvidence3)
+                            {
+                                <HxValidationMessage For="() => _evidenceForm.Evidence3" Mode="ValidationMessageMode.Regular"/>
+                            }
+                        </div>
+
+                        <div class="right">
+                            @if (_evidenceForm.Evidence3.IsNotEmptyString())
+                            {
+                                <img src="@GetImageUrl(_evidenceForm.Evidence3)"
+                                    class="ktp-preview" />
+                            }
+                        </div>
+                    </div>
+
+                    @* EVIDENCE 4 *@
+                    <div class="identity-group">
+                        <div class="left">
+                            <div class="d-flex gap-3 align-items-end mt-3">
+
+                                <HxInputFile @ref="_evidence4File"
+                                    Enabled="true"
+                                    Label="Evidence 4 (Max 3 MB)"
+                                    UploadUrl="@ApiEndpoints.MediaPipeline.UploadStreamedSmartLockTokenCheckout"
+                                    MaxFileSize="@FileConstraint.Max3Mb"
+                                    OnFileUploaded="@(e => HandleFileUploadedAsync(e, 4))"
+                                    OnChange="@(() => StartUploadAsync(4))"
+                                    Accept="image/*"
+                                    CssClass="w-100"/>
+
+                                @if(_uploadInProgress4)
+                                {
+                                    <div style="padding-bottom:0;">
+                                        <HxSpinner Color="ThemeColor.Primary" />
+                                    </div>
+                                }
+
+                            </div>
+                            
+                            <div class="@(_hasUploadEvidence4
+                                ? "evidence-label uploaded"
+                                : "evidence-label")">
+                                <i class="@(_hasUploadEvidence4
+                                    ? "bi bi-check-circle-fill"
+                                    : "bi bi-image-fill")"></i>
+
+                                <span>@_evidenceForm.GetEvidenceLabel(index: 3)</span>
+                            </div>
+
+                            @if(!_hasUploadEvidence4)
+                            {
+                                <HxValidationMessage For="() => _evidenceForm.Evidence4" Mode="ValidationMessageMode.Regular"/>
+                            }
+                        </div>
+
+                        <div class="right">
+                            @if (_evidenceForm.Evidence4.IsNotEmptyString())
+                            {
+                                <img src="@GetImageUrl(_evidenceForm.Evidence4)"
+                                    class="ktp-preview" />
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <HxButton Text="Submit"
+                            Color="ThemeColor.Primary"
+                            OnValidClick="ShowSubmitEvidenceModalAsync"/>
+                    </div>
+                </div>
+
+            </EditForm>
+        }
+
+        @if (TokenCheckout.IsSubmittedEvidence())
+        {
+            <div class="detail-section">
+                <div class="section-header">
+                    Checkout Evidence
+                </div>
+
+                    <div class="evidence-gallery">
+                        @for (int index = 0; index < TokenCheckout.CheckoutEvidence.Count(); index++)
+                        {
+                            string evidence = TokenCheckout.CheckoutEvidence[index];
+
+                            <div class="evidence-card">
+                                <img src="@GetImageUrl(evidence)"
+                                    class="evidence-image"
+                                    alt="Checkout Evidence @(index + 1)" />
+
+                                <div class="evidence-content">
+                                    <div class="evidence-title">
+                                        Evidence #@(index + 1)
+                                    </div>
+
+                                    <div class="evidence-description">
+                                        <i class="bi bi-file-earmark-image"></i>
+                                        <span>@_evidenceForm.GetEvidenceLabel(index)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+            </div>
+        }
+
+    </div>
+
+    <HxModal Title="@_modalTitle"
+        @ref="_modalConfirmation"
+        Size="ModalSize.Regular"
+        Centered="true"
+        Animated="true">
+
+        <BodyTemplate>
+
+            <div class="confirmation-modal">
+
+                <div class="confirmation-icon @GetConfirmationClass()">
+                    <i class="@GetConfirmationIcon()"></i>
+                </div>
+
+                <div class="confirmation-title">
+                    @GetConfirmationHeading()
+                </div>
+
+                <div class="confirmation-description">
+                    @GetConfirmationDescription()
+                </div>
+
+            </div>
+
+        </BodyTemplate>
+
+        <FooterTemplate>
+
+            <div class="confirmation-footer">
+
+                <button class="modal-btn secondary"
+                        @onclick="CloseModalConfirmationAsync">
+                    Close
+                </button>
+
+                <button class="modal-btn @GetConfirmationClass()"
+                        @onclick="OnSubmitConfirmationAsync">
+
+                    <i class="@GetConfirmationIcon()"></i>
+
+                    @GetConfirmationButtonText()
+                </button>
+
+            </div>
+
+        </FooterTemplate>
+
+    </HxModal>
+
+    <HxModal Title="Upload Gagal"
+        @ref="_fileLimitModal"
+        Size="ModalSize.Regular"
+        Centered="true"
+        Animated="true">
+
+        <BodyTemplate>
+
+            <div class="text-center py-3">
+
+                <div class="upload-error-icon mb-3">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+
+                <h5 class="fw-bold mb-2">
+                    File Melebihi Batas Maksimum
+                </h5>
+
+                <p class="text-muted mb-0">
+                    Maksimal ukuran file yang diizinkan adalah
+                    <strong>3 MB</strong>.
+                    <br />
+                    Silakan upload file dengan ukuran lebih kecil.
+                </p>
+
+            </div>
+
+        </BodyTemplate>
+
+        <FooterTemplate>
+
+            <div class="w-100 d-flex justify-content-center">
+
+                <HxButton Text="Mengerti"
+                    Color="ThemeColor.Danger"
+                    OnClick="CloseFileLimitModalAsync" />
+
+            </div>
+
+        </FooterTemplate>
+
+    </HxModal>
+
+    <HxModal Title="Submit Closure"
+        @ref="_submitEvidenceModal"
+        Size="ModalSize.Regular"
+        Centered="true"
+        Animated="true">
+
+        <BodyTemplate>
+
+            <div class="confirmation-modal">
+
+                <div class="confirmation-icon success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="confirmation-title">
+                    Submit Closure Session?
+                </div>
+
+                <div class="confirmation-description">
+                    All uploaded evidences will be submitted and cannot be changed after submission.
+                </div>
+
+            </div>
+
+        </BodyTemplate>
+
+        <FooterTemplate>
+
+            <div class="confirmation-footer">
+
+                <button class="modal-btn secondary"
+                        @onclick="CloseSubmitEvidenceModalAsync">
+                    Close
+                </button>
+
+                <button class="modal-btn success"
+                        @onclick="OnSubmittedEvidencesAsync">
+
+                    <i class="bi bi-check-circle"></i>
+                    Submit
+
+                </button>
+
+            </div>
+
+        </FooterTemplate>
+
+    </HxModal>
+}
+
+@code
+{
+    private HxModal? _modalConfirmation;
+    private HxModal? _fileLimitModal;
+    private HxModal? _submitEvidenceModal;
+    private string? _confirmationType;
+    private string? _modalTitle;
+
+    public bool IsClosedStatus()
+        => TokenCheckout?.Status is "rejected" or "cancelled";
+
+    private bool CanReviewSmartLockTokenCheckout()
+        => _canAcknowledgeTC && TokenCheckout?.Status == "pending";
+
+    private string GetStatusIcon(string status)
+    {
+        return status.ToLowerInvariant() switch
+        {
+            "pending"   => "bi bi-clock-history",
+            "checked_out"  => "bi bi-check-circle",
+            "returned"  => "bi bi-arrow-return-left",
+            "rejected"  => "bi bi-x-circle",
+            "menunggu-evidence"   => "bi bi-clock-history",
+            "evidence-tersedia"  => "bi bi-check-circle",
+            "cancelled" => "bi bi-slash-circle",
+            _           => ""
+        };
+    }
+
+    private string GetImageUrl(string fileName)
+    {
+        string host = Configuration["S3:ManagedService:Endpoint"]!;
+        string bucket = Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+            ? Configuration["S3:ManagedService:Bucket"]!
+            : Configuration["S3:ManagedService:BucketProdDebug"]!;
+
+        return $"https://{host}/{bucket}/{fileName}";
+    }
+
+    private async Task ShowModalConfirmation(string value)
+    {
+        if(_modalConfirmation is null)
+            return;
+
+        _confirmationType = value;
+        _modalTitle = GetConfirmationTitle();
+
+        await _modalConfirmation.ShowAsync();
+    }
+
+    private string GetConfirmationTitle()
+    {
+        return _confirmationType switch
+        {
+            "approve" => "Acknowledge",
+            "reject" => "Reject",
+            "cancel" => "Cancel",
+            "reopen" => "Reopen Request",
+            _ => "Confirmation"
+        };
+    }
+
+    private string GetConfirmationHeading()
+    {
+        return _confirmationType switch
+        {
+            "approve" => "Acknowledge Checkout Request?",
+            "reject" => "Reject Checkout Request?",
+            "cancel" => "Cancel Checkout Request?",
+            "reopen" => "Reopen Checkout Request?",
+            _ => "Confirmation"
+        };
+    }
+
+    private string GetConfirmationDescription()
+    {
+        return _confirmationType switch
+        {
+            "approve" =>
+                "This action will acknowledge the checkout request and continue the process.",
+
+            "reject" =>
+                "This action will reject the checkout request and prevent further processing.",
+
+            "cancel" =>
+                "This action will cancel the checkout request and mark it as inactive.",
+
+            "reopen" =>
+                "This action will reopen the request and allow further processing again.",
+
+            _ => "Please confirm this action."
+        };
+    }
+
+    private string GetConfirmationButtonText()
+    {
+        return _confirmationType switch
+        {
+            "approve" => "Acknowledge Request",
+            "reject" => "Reject Request",
+            "cancel" => "Cancel Request",
+            "reopen" => "Reopen Request",
+            _ => "Confirm"
+        };
+    }
+
+    private string GetConfirmationIcon()
+    {
+        return _confirmationType switch
+        {
+            "approve" => "bi bi-check-circle",
+            "reject" => "bi bi-x-circle",
+            "cancel" => "bi bi-slash-circle",
+            "reopen" => "bi bi-arrow-clockwise",
+            _ => "bi bi-question-circle"
+        };
+    }
+
+    private string GetConfirmationClass()
+    {
+        return _confirmationType switch
+        {
+            "approve" => "success",
+            "reject" => "danger",
+            "cancel" => "warning",
+            "reopen" => "primary",
+            _ => "secondary"
+        };
+    }
+
+    private async Task CloseModalConfirmationAsync()
+    {
+        if (_modalConfirmation is not null)
+        {
+            await _modalConfirmation.HideAsync();
+        }
+    }
+
+    private async Task OnSubmitConfirmationAsync()
+    {
+        switch (_confirmationType)
+        {
+            case "approve":
+                await ApproveRequestAsync();
+                break;
+
+            case "reject":
+                await RejectRequestAsync();
+                break;
+
+            case "cancel":
+                await CancelledRequestAsync();
+                break;
+
+            case "reopen":
+                // TODO: reopen logic
+                break;
+        }
+
+        await CloseModalConfirmationAsync();
+    }
+
+    private async Task ShowSubmitEvidenceModalAsync()
+    {
+        if (_submitEvidenceModal is null)
+            return;
+
+        await _submitEvidenceModal.ShowAsync();
+    }
+
+    private async Task CloseSubmitEvidenceModalAsync()
+    {
+        if (_submitEvidenceModal is null)
+            return;
+
+        await _submitEvidenceModal.HideAsync();
+    }
+
+    [Inject] AntiforgeryStateProvider AntiforgeryStateProvider { get; set; } = default!;
+	private HxInputFile? _evidence1File;
+    private HxInputFile? _evidence2File;
+    private HxInputFile? _evidence3File;
+    private HxInputFile? _evidence4File;
+	private FileUploadedEventArgs _fileUploaded = default!;
+    private bool _hasUploadEvidence1 = false;
+    private bool _hasUploadEvidence2 = false;
+    private bool _hasUploadEvidence3 = false;
+    private bool _hasUploadEvidence4 = false;
+    private bool _uploadInProgress1;
+    private bool _uploadInProgress2;
+    private bool _uploadInProgress3;
+    private bool _uploadInProgress4;
+
+    private async Task ShowFileLimitModalAsync()
+    {
+        if (_fileLimitModal is null)
+            return;
+
+        await _fileLimitModal.ShowAsync();
+    }
+
+    private async Task CloseFileLimitModalAsync()
+    {
+        if (_fileLimitModal is null)
+            return;
+
+        await _fileLimitModal.HideAsync();
+    }
+
+	private async Task HandleFileUploadedAsync(
+        FileUploadedEventArgs fileUploaded,
+        int evidenceNumber)
+    {
+        long fileSize = fileUploaded.Size;
+
+        if (fileSize >= FileConstraint.Max3Mb)
+        {
+            SetUploadProgress(evidenceNumber, false);
+
+            await ShowFileLimitModalAsync();
+
+            return;
+        }
+
+        _fileUploaded = fileUploaded;
+
+        await GetObjectMetadataAsync(evidenceNumber);
+
+        SetUploadProgress(evidenceNumber, false);
+
+        switch (evidenceNumber)
+        {
+            case 1:
+                _hasUploadEvidence1 = true;
+                break;
+
+            case 2:
+                _hasUploadEvidence2 = true;
+                break;
+
+            case 3:
+                _hasUploadEvidence3 = true;
+                break;
+
+            case 4:
+                _hasUploadEvidence4 = true;
+                break;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+	private async Task StartUploadAsync(int evidenceNumber)
+    {
+        SetUploadProgress(evidenceNumber, true);
+
+        var antiforgeryToken =
+            AntiforgeryStateProvider.GetAntiforgeryToken();
+
+        HxInputFile? inputFile = evidenceNumber switch
+        {
+            1 => _evidence1File,
+            2 => _evidence2File,
+            3 => _evidence3File,
+            4 => _evidence4File,
+            _ => null
+        };
+
+        if (inputFile is null)
+            return;
+
+        await inputFile.StartUploadAsync(
+            accessToken: string.Empty,
+            antiforgeryHeaderName: "X-Custom-CSRF-Token",
+            antiforgeryToken: antiforgeryToken?.Value);
+    }
+
+    private async Task GetObjectMetadataAsync(int evidenceNumber)
+    {
+        if (_fileUploaded.ResponseStatus == HttpStatusCode.OK)
+        {
+            try
+            {
+                ObjectMetadataResponse? response =
+                    JsonSerializer.Deserialize<ObjectMetadataResponse>(
+                        _fileUploaded.ResponseText,
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        });
+
+                _evidenceForm.SetObjectMetadata(evidenceNumber, response);
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+        }
+    }
+
+    private void SetUploadProgress(int evidenceNumber, bool value)
+    {
+        switch (evidenceNumber)
+        {
+            case 1:
+                _uploadInProgress1 = value;
+                break;
+
+            case 2:
+                _uploadInProgress2 = value;
+                break;
+
+            case 3:
+                _uploadInProgress3 = value;
+                break;
+
+            case 4:
+                _uploadInProgress4 = value;
+                break;
+        }
+    }
+}

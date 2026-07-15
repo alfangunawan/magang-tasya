@@ -1,0 +1,221 @@
+@rendermode InteractiveServer
+
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Common
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.Core.Services
+
+<HxGrid
+    TItem="TaskDetailDto"
+    @ref="_grid"
+    DataProvider="GetGridData"
+    SelectedDataItem="@_selectedTaskDetail"
+    SelectedDataItemChanged="@OnSelectedTaskDetail"
+    PageSize="5"
+    Responsive="true">
+	<Columns>
+		<HxGridColumn HeaderText="Site Id" ItemTextSelector="task => task.SiteId" />
+		<HxGridColumn HeaderText="Site Type" ItemTextSelector="task => task.SiteType" />
+		<HxGridColumn HeaderText="Site Name" ItemTextSelector="task => task.SiteName" />
+		<HxGridColumn HeaderText="Task Type" ItemTextSelector="task => task.TaskType" />
+		<HxGridColumn HeaderText="Priority" ItemTextSelector="task => task.Priority" />
+		<HxGridColumn HeaderText="Status" ItemTextSelector="task => task.Status" />
+		<HxGridColumn HeaderText="Due Date" ItemTextSelector="task => task.DueDate.ToString()" />
+		<HxGridColumn HeaderText="Created At" ItemTextSelector="task => task.GetCreatedAt()" />
+		<HxGridColumn HeaderText="FM" ItemTextSelector="task => task.GetAssignedToString(_siteMembers)" />
+		<HxGridColumn HeaderText="SPV" ItemTextSelector="task => task.GetDelegatedSpvToString(_siteMembers)" />
+	</Columns>
+</HxGrid>
+
+@if(_selectedTaskDetail is not null)
+{
+    <div class="p-2">
+        <div>Task Id: @_selectedTaskDetail.Id</div>
+        <div>Task Type: @_selectedTaskDetail.TaskType</div>
+        <div>Site Id: @_selectedTaskDetail.SiteId</div>
+        <div>Site Name: @_selectedTaskDetail.SiteName</div>
+        <div>Site Type: @_selectedTaskDetail.SiteType</div>
+
+        <div class="p-4">
+            <HxFormValue Label="SPV" Value="@_selectedSpv?.FullName" />
+            <HxSearchBox DataProvider="SpvsProviderResults"
+                Label="Supervisor"
+                TItem="SiteMemberDto"
+                ItemTitleSelector="spv => spv.FullName"
+                ItemSubtitleSelector="spv => spv.Role"
+                Placeholder="Search"
+                OnItemSelected="OnSpvSelectedAsync">
+                <DefaultContentTemplate>
+                    <div class="p-2 text-muted">Search...</div>
+                </DefaultContentTemplate>
+                <NotFoundTemplate>
+                    <div class="small py-2 px-3 text-muted">No found...</div>
+                </NotFoundTemplate>
+            </HxSearchBox>
+            <HxButton
+                Text="Add SPV Delegation"
+                Color="ThemeColor.Primary"
+                OnClick="@AddDelegatedSpvAsync" />
+        </div>
+    </div>
+}
+
+@code
+{
+    [Inject] ILogger<EditPmAssignTo> Logger { get; init; } = default!;
+    [Inject] IConfiguration Configuration { get; init; } = default!;
+    [Inject] TaskHandler TaskHandler { get; init; } = default!;
+    [Inject] SiteHandler SiteHandler { get; set; } = default!;
+    [Inject] PreventiveMaintenanceHandler PreventiveMaintenanceHandler { get; init; } = default!;
+
+    private HxGrid<TaskDetailDto>? _grid;
+    private TaskDetailDto? _selectedTaskDetail = default!;
+    private IReadOnlyList<PmSectionDto> _PmSections = [];
+
+    private Dictionary<Guid, string> _siteMembers = [];
+
+    private IReadOnlyList<SiteMemberDto> _spvs = [];
+    private SiteMemberDto? _selectedSpv;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetSiteMembersAsync();
+        await GetSpvsOptionsAsync();
+    }
+
+    private async Task GetSpvsOptionsAsync()
+    {
+        SiteMemberFilter filter = new SiteMemberFilter(new string[]
+        {
+            "admin",
+            "supervisor"
+        });
+
+        Either<IError, IReadOnlyList<SiteMemberDto>> result = await SiteHandler.GetSiteMembersAsync(filter);
+
+        result.Match(
+            onSuccess: spvs => { _spvs = spvs; },
+            onError: _ => {});
+    }
+
+    private async Task GetSiteMembersAsync()
+    {
+        Either<IError, IReadOnlyList<SiteMemberDto>> result = await SiteHandler
+                .GetSiteMembersAsync(new SiteMemberFilter([]));
+
+        result.Match(
+            onSuccess: members =>
+            {
+                foreach(SiteMemberDto member in members)
+                {
+                    if (member.Id is null)
+                        continue;
+
+                    _siteMembers[member.Id!.Value] = member.FullName;
+                }
+            },
+            onError: _ => {});
+    }
+
+    private async Task OnSelectedTaskDetail(TaskDetailDto taskDetail)
+    {
+        _selectedTaskDetail = taskDetail;
+
+        if (_selectedTaskDetail is null)
+            return;
+
+        Either<IError, IReadOnlyList<PmSectionDto>> result = await PreventiveMaintenanceHandler
+            .GetPreventiveMaintenanceByTaskIdAsync(_selectedTaskDetail.Id);
+
+        result.Match(
+            onSuccess: pmSections =>
+            {
+                _PmSections = pmSections;
+            },
+            onError: _ =>
+            {
+
+            });
+    }
+
+    private async Task<GridDataProviderResult<TaskDetailDto>> GetGridData(
+        GridDataProviderRequest<TaskDetailDto> request)
+    {
+        Either<IError, IReadOnlyList<TaskDetailDto>> result =
+            await TaskHandler.GetTaskDetailsAsync();
+
+        return result.Match(
+            onSuccess: tasks =>
+            {
+                List<TaskDetailDto>? taskDetail = tasks
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? request.Count ?? int.MaxValue)
+                    .ToList();
+
+                return new GridDataProviderResult<TaskDetailDto>
+                {
+                    Data = taskDetail,
+                    TotalCount = tasks.Count
+                };
+            },
+            onError: _ => new GridDataProviderResult<TaskDetailDto>
+            {
+                Data = [],
+                TotalCount = 0
+            });
+    }
+
+    private Task<SearchBoxDataProviderResult<SiteMemberDto>> SpvsProviderResults(
+        SearchBoxDataProviderRequest request)
+    {
+        List<SiteMemberDto> filtered = _spvs
+            .Where(spv =>
+                spv.FullName.Contains(request.UserInput,
+                StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return Task.FromResult(
+            new SearchBoxDataProviderResult<SiteMemberDto>
+            {
+                Data = filtered
+            });
+    }
+
+	private async Task OnSpvSelectedAsync(SiteMemberDto spv)
+    {
+        if (spv.Id is null)
+            return;
+
+        _selectedSpv = spv;
+    }
+
+    private async Task AddDelegatedSpvAsync()
+    {
+        if (_selectedTaskDetail is null)
+            return;
+
+        if (_selectedSpv?.Id is null)
+            return;
+
+        Either<IError, Success> result = await TaskHandler.AppendDelegatedSpvToAsync(
+            taskId: _selectedTaskDetail.Id,
+            spvId: _selectedSpv.Id.Value);
+
+        result.Match(
+            onSuccess: async _ =>
+            {
+                _selectedTaskDetail = null;
+                _selectedSpv = null;
+
+                if (_grid is not null)
+                    await _grid.RefreshDataAsync();
+            },
+            onError: _ =>
+            {
+
+            });
+    }
+}

@@ -1,0 +1,301 @@
+@page "/audit/isp-acquisition/inspect/{DeviceAuditId:guid}"
+
+@using System.Text.Json
+@using AliasTopan.EitherPattern
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Errors
+@using Persada.Pmo.ManagedService.Core.Services
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.AuditIspAcquisition.Components
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Device Audit</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.IspAcquisitionAccess" Redirect=true>
+
+    @if (IsComponentReady())
+    {
+        <div class="inspect-container">
+
+            <div class="inspect-header">
+                <div class="header-left">
+                    <button class="back-btn" @onclick="GoBackAsync">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+
+                    <div>
+                        <div class="title">@_deviceAudit!.DeviceName</div>
+                        <div class="subtitle">
+                            @_deviceAudit.DeviceCategory • @_deviceAudit.AuditArea
+                        </div>
+                    </div>
+                </div>
+
+                <button class="copy-coordinates-btn" @onclick="CopyCoordinateAsync">
+                    <i class="bi bi-clipboard"></i>
+                    @_copyLabel
+                </button>
+            </div>
+
+            <div class="inspect-card full map-container">
+                <iframe
+                    src="@GetEmbedMapUrl()"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            <div class="inspect-grid">
+
+                <div class="inspect-card">
+                    <div class="card-title">General</div>
+
+                    <div class="kv">
+                        <span>ISP</span>
+                        <strong>@_deviceAudit.IspName</strong>
+                    </div>
+
+                    <div class="kv">
+                        <span>Area</span>
+                        <strong>@_deviceAudit.AuditArea</strong>
+                    </div>
+
+                    <div class="kv">
+                        <span>Category</span>
+                        <strong>@_deviceAudit.DeviceCategory</strong>
+                    </div>
+
+                    <div class="kv">
+                        <span>Coordinates</span>
+                        <strong>@_deviceAudit.GetCoordinates()</strong>
+                    </div>
+                </div>
+
+                <div class="inspect-card">
+                    <div class="card-title">Audit Info</div>
+
+                    <div class="kv">
+                        <span>Task Id</span>
+
+                        <div class="kv-right">
+                            @if(_copyLabelStatus)
+                            {
+                                <div class="copy-status">
+                                    Copied!
+                                </div>
+                            }
+
+                            <button class="copy-btn" @onclick="CopyTaskIdAsync" title="Copy">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+
+                            <strong>@_deviceAudit.TaskId</strong>
+                        </div>
+                    </div>
+
+                    <div class="kv">
+                        <span>Created By</span>
+                        <strong>@_deviceAudit.CreatedByName</strong>
+                    </div>
+
+                    <div class="kv">
+                        <span>Role</span>
+                        <strong>@_deviceAudit.CreatedByRole</strong>
+                    </div>
+
+                    <div class="kv">
+                        <span>Created At</span>
+                        <strong>@_deviceAudit.GetCreatedAt()</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            @if (_deviceAudit.IsOdp)
+            {
+                <div class="inspect-card full">
+                    <div class="card-title">ODP Info</div>
+
+                    <div class="kv">
+                        <span>Home Pass</span>
+                        <strong>@_deviceAudit.GetOdpHomePass()</strong>
+                    </div>
+
+                    <div class="kv">
+                        <span>Home Connect</span>
+                        <strong>@_deviceAudit.GetOdpHomeConnect()</strong>
+                    </div>
+                </div>
+            }
+
+            <div class="inspect-card full">
+                <div class="card-title d-flex justify-content-between align-items-center">
+                    <div>
+                        Audit Details
+                    </div>
+                    @if(_userRole == "developer")
+                    {
+                        <button class="btn-toggle-view" @onclick="ToggleButtonView">
+                            @(GetViewModeButtonText())
+                        </button>
+                    }
+                </div>
+
+                @if(_isJsonView)
+                {
+                    <pre class="json-viewer">
+                        @_prettyJson
+                    </pre>
+                }
+                else
+                {
+                    <_InspectDetailDevice
+                        DeviceAudit="_deviceAudit.GetAuditDetails()"
+                        DeviceCategory="@_deviceAudit.DeviceCategory"/>
+                }
+            </div>
+
+            @if (_deviceAudit.DeviceDependencies?.Any() == true)
+            {
+                <div class="inspect-card full">
+                    <div class="card-title">Dependencies</div>
+
+                    <div class="dependency-list">
+                        @foreach (var dep in _deviceAudit.DeviceDependencies)
+                        {
+                            <a class="dependency-item" href="@GetInspectUrl(dep.Dependency.Id)">
+                                <div>
+                                    <strong>@dep.Dependency.DeviceName</strong>
+                                    <div class="muted">@dep.Dependency.DeviceCategory</div>
+                                </div>
+
+                                <i class="bi bi-arrow-right-circle"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        if(_isLoading)
+        {
+            <div class="state-container">
+                <div class="loader"></div>
+                <div class="state-text">Loading audit detail...</div>
+            </div>
+        }
+        else
+        {
+            <div class="state-container">
+                <div class="empty-icon">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+
+                <div class="state-title">Device not found</div>
+                <div class="state-text">
+                    The device audit you're looking for doesn't exist or has been removed.
+                </div>
+
+                <button class="back-home-btn" @onclick="GoBackAsync">
+                    Go Back
+                </button>
+            </div>
+        }
+    }
+
+</RequireAuth>
+
+@code
+{
+    [Inject] IJSRuntime JS { get; init; } = default!;
+    [Inject] IspAcquisitionHandler IspAcquisitionHandler { get; init; } = default!;
+    [Inject] WhoIAm WhoIAm { get; init; } = default!;
+
+    [Parameter] public Guid DeviceAuditId { get; set; }
+
+    private DeviceAuditDetailDto? _deviceAudit;
+    private string _prettyJson = "";
+
+    private string? _userRole;
+    private bool _isJsonView = false;
+
+    private string _copyLabel = "Copy Coordinates";
+    private bool _copyLabelStatus = false;
+    private bool _isLoading = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _userRole = await WhoIAm.GetMyRoleAsync();
+
+        Either<IError, DeviceAuditDetailDto?> result = await IspAcquisitionHandler
+            .GetDeviceAuditByIdAsync(DeviceAuditId);
+
+        result.Match(
+            onSuccess: deviceAudit =>
+            {
+                _deviceAudit = deviceAudit;
+
+                if (_deviceAudit is not null)
+                {
+                    _prettyJson = JsonSerializer.Serialize(
+                        _deviceAudit.AuditDetails,
+                        new JsonSerializerOptions { WriteIndented = true }
+                    );
+                }
+            },
+            onError: _ => { });
+
+        _isLoading = false;
+    }
+
+    private bool IsComponentReady()
+        => _deviceAudit is not null && !_isLoading;
+
+    private async Task GoBackAsync()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    private string GetViewModeButtonText()
+        => _isJsonView ? "View as Default" : "View as JSON";
+
+    private void ToggleButtonView()
+        => _isJsonView = !_isJsonView;
+
+    private string GetInspectUrl(Guid dependencyId)
+        => $"/audit/isp-acquisition/inspect/{dependencyId}";
+
+    private string GetEmbedMapUrl()
+    {
+        string? coordinate = _deviceAudit?.GetCoordinates();
+        return $"https://www.google.com/maps?q={coordinate}&output=embed";
+    }
+
+    private async Task CopyCoordinateAsync()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _deviceAudit?.GetCoordinates());
+
+        _copyLabel = "Copied!";
+        StateHasChanged();
+
+        await Task.Delay(1500);
+
+        _copyLabel = "Copy Coordinates";
+        StateHasChanged();
+    }
+
+    private async Task CopyTaskIdAsync()
+    {
+        _copyLabelStatus = true;
+        StateHasChanged();
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _deviceAudit?.TaskId.ToString());
+
+        await Task.Delay(1500);
+        _copyLabelStatus = false;
+        StateHasChanged();
+    }
+}

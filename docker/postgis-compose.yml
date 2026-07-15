@@ -1,0 +1,36 @@
+name: pmo-ms-dev
+
+services:
+  pmo-ms-psql:
+    image: postgis/postgis:18-3.6
+    container_name: pmo-ms-psql
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin123
+      - POSTGRES_DB=pmo-ms-db-dev
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks:
+      - pmo-ms-network
+
+  pgweb:
+    image: sosedoff/pgweb:latest
+    container_name: pmo-ms-pgweb
+    environment:
+      - PGWEB_DATABASE_URL=postgres://admin:admin123@pmo-ms-psql:5432/pmo-ms-db-dev?sslmode=disable
+    ports:
+      - "8084:8081"
+    networks:
+      - pmo-ms-network
+    depends_on:
+      - pmo-ms-psql
+    restart: unless-stopped
+
+networks:
+  pmo-ms-network:
+    driver: bridge
+
+volumes:
+  pgdata:

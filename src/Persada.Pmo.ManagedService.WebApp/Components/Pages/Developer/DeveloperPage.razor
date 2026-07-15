@@ -1,0 +1,27 @@
+@page "/developer"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>Developer</PageTitle>
+
+<AuthorizeView Policy="@RbacPolicy.RoleDeveloper">
+    <Authorized>
+
+
+    </Authorized>
+        <NotAuthorized>
+            <RedirectToLogout />
+        </NotAuthorized>
+</AuthorizeView>
+
+@code
+{
+    [Inject] ILogger<DeveloperPage> Logger { get; init; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+    }
+}

@@ -1,0 +1,88 @@
+@rendermode InteractiveServer
+
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Handlers
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.KeyCheckout.Components
+@using Persada.Pmo.ManagedService.WebApp.Models.Forms
+
+<div class="lookup-card">
+
+    <div class="lookup-header">
+        <div>
+            <h3>Cari Detail Checkout</h3>
+            <p>Cari berdasarkan email dan nomor checkout</p>
+        </div>
+    </div>
+
+    <EditForm EditContext="_editContext">
+        <DataAnnotationsValidator/>
+
+        <div class="lookup-form">
+
+            <div class="input-card">
+                <HxInputText
+                    Label="Alamat Email"
+                    CssClass="input-text-custom"
+                    ValidationMessageMode="ValidationMessageMode.Regular"
+                    @bind-Value="_keyCheckoutViewForm.Email"
+                    Placeholder="Masukkan alamat email" />
+            </div>
+
+            <div class="input-card">
+                <HxInputText
+                    Label="Nomor Checkout"
+                    CssClass="input-text-custom"
+                    ValidationMessageMode="ValidationMessageMode.Regular"
+                    @bind-Value="_keyCheckoutViewForm.CheckoutNumber"
+                    Placeholder="Masukkan nomor checkout" />
+            </div>
+
+            <div class="button-wrapper">
+                <HxButton
+                    Text="Lihat Detail"
+                    Icon="BootstrapIcon.Search"
+                    Color="ThemeColor.Primary"
+                    CssClass="lookup-button"
+                    OnInvalidClick="OnInvalidClick"
+                    OnValidClick="GetSiteKeyCheckoutDetailAsync" />
+            </div>
+
+        </div>
+    </EditForm>
+
+</div>
+
+@if (_checkoutOrder is not null)
+{
+    <KeyCheckoutDetailViewer CheckoutOrder="_checkoutOrder" />
+}
+else if (_hasSearched && _checkoutOrder is null)
+{
+    <div class="empty-state">
+
+        <div class="empty-icon">
+            <i class="bi bi-search"></i>
+        </div>
+
+        <h3>Permintaan Tidak Ditemukan</h3>
+
+        <p>
+            Kami tidak dapat menemukan permintaan key checkout
+            yang sesuai dengan email dan nomor checkout yang diberikan.
+        </p>
+
+        <div class="empty-hint">
+            <i class="bi bi-info-circle"></i>
+            Pastikan informasi yang dimasukkan sudah benar.
+        </div>
+
+    </div>
+}
+
+@code{
+    private void OnInvalidClick()
+    {
+        _hasSearched = true;
+    }
+}

@@ -1,0 +1,44 @@
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.PreventiveMaintenance.Components
+@rendermode InteractiveServer
+
+@inject IConfiguration Configuration
+
+<h4 class="mb-0 mt-4">Review Task</h4>
+<div style="color: #bbbbbb; margin-bottom: 12px; font-size: 11pt;">Review PM task</div>
+
+<HxTabPanel InitialActiveTabId="waiting-review" NavVariant="NavVariant.Pills">
+	<HxTab Id="waiting-review">
+		<TitleTemplate>
+			<div>
+				<div class="nav-group">
+					<i class="bi bi-clipboard-check"></i>
+					<span class="nav-title-menu">Waiting Review</span>
+				</div>
+				<div class="nav-desc">
+					See waiting review PM task
+				</div>
+			</div>
+		</TitleTemplate>
+		<Content>
+			<WaitingReview/>
+		</Content>
+	</HxTab>
+
+	<HxTab Id="history-review">
+		<TitleTemplate>
+			<div>
+				<div class="nav-group">
+					<i class="bi bi-clock-history"></i>
+					<span class="nav-title-menu">Review History</span>
+				</div>
+				<div class="nav-desc">
+					See review history PM task
+				</div>
+			</div>
+		</TitleTemplate>
+		<Content>
+			<CompletedReview/>
+		</Content>
+	</HxTab>
+
+</HxTabPanel>

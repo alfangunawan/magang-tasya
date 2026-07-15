@@ -1,0 +1,168 @@
+@inherits DeviceAuditViewBase
+
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+
+@if (Odc is not null)
+{
+    <div class="device-audit-grid">
+
+        <div class="audit-section">
+            <div class="section-title">
+                <i class="bi bi-cpu"></i> Device Info
+            </div>
+
+            <div class="info-grid">
+                <div>
+                    <span>Brand</span>
+                    @Odc.BrandMerk
+                </div>
+
+                <div>
+                    <span>Model</span>
+                    @Odc.Model
+                </div>
+
+                <div>
+                    <span>Serial Number</span>
+                    @Odc.SerialNumber
+                </div>
+            </div>
+        </div>
+
+        <div class="audit-section">
+            <div class="section-title">
+                <i class="bi bi-diagram-3"></i> Port Info
+            </div>
+
+            <div class="info-grid">
+                <div>
+                    <span>Splitter Ratio</span>
+                    @Odc.AdditionalInfo.SplitterRatio
+                </div>
+                <div>
+                    <span>Port Used</span>
+                    @Odc.AdditionalInfo.PortUsed
+                </div>
+            </div>
+        </div>
+
+        <div class="audit-section">
+            <div class="section-title">
+                <i class="bi bi-upc-scan"></i> Tag Info
+            </div>
+
+            <div class="info-grid">
+                <div>
+                    <span>RFID Number</span>
+                    @Odc.AdditionalInfo.RfidNumber
+                </div>
+
+                <div>
+                    <span>RFID Tag</span>
+                    @if(!string.IsNullOrWhiteSpace(Odc.AdditionalInfo.RfidNumber))
+                    {
+                        <a href="@GetPhotoUrl(Odc.AdditionalInfo.PhotoRfidTag)" target="_blank" class="photo-link" rel="noopener noreferrer">
+                            View RFID Tag
+                        </a>
+                    }else{
+                        <span style="font-size: 10pt; color: #898989;">
+                            No RFID Tagged
+                        </span>
+                    }
+                </div>
+
+                <div>
+                    <span>Label Tag</span>
+                    @if(!string.IsNullOrWhiteSpace(Odc.AdditionalInfo.PhotoLabel))
+                    {
+                        <a href="@GetPhotoUrl(Odc.AdditionalInfo.PhotoLabel)" target="_blank" class="photo-link" rel="noopener noreferrer">
+                            View RFID Label
+                        </a>
+                    }else{
+                        <span style="font-size: 10pt; color: #898989;">
+                            No RFID Label
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="audit-section">
+            <div class="section-title">
+                <i class="bi bi-images"></i> ODC Photos
+            </div>
+
+            @{
+                var images = Odc.DevicePhotos
+                    .Select(GetPhotoUrl)
+                    .ToList();
+            }
+
+            <div class="photo-list">
+                @for (int i = 0; i < images.Count; i++)
+                {
+                    var url = images[i];
+                    var index = i;
+
+                    <div class="image-container"
+                        @onclick="() => OpenImage(images, index)">
+                        <img src="@url" class="image-preview" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="audit-section full">
+            <div class="section-title">
+                <i class="bi bi-chat-left-text"></i> Remark
+            </div>
+
+            <div class="remark">
+                @if (!string.IsNullOrWhiteSpace(Odc.AdditionalNotes))
+                {
+                    @Odc.AdditionalNotes
+                }
+                else
+                {
+                    <div class="empty-remark">
+                        <i class="bi bi-chat-left-dots"></i>
+                        <span>No remark available</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+
+    <ImagesArrayPreview
+        Images="@_previewImages"
+        StartIndex="_currentIndex"
+        Visible="_showImagePreview"
+        OnClose="CloseImage" />
+}
+
+@code
+{
+    [Parameter]
+    public AuditDetailDto? Odc { get; set; } = default!;
+
+    private bool _showImagePreview;
+
+    private List<string>? _previewImages;
+    private int _currentIndex;
+
+    private void OpenImage(List<string> urls, int index)
+    {
+        _previewImages = urls;
+        _currentIndex = index;
+        _showImagePreview = true;
+    }
+
+    private void CloseImage()
+    {
+        _showImagePreview = false;
+        _previewImages = null;
+        _currentIndex = 0;
+    }
+}

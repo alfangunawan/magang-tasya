@@ -1,0 +1,555 @@
+@page "/user-management/accounts"
+@rendermode InteractiveServer
+
+@using System.Globalization;
+@using Persada.Pmo.ManagedService.Core.Extensions
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<PageTitle>View User Account</PageTitle>
+
+<RequireAuth Policy="@RbacPolicy.UserManagementAccess" Redirect=true>
+    <div class="page-header">
+        <h1 class="page-title">View User Account</h1>
+        <p class="page-subtitle">Manage User Account</p>
+    </div>
+
+    <HxAccordion CssClass="mb-3 accordion-filter">
+        <HxAccordionItem>
+            <HeaderTemplate>
+                <div class="filter-header-content">
+                    <div class="title">Filter User Account</div>
+                    <div class="subtitle">
+                        @_filterForm.GetActiveFilterLabel()
+                    </div>
+                    @if (_filterForm.HasFilter())
+                    {
+                        <div class="filter-chips">
+                            @foreach (var filter in _filterForm.GetActiveFilters())
+                            {
+                                <div class="chip">
+                                    <span>@filter.Label</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </HeaderTemplate>
+            <BodyTemplate>
+                <div class="filter-wrapper">
+
+                    <div class="filter-row">
+                        <div class="filter-col">
+                            <HxInputText Label="Full Name"
+                                Value="@_filterForm.Name"
+                                ValueExpression="() => _filterForm.Name"
+                                ValueChanged="OnFilterNameChangedAsync"/>
+                        </div>
+
+                        <div class="filter-col">
+                            <HxInputText Label="Email"
+                                Value="@_filterForm.Email"
+                                ValueExpression="() => _filterForm.Email"
+                                ValueChanged="OnFilterEmailChangedAsync"/>
+                        </div>
+
+                        <div class="filter-col">
+                            <div class="filter-col">
+                            <HxMultiSelect Label="Role"
+                                TItem="string"
+                                TValue="string"
+                                Data="@_roles"
+                                Value="_filterForm.Roles"
+                                ValueChanged="OnRolesChangedAsync"
+                                ValueExpression="() => _filterForm.Roles"
+                                TextSelector="@(p => p)"
+                                ValueSelector="@(p => p)"
+                                NullDataText="Loading roles..."
+                                EmptyText="-select roles-" />
+                        </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-end">
+                        <div class="filter-row align-center">
+                            @if(_userIsDeveloper || _filterForm.AccessGroupsAny.Count() > 1)
+                            {
+                                <div class="filter-col auto">
+                                    <HxMultiSelect Label="Access Group"
+                                        TItem="string"
+                                        TValue="string"
+                                        Data="@_filterForm.AccessGroupOptions"
+                                        Value="_filterForm.AccessGroupsAll"
+                                        ValueChanged="OnAccessGroupChangedAsync"
+                                        ValueExpression="() => _filterForm.AccessGroupsAll"
+                                        TextSelector="@(p => p)"
+                                        ValueSelector="@(p => p)"
+                                        NullDataText="Loading access group..."
+                                        EmptyText="-select access group-" />
+                                </div>
+                            }
+
+                            <div class="filter-col auto">
+                                <HxSelect Label="Status"
+                                    TItem="(string Label, bool Value)"
+                                    TValue="bool?"
+                                    Data="_filterForm.StatusOptions"
+                                    Value="_filterForm.Status"
+                                    ValueChanged="OnStatusChangedAsync"
+                                    ValueExpression="() => _filterForm.Status"
+                                    TextSelector="@(x => x.Label)"
+                                    ValueSelector="@(x => x.Value)"
+                                    NullDataText="Loading status..."
+                                    NullText="-select status-" />
+                            </div>
+                        </div>
+
+                        <HxButton Text="Reset Filter"
+                            Color="ThemeColor.Danger"
+                            OnClick="ResetFilterAsync"/>
+                    </div>
+
+                </div>
+            </BodyTemplate>
+        </HxAccordionItem>
+    </HxAccordion>
+
+    <HxGrid TItem="UserAccount"
+        @ref="_grid"
+        DataProvider="GetGridData"
+        SelectedDataItem="@_selectedUserAccount"
+        SelectedDataItemChanged="@OnSelectedAccount"
+        PageSize="_pageSize"
+        Responsive="true">
+        <Columns>
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Full Name">
+                <ItemTemplate Context="account">
+                    <div>
+                        <div>@account.FullName</div>
+                        <div style="font-size:12px; color:#9b9b9b; font-weight:400;">
+                            @(account.LastLoggedAt is null
+                                ? "Never logged in"
+                                : $"Last login: {account.LastLoggedAt.Value.ToJakartaTimeFormatted()}")
+                        </div>
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Email"
+                ItemTextSelector="@(account => account.Email)"/>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Access Groups">
+
+                <ItemTemplate Context="account">
+                    <div class="access-group-list">
+                        @foreach (string accessGroup in account.AccessGroups)
+                        {
+                            <div class="access-group-chip">
+                                <span>@FormatAccessGroup(accessGroup)</span>
+                            </div>
+                        }
+                    </div>
+                </ItemTemplate>
+
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Role"
+                ItemTextSelector="@(account => account.Role)"/>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Status">
+                <ItemTemplate Context="account">
+                    <div class="user-status-badge @(account.IsActive ? "active" : "inactive")">
+                        @(account.IsActive ? "Active" : "Inactive")
+                    </div>
+                </ItemTemplate>
+            </HxGridColumn>
+
+            <HxGridColumn
+                HeaderCssClass="header-cell"
+                ItemCssClass="item-cell"
+                HeaderText="Created At"
+                ItemTextSelector="@(account => account.CreatedAt.ToJakartaTimeFormatted())" />
+        </Columns>
+
+        <PaginationTemplate Context="pagination">
+            @{
+                int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+                int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+                int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+            }
+            <div class="row">
+                <div class="col d-flex gap-2 align-items-center">
+                    Rows per page:
+                    <HxSelect @bind-Value="@_pageSize"
+                        Data="_pageSizes"
+                        Nullable="false"
+                        AutoSort="false"
+                        InputSize="InputSize.Small" />
+                </div>
+                <div class="col d-flex justify-content-center align-items-center">
+                    Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+                </div>
+                <div class="col d-flex align-items-center justify-content-end">
+                    <HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+                    <HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+                </div>
+            </div>
+        </PaginationTemplate>
+    </HxGrid>
+
+    <br>
+
+    @if(_selectedUserAccount is not null)
+    {
+        <div class="detail-task">
+            <div class="detail-header">
+                <div class="group-item">
+                    <div class="item">User Role</div>
+                    <div class="value">@_selectedUserAccount.Role</div>
+                </div>
+
+                <div>
+                    <div class="status-task">
+                        Status :
+                        <div class="user-status-badge @(_selectedUserAccount.IsActive ? "active" : "inactive")">
+                            @(_selectedUserAccount.IsActive ? "Active" : "Inactive")
+                        </div>
+                    </div>
+
+                    <div class="pm-section-task">
+                        @(_selectedUserAccount.LastLoggedAt is null
+                            ? "Never logged in"
+                            : $"Last login: {_selectedUserAccount.LastLoggedAt.Value.ToJakartaTimeFormatted()}")
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-grid">
+                <div class="left-detail">
+                    <div class="group-item">
+                        <div class="item">User ID</div>
+                        <div class="value">@_selectedUserAccount.Id</div>
+                    </div>
+                    <div class="group-item">
+                        <div class="item">Full Name</div>
+                        <div class="value">@_selectedUserAccount.FullName</div>
+                    </div>
+                    <div class="group-item">
+                        <div class="item">Phone Number</div>
+                        <div class="value">
+                            @(_selectedUserAccount.PhoneNumber.IsNotEmptyString()
+                                ? _selectedUserAccount.PhoneNumber
+                                : "-" )
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-detail">
+                    <div class="group-item">
+                        <div class="item">Email</div>
+                        <div class="value">@_selectedUserAccount.Email</div>
+                    </div>
+                    <div class="group-item">
+                        <div class="item">Created At</div>
+                        <div class="value">@_selectedUserAccount.CreatedAt.ToJakartaTimeFormatted()</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="group-item">
+                <div class="item">Access Groups</div>
+
+                <div class="access-group-list">
+                    @if(_selectedUserAccount.AccessGroups.Any()) 
+                    {
+                        @foreach (string accessGroup in _selectedUserAccount.AccessGroups)
+                        {
+                            <div class="access-group-chip">
+                                <span>@FormatAccessGroup(accessGroup)</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div>-</div>
+                    }
+                </div>
+            </div>
+
+            <div class="group-item">
+                <div class="item">Permissions</div>
+
+                <div class="permission-list">
+                    @if(_selectedUserAccount.Permissions.Any())
+                    {
+                        @foreach (string permision in _selectedUserAccount.Permissions)
+                        {
+                            <div class="permission-chip">
+                                <span>@FormatPermission(permision)</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div>-</div>
+                    }
+                </div>
+            </div>
+
+            <RequireAuth Policy="@RbacPolicy.CanEditUser" Redirect=false>
+                <div class="detail-footer mt-3 d-flex gap-2">
+                    <HxButton Text="Edit Data"
+                        Enabled="@EnableEditUser()"
+                        Color="ThemeColor.Warning"
+                        Icon="BootstrapIcon.PencilSquare"
+                        OnClick="EditDataForm"/>
+
+                    @if(EnabledRecoveryPassword())
+                    {
+                        <HxButton Text="Recovery Password"
+                            Color="ThemeColor.Secondary"
+                            Icon="BootstrapIcon.ArrowRepeat"
+                            OnClick="ShowModalRecoveryPassword"/>
+                    }
+                </div>
+            </RequireAuth>
+        </div>
+
+        <br>
+    }
+
+</RequireAuth>
+
+<EditForm EditContext="_editContext">
+    <DataAnnotationsValidator/>
+
+    <HxModal Size="ModalSize.Regular"
+        Title="Edit Data User"
+        @ref="_editUserModal"
+        Animated="true"
+        Centered="true">
+        <BodyTemplate>
+            <div class="form-section">
+                <HxFormValue
+                    Label="Email"
+                    Value="@_editUserAccountForm.Email"/>
+
+                <HxSelect TItem="string"
+                    TValue="string"
+                    Label="Role"
+                    Data="_editUserAccountForm.RoleOptions"
+                    @bind-Value="_editUserAccountForm.Role"
+                    TextSelector="@(role => role)"
+                    ValueSelector="@(role => role)"
+                    Nullable="true"
+                    NullText="Select a role"
+                    ValidationMessageMode="ValidationMessageMode.None"/>
+
+                <HxMultiSelect Label="Access Groups"
+                    AutoSort="false"
+                    TItem="string"
+                    TValue="string"
+                    Data="@_editUserAccountForm.AccessGroupOptions"
+                    @bind-Value="_editUserAccountForm.AccessGroups"
+                    TextSelector="@(accessGroup => accessGroup)"
+                    ValueSelector="@(accessGroup => accessGroup)"
+                    NullDataText="Loading access groups..."
+                    EmptyText="-select access groups-" />
+
+                <RequireAuth Policy="@RbacPolicy.CanGrantPermission" Redirect=false>
+                    <HxMultiSelect Label="Permissions"
+                        AutoSort="false"
+                        TItem="string"
+                        TValue="string"
+                        Data="@_editUserAccountForm.PermissionOptions"
+                        @bind-Value="_editUserAccountForm.Permissions"
+                        TextSelector="@(permission => permission)"
+                        ValueSelector="@(permission => permission)"
+                        NullDataText="Loading permissions..."
+                        EmptyText="-select permissions-" />
+                </RequireAuth>
+
+                <HxInputText
+                    Label="Full Name"
+                    Placeholder="Enter full name address"
+                    @bind-Value="_editUserAccountForm.FullName"
+                    ValidationMessageMode="ValidationMessageMode.None"/>
+
+                <HxInputText
+                    Label="Phone Number"
+                    Placeholder="Enter phone number address"
+                    @bind-Value="_editUserAccountForm.PhoneNumber"
+                    ValidationMessageMode="ValidationMessageMode.None"/>
+
+                <HxSwitch Label="Status Account"
+                    Text="@(_editUserAccountForm.Status ? "Active" : "Inactive")"
+                    @bind-Value="_editUserAccountForm.Status" />
+            </div>
+        </BodyTemplate>
+
+        <FooterTemplate>
+            <div class="modal-footer-custom">
+                <HxCheckbox
+                    @bind-Value="_isChecked"
+                    Text="I confirm the data is correct" />
+
+                <HxButton
+                    Text="Confirm"
+                    Enabled="@IsEnabledToEdit()"
+                    Color="ThemeColor.Primary"
+                    OnValidClick="@EditUserAccountAsync"/>
+            </div>
+        </FooterTemplate>
+    </HxModal>
+
+</EditForm>
+
+<HxModal @ref="_modalRecoveryPassword"
+    Title="Recovery Password"
+    Size="ModalSize.Regular"
+    Animated="true"
+    Centered="true">
+    <BodyTemplate>
+
+        <div class="password-reset-container">
+
+            <div class="alert-card">
+                <div class="alert-icon">
+                    <i class="bi bi-shield-exclamation"></i>
+                </div>
+
+                <div class="alert-content">
+                    <div class="alert-title">
+                        Reset User Password
+                    </div>
+
+                    <div class="alert-description">
+                        This action will reset the user's password.
+                        You may enter a new password manually or leave the field empty to use the default password generated by the system.
+                    </div>
+                </div>
+            </div>
+
+            <HxInputText Label="New Password"
+                Placeholder="Leave empty to use default password"
+                @bind-Value="_newPassword"
+                CssClass="mb-2"/>
+
+            <div class="confirmation-section">
+                <div class="confirmation-label">
+                    Confirmation Required
+                </div>
+
+                <div class="confirmation-description">
+                    Type <strong>CONFIRM</strong> below to proceed.
+                </div>
+
+                <HxInputText Label="Confirmation"
+                    Placeholder='Type "CONFIRM" to continue'
+                    @bind-Value="_confirmationText" />
+            </div>
+
+        </div>
+
+    </BodyTemplate>
+    <FooterTemplate>
+        <div class="w-100 justify-content-between d-flex">
+            <HxCheckbox Text="I confirm data is correct"
+                @bind-Value="_isChecked"/>
+
+            <HxButton Text="Reset Password"
+                Enabled="_isChecked"
+                Color="ThemeColor.Primary"
+                Icon="BootstrapIcon.ArrowClockwise"
+                OnClick="HandleRecoveryPassword" />
+        </div>
+    </FooterTemplate>
+</HxModal>
+
+@code
+{
+    private bool _isChecked = false;
+    private HxModal? _editUserModal;
+    private HxModal? _modalRecoveryPassword;
+
+    private bool EnableEditUser()
+    {
+        if(_selectedUserAccount is null)
+            return false;
+
+        return _selectedUserAccount.Role != "developer";
+    }
+
+    private bool EnabledRecoveryPassword()
+    {
+        if(_selectedUserAccount is null)
+            return false;
+
+        if(!_userIsDeveloper)
+            return false;
+
+        return _selectedUserAccount.Role != "developer";
+    }
+
+    private string FormatAccessGroup(string accessGroup)
+    {
+        return System.Globalization.CultureInfo
+            .CurrentCulture
+            .TextInfo
+            .ToTitleCase(
+                accessGroup
+                    .Replace("-", " ")
+                    .Replace("_", " ")
+                    .ToLower()
+            );
+    }
+
+    private string FormatPermission(string permission)
+    {
+        if (string.IsNullOrWhiteSpace(permission))
+            return "-";
+
+        permission = permission.Replace("_", " ");
+
+        permission = System.Text.RegularExpressions.Regex
+            .Replace(permission, "([a-z])([A-Z])", "$1 $2");
+
+        return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(
+            permission.ToLowerInvariant());
+    }
+
+    private async Task EditDataForm()
+    {
+        _editUserModal?.ShowAsync();
+    }
+
+    private async Task ShowModalRecoveryPassword()
+    {
+        _confirmationText = "";
+
+        _modalRecoveryPassword?.ShowAsync();
+    }
+
+    private async Task HideModalRecoveryPassword()
+    {
+        _modalRecoveryPassword?.HideAsync();
+    }
+}

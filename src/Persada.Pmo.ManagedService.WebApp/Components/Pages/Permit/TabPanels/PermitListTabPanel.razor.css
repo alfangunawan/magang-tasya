@@ -1,0 +1,398 @@
+.lookup-card {
+    width: 100%;
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 24px;
+    box-shadow:
+        0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.lookup-header {
+    margin-bottom: 1.5rem;
+}
+
+.lookup-header h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.lookup-header p {
+    margin-top: 0.4rem;
+    font-size: 0.92rem;
+    color: #64748b;
+}
+
+.lookup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.input-card {
+    padding: 1rem;
+    border-radius: 18px;
+    background: #f8fafc;
+    border: 1px solid #eef2f7;
+}
+
+.button-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+}
+
+.lookup-button {
+    min-width: 180px !important;
+    padding: 0.75rem 1.2rem !important;
+    border-radius: 14px !important;
+    font-weight: 700 !important;
+    box-shadow:
+        0 6px 18px rgba(37, 99, 235, 0.16);
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1rem;
+
+    gap: 1rem;
+
+    padding: 4rem 2rem;
+
+    border-radius: 28px;
+
+    background:
+        linear-gradient(180deg,
+            #f8fbff 0%,
+            #eef4ff 100%);
+
+    border: 1px solid #dbeafe;
+
+    text-align: center;
+}
+
+.empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 82px;
+    height: 82px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(135deg,
+            #2563eb,
+            #3b82f6);
+
+    color: white;
+
+    font-size: 2rem;
+
+    box-shadow:
+        0 12px 30px rgba(37, 99, 235, 0.22);
+}
+
+.empty-state h3 {
+    margin: 0;
+
+    font-size: 1.45rem;
+    font-weight: 700;
+
+    color: #0f172a;
+}
+
+.empty-state p {
+    max-width: 520px;
+
+    margin: 0;
+
+    line-height: 1.7;
+
+    font-size: 0.96rem;
+
+    color: #64748b;
+}
+
+.empty-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+
+    margin-top: 0.5rem;
+
+    padding: 0.75rem 1rem;
+
+    border-radius: 999px;
+
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+
+    color: #1d4ed8;
+
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+
+    .lookup-card {
+        padding: 1.2rem;
+    }
+
+    .button-wrapper {
+        justify-content: stretch;
+    }
+
+    .lookup-button {
+        width: 100%;
+    }
+}
+
+.filter-header-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.filter-header-content .title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.filter-header-content .subtitle {
+    font-size: 14px;
+    color: #9b9b9b;
+}
+
+.accordion-button:not(.collapsed) .subtitle {
+    color: #1B6EC2;
+    font-weight: 500;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    background: rgba(27, 110, 194, 0.1);
+    color: #1B6EC2;
+
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.chip .remove-icon {
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.chip .remove-icon:hover {
+    opacity: 1;
+}
+
+.filter-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filter-col {
+    flex: 1;
+    min-width: 220px;
+}
+
+.filter-col.auto {
+    flex: unset;
+}
+
+.filter-col.grow {
+    flex: 2;
+}
+
+.filter-row.align-center {
+    align-items: center;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.filter-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filter-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    color: #0f172a;
+
+    line-height: 1.2;
+}
+
+.filter-subtitle {
+    font-size: 0.76rem;
+    font-weight: 500;
+
+    color: #64748b;
+}
+
+.selected-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 32px;
+    height: 28px;
+
+    padding: 0 0.75rem;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(135deg,
+            #2563eb 0%,
+            #1d4ed8 100%);
+
+    color: white;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    box-shadow:
+        0 8px 18px rgba(37, 99, 235, 0.18);
+}
+
+.status-badge i{
+    font-size: 10pt;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-expired {
+    background: #475569;
+    color: #f1f5f9;
+}
+
+.status-invalid {
+    background: #000000;
+    color: #f1f5f9;
+}
+
+.status-default {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+
+    padding: .75rem 1.2rem;
+
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #eff6ff 0%,
+        #dbeafe 100%
+    );
+
+    color: #2563eb;
+    font-weight: 600;
+    font-size: .95rem;
+
+    cursor: pointer;
+    transition: all .25s ease;
+
+    box-shadow:
+        0 1px 2px rgba(0,0,0,.05),
+        0 4px 12px rgba(37,99,235,.08);
+}
+
+.refresh-btn i {
+    font-size: 1rem;
+    transition: transform .4s ease;
+}
+
+.refresh-btn:hover {
+    transform: translateY(-2px);
+
+    border-color: #93c5fd;
+
+    box-shadow:
+        0 8px 20px rgba(37,99,235,.15);
+}
+
+.refresh-btn:hover i {
+    transform: rotate(180deg);
+}
+
+.refresh-btn:active {
+    transform: scale(.98);
+}
+
+.refresh-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}

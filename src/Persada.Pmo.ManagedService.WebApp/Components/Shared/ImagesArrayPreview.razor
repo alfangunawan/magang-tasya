@@ -1,0 +1,69 @@
+@using Persada.Pmo.ManagedService.Core.Extensions
+
+@if (Visible && CurrentImage is not null)
+{
+    <div class="image-preview-overlay" @onclick="CloseAsync">
+        <div class="image-preview-content" @onclick:stopPropagation>
+
+            <button class="close-btn" @onclick="CloseAsync">×</button>
+
+            <button class="nav-btn left" @onclick="Prev">❮</button>
+
+            <img src="@CurrentImage" class="preview-img" />
+
+            <button class="nav-btn right" @onclick="Next">❯</button>
+
+        </div>
+    </div>
+}
+
+@code
+{
+    [Parameter] public List<string>? Images { get; set; }
+    [Parameter] public int StartIndex { get; set; } = 0;
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private int _currentIndex;
+
+    private string? CurrentImage =>
+        Images != null &&
+        Images.Count > 0 &&
+        _currentIndex >= 0 &&
+        _currentIndex < Images.Count
+            ? Images[_currentIndex]
+            : null;
+
+    protected override void OnParametersSet()
+    {
+        if (Images == null || Images.Count == 0)
+        {
+            _currentIndex = 0;
+            return;
+        }
+
+        if (StartIndex < 0 || StartIndex >= Images.Count)
+            _currentIndex = 0;
+        else
+            _currentIndex = StartIndex;
+    }
+
+    private void Next()
+    {
+        if (Images == null || Images.Count == 0) return;
+
+        _currentIndex = (_currentIndex + 1) % Images.Count;
+    }
+
+    private void Prev()
+    {
+        if (Images == null || Images.Count == 0) return;
+
+        _currentIndex = (_currentIndex - 1 + Images.Count) % Images.Count;
+    }
+
+    private async Task CloseAsync()
+    {
+        await OnClose.InvokeAsync();
+    }
+}

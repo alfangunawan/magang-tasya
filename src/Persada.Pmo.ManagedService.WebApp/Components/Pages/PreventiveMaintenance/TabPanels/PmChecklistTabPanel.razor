@@ -1,0 +1,1367 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Filters
+@using Persada.Pmo.ManagedService.WebApp.Components.Pages.PreventiveMaintenance.Components
+@using Persada.Pmo.ManagedService.WebApp.Components.Shared
+@using Persada.Pmo.ManagedService.WebApp.Security
+
+<h3 class="mb-0">PM Checklist</h3>
+<div style="color: #bbbbbb; margin-bottom: 15px;">Manage PM Checklist data</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3 summary-card">
+    <AuthorizeView Policy="@RbacPolicy.CanManagePmChecklist">
+        <Authorized>
+            <HxButton Color="@(_reorderView ? ThemeColor.Danger : ThemeColor.Primary)"
+                Text="@(_reorderView ? "Close Reorder" : "Reorder Step Display")"
+                OnClick="ToggleReorderView"
+                Icon="@(_reorderView ? BootstrapIcon.XCircle : BootstrapIcon.ListOl)"
+                CssClass="pm-reorder-button"/>
+
+            @if(!_reorderView)
+            {
+                <HxButton Text="Add New Checklist"
+                    Icon="BootstrapIcon.PlusCircle"
+                    Color="ThemeColor.Success"
+                    OnClick="ToggleCreateForm"/>
+            }
+        </Authorized>
+    </AuthorizeView>
+
+    @if(_reorderView)
+    {
+        <div class="pm-toolbar-search">
+            <HxSelect TItem="string"
+                TValue="string"
+                Label="Filter by scope section"
+                Data="_scopeSectionOptions"
+                Value="@_filterForm.ScopeSection"
+                ValueChanged="OnFilterScopeSectionChangedAsync"
+                ValueExpression="() => _filterForm.ScopeSection"
+                TextSelector="@(option => option)"
+                ValueSelector="@(option => option)"
+                Nullable="true"
+                NullText="-select scope section-"
+                NullDataText="Loading scope section..."
+                CssClass="w-100" />
+        </div>
+    }
+</div>
+
+@if(!_createFormView)
+{
+    <div class="summary-card report-card-consistent">
+
+        <div class="card-info">
+            <div class="card-icon report-icon">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+
+            <div class="card-text">
+                <div class="card-title">PM Checklist Master</div>
+                <div class="card-subtitle">
+                    Generate an pm checklist master from current data
+                </div>
+            </div>
+        </div>
+
+        <div class="card-action">
+            <PmChecklistMasterTool FormFilter="_filterForm"/>
+        </div>
+
+    </div>
+}
+
+@if(_reorderView)
+{
+    <PmChecklistDisplayOrderViewer
+        ScopeSectionOptions="@_scopeSectionOptions"
+        ScopeSection="@_filterForm.ScopeSection"/>
+}
+else{
+
+    if(_createFormView)
+    {
+        <div class="form-layout">
+            <h5 class="mb-2">Create PM Checklist</h5>
+
+            <EditForm EditContext="_editContextCreatePm">
+
+                <DataAnnotationsValidator />
+
+                <div class="pm-form-container">
+
+                    <div class="pm-create-form-card">
+
+                        <div class="pm-form-header">
+                            <div>
+                                <div class="pm-form-title">
+                                    General Information
+                                </div>
+
+                                <div class="pm-form-subtitle">
+                                    Main information for PM checklist step
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pm-form-group">
+
+                            <div class="autocomplete-container">
+
+                                <HxInputText Label="Scope Section"
+                                    ValidationMessageMode="ValidationMessageMode.Regular"
+                                    @bind-Value="_pmChecklistCreateForm.ScopeSection"
+                                    @oninput="OnScopeSectionInput" />
+
+                                @if (_filteredScopeSections.Any())
+                                {
+                                    <div class="autocomplete-menu">
+                                        @foreach (string item in _filteredScopeSections)
+                                        {
+                                            <button type="button"
+                                                class="autocomplete-item"
+                                                @onmousedown="() => SelectScopeSection(item)">
+                                                @item
+                                            </button>
+                                        }
+                                    </div>
+                                }
+
+                            </div>
+
+                            <HxInputText Label="Step"
+                                ValidationMessageMode="ValidationMessageMode.Regular"
+                                @bind-Value="_pmChecklistCreateForm.Step" />
+
+                        </div>
+
+                    </div>
+
+                    <div class="pm-create-form-card">
+
+                        <div class="pm-form-header">
+                            <div>
+                                <div class="pm-form-title">
+                                    Configuration
+                                </div>
+
+                                <div class="pm-form-subtitle">
+                                    Configure maintenance cycle, scope, and order
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <div class="pm-mini-card">
+                                    <HxInputNumber TValue="int?"
+                                        Label="Maintenance Cycle (Month)"
+                                        ValidationMessageMode="ValidationMessageMode.Regular"
+                                        @bind-Value="_pmChecklistCreateForm.MaintenanceCycle" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="pm-mini-card">
+                                    <HxMultiSelect Label="Maintenance Scope"
+                                        AutoSort="false"
+                                        TItem="string"
+                                        TValue="string"
+                                        Data="@_pmChecklistCreateForm.MaintenanceScopeOptions"
+                                        @bind-Value="_pmChecklistCreateForm.MaintenanceScopes"
+                                        TextSelector="@(option => option)"
+                                        ValueSelector="@(option => option)"
+                                        ValidationMessageMode="ValidationMessageMode.Regular"
+                                        NullDataText="Loading maintenance scopes..."
+                                        EmptyText="-select maintenance scopes-" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="pm-mini-card">
+                                    <HxInputNumber TValue="int?"
+                                        Label="Display Order"
+                                        ValidationMessageMode="ValidationMessageMode.Regular"
+                                        @bind-Value="_pmChecklistCreateForm.DisplayOrder" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="pm-mini-card">
+                                    <HxSearchBox DataProvider="ProvideSearchResults"
+                                        Label="Step Reference"
+                                        TItem="PmChecklistDto"
+                                        ItemTitleSelector="i => i.Step"
+                                        ItemSubtitleSelector="i => i.ScopeSection"
+                                        Placeholder="Search"
+                                        OnItemSelected="@(e => OnItemSelected(e , "create"))">
+                                        <DefaultContentTemplate>
+                                            <div class="p-2 text-muted">Search for step by step name...</div>
+                                        </DefaultContentTemplate>
+                                        <NotFoundTemplate>
+                                            <div class="small py-2 px-3 text-muted"><HxIcon CssClass="me-2" Icon="BootstrapIcon.EmojiFrown" />Sorry, I did not find that...</div>
+                                        </NotFoundTemplate>
+                                    </HxSearchBox>
+
+                                    <div class="d-flex gap-3 mt-3 align-items-center">
+                                        <HxFormValue CssClass="w-100" Value="@_pmChecklistCreateForm.StepReferenceId.ToString()"/>
+
+                                        <HxButton Icon="BootstrapIcon.XSquare"
+                                            Enabled="@(_pmChecklistCreateForm.StepReferenceId is not null)"
+                                            Color="ThemeColor.Danger"
+                                            OnClick="@(() => ClearStepReferenceId("create"))"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="pm-create-form-card">
+
+                        <div class="pm-form-header">
+
+                            <div>
+                                <div class="pm-form-title">
+                                    Report Types
+                                </div>
+
+                                <div class="pm-form-subtitle">
+                                    Add report references used for this checklist
+                                </div>
+                            </div>
+
+                            <div class="pm-badge">
+                                Up to 3 reports
+                            </div>
+
+                        </div>
+
+                        <div class="pm-report-list">
+
+                            <div class="pm-report-item">
+
+                                <div class="pm-report-number">
+                                    1
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <HxSelect TItem="string"
+                                        TValue="string"
+                                        Label="Primary Report"
+                                        Data="_pmChecklistCreateForm.ReportTypePmOptions"
+                                        @bind-Value="_pmChecklistCreateForm.ReportType1"
+                                        TextSelector="@(option => option)"
+                                        ValueSelector="@(option => option)"
+                                        ValidationMessageMode="ValidationMessageMode.Regular"
+                                        Nullable="true"
+                                        NullText="-select report type-"
+                                        NullDataText="Loading report types..." />
+                                </div>
+
+                            </div>
+
+                            <div class="pm-report-item">
+
+                                <div class="pm-report-number">
+                                    2
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <HxSelect TItem="string"
+                                        TValue="string"
+                                        Label="Secondary Report"
+                                        Data="_pmChecklistCreateForm.ReportTypePmOptions"
+                                        @bind-Value="_pmChecklistCreateForm.ReportType2"
+                                        TextSelector="@(option => option)"
+                                        ValueSelector="@(option => option)"
+                                        ValidationMessageMode="ValidationMessageMode.Regular"
+                                        Nullable="true"
+                                        NullText="-select report type-"
+                                        NullDataText="Loading report types..." />
+                                </div>
+
+                            </div>
+
+                            <div class="pm-report-item">
+
+                                <div class="pm-report-number">
+                                    3
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <HxSelect TItem="string"
+                                        TValue="string"
+                                        Label="Additional Report"
+                                        Data="_pmChecklistCreateForm.ReportTypePmOptions"
+                                        @bind-Value="_pmChecklistCreateForm.ReportType3"
+                                        TextSelector="@(option => option)"
+                                        ValueSelector="@(option => option)"
+                                        ValidationMessageMode="ValidationMessageMode.Regular"
+                                        Nullable="true"
+                                        NullText="-select report type-"
+                                        NullDataText="Loading report types..." />
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="pm-create-form-card">
+                        <div class="pm-form-header">
+                            <div>
+                                <div class="pm-form-title">
+                                    Additional Info
+                                </div>
+
+                                <div class="pm-form-subtitle">
+                                    Add additional info for additional information
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pm-mini-card">
+                            <HxInputTextArea Label="Additional Information"
+                                Placeholder="(Optional)"
+                                ValidationMessageMode="ValidationMessageMode.Regular"
+                                @bind-Value="_pmChecklistCreateForm.AdditionalInfo" /> 
+                        </div>
+                    </div>
+
+                    <div class="pm-create-form-card justify-content-end align-items-center d-flex">
+                        <HxButton Text="Submit"
+                            Color="ThemeColor.Success"
+                            OnValidClick="ShowModalConfirmation"/>
+                    </div>
+
+                </div>
+
+            </EditForm>
+        </div>
+
+        <HxModal Title="Confirmation"
+            @ref="_modalConfirmation"
+            Size="ModalSize.Large"
+            Centered="true"
+            Animated="true">
+            <BodyTemplate>
+
+                <div class="d-flex flex-column gap-3">
+
+                    <div class="border rounded-3 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+
+                            <div>
+                                <div class="text-secondary small">
+                                    Step
+                                </div>
+
+                                <div class="fw-semibold fs-5">
+                                    @_pmChecklistCreateForm.Step
+                                </div>
+                            </div>
+
+                            <span class="badge @GetStatusBadgeClass(_pmChecklistCreateForm.IsDeleted)">
+                                @GetStatusFormatted(_pmChecklistCreateForm.IsDeleted)
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="border rounded-3 p-3">
+
+                        <div class="text-secondary small mb-2">
+                            Scope Section
+                        </div>
+
+                        <div class="fw-semibold">
+                            @_pmChecklistCreateForm.ScopeSection
+                        </div>
+
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <div class="text-secondary small mb-2">
+                                    Maintenance Cycle
+                                </div>
+
+                                <div class="fw-semibold">
+                                    @GetMaintenanceCycleFormatted(
+                                        _pmChecklistCreateForm.MaintenanceCycle!.Value)
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <div class="text-secondary small mb-2">
+                                    Maintenance Scopes
+                                </div>
+
+                                <div class="fw-semibold">
+                                    @_pmChecklistCreateForm.GetMaintenanceScopes()
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <div class="text-secondary small mb-2">
+                                    Display Order
+                                </div>
+
+                                <div class="fw-semibold">
+                                    @_pmChecklistCreateForm.DisplayOrder
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <div class="text-secondary small mb-2">
+                                    Step Reference
+                                </div>
+
+                                <div class="fw-semibold">
+                                    @(_pmChecklistCreateForm.StepReferenceId == Guid.Empty 
+                                        ? "-"
+                                        : _pmChecklistCreateForm.StepReferenceId)
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="border rounded-3 p-3">
+
+                        <div class="text-secondary small mb-3">
+                            Report Types
+                        </div>
+
+                        <div class="d-flex flex-column gap-2">
+
+                            @{
+                                List<string?> reportTypes =
+                                [
+                                    _pmChecklistCreateForm.ReportType1,
+                                    _pmChecklistCreateForm.ReportType2,
+                                    _pmChecklistCreateForm.ReportType3
+                                ];
+                            }
+
+                            @foreach ((string? report, int index) in reportTypes
+                                .Where(x => !string.IsNullOrWhiteSpace(x))
+                                .Select((value, index) => (value, index)))
+                            {
+                                <div class="border rounded-2 px-3 py-2 d-flex align-items-center">
+
+                                    <div class="me-3 fw-bold text-secondary">
+                                        @(index + 1).
+                                    </div>
+
+                                    <div>
+                                        @report
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </BodyTemplate>    
+            <FooterTemplate>
+                <div class="d-flex justify-content-end w-100 align-items-center gap-2">
+                    <HxCheckbox @bind-Value="_isConsent"
+                        Label="I Confirm data is correct"
+                        CssClass="d-flex gap-2"/>
+
+                    <HxButton Text="Create"
+                        Enabled="_isConsent"
+                        Color="ThemeColor.Success"
+                        OnClick="SubmitCreatePmAsync"/>
+                </div>
+            </FooterTemplate>
+        </HxModal>
+    }
+
+    <HxAccordion CssClass="mb-3 accordion-filter">
+        <HxAccordionItem>
+            <HeaderTemplate>
+                <div class="header-layout">
+                    <div class="filter-header-content">
+                        <div class="title">Filter Preventive Maintenance Task</div>
+                        <div class="subtitle">
+                            @_filterForm.GetActiveFilterLabel()
+                        </div>
+                        @if (_filterForm.HasFilter())
+                        {
+                            <div class="filter-chips">
+                                @foreach (var filter in _filterForm.GetActiveFilters())
+                                {
+                                    <div class="chip">
+                                        <span>@filter.Label</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </HeaderTemplate>
+            <BodyTemplate>
+                <div class="filter-wrapper">
+
+                    <div class="filter-row">
+                        <div class="filter-col grow">
+                            <HxSelect TItem="string"
+                                TValue="string"
+                                Label="Filter by scope section"
+                                Data="_scopeSectionOptions"
+                                Value="@_filterForm.ScopeSection"
+                                ValueChanged="OnFilterScopeSectionChangedAsync"
+                                ValueExpression="() => _filterForm.ScopeSection"
+                                TextSelector="@(option => option)"
+                                ValueSelector="@(option => option)"
+                                Nullable="true"
+                                NullText="-select scope section-"
+                                NullDataText="Loading scope section..."
+                                CssClass="mb-2" />
+                        </div>
+
+                        <div class="filter-col grow">
+                            <HxInputText Label="Filter by step name"
+                                Value="@_filterForm.StepName"
+                                ValueExpression="() => _filterForm.StepName"
+                                ValueChanged="OnFilterStepNameChangedAsync"
+                                CssClass="mb-2"/>
+                        </div>
+
+                        <div class="filter-col grow">
+                            <HxInputNumber TValue="int?"
+                                Label="Filter by maintenance cycle (month)"
+                                Decimals="0"
+                                Value="@_filterForm.MaintenanceCycle"
+                                ValueChanged="async value => await OnFilterMaintenanceCycleChangedAsync((int?)value)"
+                                ValueExpression="() => _filterForm.MaintenanceCycle"
+                                CssClass="mb-2" />
+                        </div>
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="filter-col grow">
+                            <HxInputText
+                                Label="Filter by step reference name"
+                                Value="@_filterForm.StepReferenceName"
+                                ValueExpression="() => _filterForm.StepReferenceName"
+                                ValueChanged="OnFilterStepReferenceNameChangedAsync"
+                                CssClass="mb-2"/>
+                        </div>
+
+                        <div class="filter-col grow">
+                            <HxMultiSelect Label="Filter by report type"
+                                TItem="string"
+                                TValue="string"
+                                AutoSort="false"
+                                Data="_filterForm.ReportTypePmOptions"
+                                Value="_filterForm.ReportTypes"
+                                ValueExpression="() => _filterForm.ReportTypes"
+                                ValueChanged="OnFilterReportTypesChangedAsync"
+                                TextSelector="@(p => p)"
+                                ValueSelector="@(p => p)"
+                                NullDataText="Loading report types..."
+                                EmptyText="-select report types-" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-end">
+                        <div class="filter-row align-center">
+                            <div class="filter-col auto">
+                                <HxRadioButtonList Label="Delete Status"
+                                    TItem="IsDeletedOption"
+                                    TValue="IsDeletedOption"
+                                    Data="@_filterForm.StatusOptions"
+                                    Value="_filterForm.IsDeleted"
+                                    ValueExpression="() => _filterForm.IsDeleted"
+                                    ValueChanged="OnFilterIsDeletedChangedAsync"
+                                    ItemTextSelector="@(employee => employee.ToString())"
+                                    ItemValueSelector="@(employee => employee)"
+                                    RenderMode="RadioButtonListRenderMode.ButtonGroup"
+                                    Outline="true"
+                                    Inline="true"
+                                    AutoSort="false"
+                                    Color="ThemeColor.Primary"
+                                    CssClass="mb-2"/>
+                            </div>
+                        </div>
+
+                        <HxButton Text="Reset Filter"
+                            Color="ThemeColor.Danger"
+                            OnClick="ResetFilterAsync"/>
+                    </div>
+
+                </div>
+            </BodyTemplate>
+        </HxAccordionItem>
+    </HxAccordion>
+
+    <div class="grid-container">
+        <HxGrid TItem="PmChecklistDto"
+            @ref="_grid"
+            DataProvider="GetPmChecklistGridData"
+            SelectedDataItem="@_selectedPmChecklist"
+            SelectedDataItemChanged="@OnSelectedPmChecklist"
+            PageSize="_pageSize"
+            ItemRowCssClassSelector="GetRowCssClass"
+            Responsive="true">
+            <Columns>
+                <HxGridColumn
+                    HeaderCssClass="header-cell"
+                    ItemCssClass="item-cell"
+                    HeaderText="Section"
+                    ItemTextSelector="pm => pm.ScopeSection"/>
+
+                <HxGridColumn
+                    HeaderCssClass="header-cell"
+                    ItemCssClass="item-cell"
+                    HeaderText="Step">
+                    <ItemTemplate Context="pm">
+                        <div>@pm.Step</div>
+
+                        <div class="@(GetAdditionalInfoStyle(pm.AdditionalInfo))">
+                            @(pm.AdditionalInfo ?? "no additional info")
+                        </div>
+
+                        <div style="font-size:10px; color:#9b9b9b; font-weight: 400; padding-top: 10px;">
+                            Display Order: @pm.DisplayOrder.ToString()
+                        </div>
+                    </ItemTemplate>    
+                </HxGridColumn>
+
+                <HxGridColumn HeaderText="Step Reference"
+                    HeaderCssClass="header-cell"
+                    ItemCssClass="long-text-cell">
+                    <ItemTemplate Context="pm">
+                        <span title="@pm.StepReferenceName">
+                            @(string.IsNullOrWhiteSpace(pm.StepReferenceName)
+                                ? "-"
+                                : pm.StepReferenceName)
+                        </span>
+                    </ItemTemplate>
+                </HxGridColumn>
+
+                <HxGridColumn
+                    HeaderCssClass="header-cell"
+                    ItemCssClass="item-cell"
+                    HeaderText="Maintenance Cycle">
+                    <ItemTemplate Context="pm">
+                        <div>@GetMaintenanceCycleFormatted(pm.MaintenanceCycle)</div>
+                    </ItemTemplate>     
+                </HxGridColumn>
+
+                <HxGridColumn
+                    HeaderCssClass="header-cell"
+                    ItemCssClass="item-cell"
+                    HeaderText="Maintenance Scopes">
+                    <ItemTemplate Context="pm">
+                        <div>@pm.GetMaintenanceScopes()</div>
+                        <div style="font-size:12px; color:#9b9b9b; font-weight: 500; line-height: normal;">
+                            Status: @GetStatusFormatted(pm.IsDeleted)
+                        </div>
+                    </ItemTemplate>    
+                </HxGridColumn>
+
+                <HxGridColumn
+                    HeaderCssClass="header-cell"
+                    ItemCssClass="item-cell"
+                    HeaderText="Report Types">
+
+                    <ItemTemplate Context="pm">
+
+                        @{
+                            List<string?> reports =
+                            [
+                                pm.ReportType1,
+                                pm.ReportType2,
+                                pm.ReportType3
+                            ];
+                        }
+
+                        <div class="report-type-list">
+                            @foreach ((string? report, int index) in reports
+                                .Where(x => !string.IsNullOrWhiteSpace(x))
+                                .Select((value, index) => (value, index)))
+                            {
+                                <div class="report-type-item">
+                                    <span class="report-type-number">
+                                        @(index + 1)
+                                    </span>
+
+                                    <span class="report-type-text">
+                                        @report
+                                    </span>
+                                </div>
+                            }
+                        </div>
+
+                    </ItemTemplate>
+
+                </HxGridColumn>
+            </Columns>
+            <PaginationTemplate Context="pagination">
+                @{
+                    int totalPages = (pagination.TotalCount + pagination.PageSize - 1) / pagination.PageSize;
+                    int firstItemPosition = pagination.CurrentUserState.PageIndex * pagination.PageSize + 1;
+                    int lastItemPosition = Math.Min(firstItemPosition + pagination.PageSize - 1, pagination.TotalCount);
+                }
+                <div class="row">
+                    <div class="col d-flex gap-2 align-items-center">
+                        Rows per page:
+                        <HxSelect @bind-Value="@_pageSize"
+                            Data="_pageSizes"
+                            Nullable="false"
+                            AutoSort="false"
+                            InputSize="InputSize.Small" />
+                    </div>
+                    <div class="col d-flex justify-content-center align-items-center">
+                        Showing @firstItemPosition to @lastItemPosition of @pagination.TotalCount entries
+                    </div>
+                    <div class="col d-flex align-items-center justify-content-end">
+                        <HxButton Icon="BootstrapIcon.ChevronBarLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(0)" Color="ThemeColor.Link" />
+                        <HxButton Icon="BootstrapIcon.ChevronLeft" Enabled="pagination.CurrentUserState.PageIndex > 0" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex - 1)" Color="ThemeColor.Link" />
+                        <HxButton Icon="BootstrapIcon.ChevronRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(pagination.CurrentUserState.PageIndex + 1)" Color="ThemeColor.Link" />
+                        <HxButton Icon="BootstrapIcon.ChevronBarRight" Enabled="pagination.CurrentUserState.PageIndex + 1 < totalPages" OnClick="() => pagination.ChangeCurrentPageIndexAsync(totalPages - 1)" Color="ThemeColor.Link" />
+                    </div>
+                </div>
+            </PaginationTemplate>
+        </HxGrid>
+    </div>
+
+    <HxModal Title="Detail Step"
+            @ref="_modalDetail"
+            Size="ModalSize.Large"
+            Animated="true"
+            Centered="true"
+            CloseOnEscape="@(_editFormView)"
+            Backdrop="@( _editFormView ? ModalBackdrop.Static : ModalBackdrop.True)"
+            OnHiding="HandleModalHiddenAsync">
+
+        <BodyTemplate>
+            @if (_editFormView)
+            {
+                <EditForm EditContext="_editContextEditPm">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="pm-form-container">
+
+                        <div class="pm-form-card">
+
+                            <div class="pm-form-header">
+                                <div>
+                                    <div class="pm-form-title">
+                                        General Information
+                                    </div>
+
+                                    <div class="pm-form-subtitle">
+                                        Main information for PM checklist step
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pm-form-group">
+
+                                <HxInputText Label="Step"
+                                    ValidationMessageMode="ValidationMessageMode.Tooltip"
+                                    @bind-Value="_pmChecklistEditForm.Step" />
+
+                                <HxInputText Label="Scope Section"
+                                    ValidationMessageMode="ValidationMessageMode.Tooltip"
+                                    @bind-Value="_pmChecklistEditForm.ScopeSection" />
+
+                            </div>
+
+                        </div>
+
+                        <div class="pm-form-card">
+
+                            <div class="pm-form-header">
+                                <div>
+                                    <div class="pm-form-title">
+                                        Configuration
+                                    </div>
+
+                                    <div class="pm-form-subtitle">
+                                        Configure maintenance cycle, scope, and order
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <div class="pm-mini-card">
+                                        <HxInputNumber TValue="int?"
+                                            Label="Maintenance Cycle (Month)"
+                                            ValidationMessageMode="ValidationMessageMode.Tooltip"
+                                            @bind-Value="_pmChecklistEditForm.MaintenanceCycle" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="pm-mini-card">
+                                        <HxMultiSelect Label="Maintenance Scope"
+                                            AutoSort="false"
+                                            TItem="string"
+                                            TValue="string"
+                                            Data="@_pmChecklistEditForm.MaintenanceScopeOptions"
+                                            @bind-Value="_pmChecklistEditForm.MaintenanceScopes"
+                                            TextSelector="@(option => option)"
+                                            ValueSelector="@(option => option)"
+                                            NullDataText="Loading maintenance scopes..."
+                                            EmptyText="-select maintenance scopes-" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="pm-mini-card">
+                                        <HxInputNumber TValue="int?"
+                                            Label="Display Order"
+                                            ValidationMessageMode="ValidationMessageMode.Tooltip"
+                                            @bind-Value="_pmChecklistEditForm.DisplayOrder" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="pm-mini-card">
+                                        <HxSearchBox DataProvider="ProvideSearchResults"
+                                            Label="Step Reference"
+                                            TItem="PmChecklistDto"
+                                            ItemTitleSelector="i => i.Step"
+                                            ItemSubtitleSelector="i => i.ScopeSection"
+                                            Placeholder="Search"
+                                            OnItemSelected="@(e => OnItemSelected(e, "edit"))">
+                                            <DefaultContentTemplate>
+                                                <div class="p-2 text-muted">Search for step by step name...</div>
+                                            </DefaultContentTemplate>
+                                            <NotFoundTemplate>
+                                                <div class="small py-2 px-3 text-muted"><HxIcon CssClass="me-2" Icon="BootstrapIcon.EmojiFrown" />Sorry, I did not find that...</div>
+                                            </NotFoundTemplate>
+                                        </HxSearchBox>
+
+                                        <div class="d-flex gap-3 mt-3 align-items-center">
+                                            <HxFormValue CssClass="w-100" Value="@_pmChecklistEditForm.StepReferenceId.ToString()"/>
+
+                                            <HxButton Icon="BootstrapIcon.XSquare"
+                                                Enabled="@(_pmChecklistEditForm.StepReferenceId is not null)"
+                                                Color="ThemeColor.Danger"
+                                                OnClick="@(() => ClearStepReferenceId("edit"))"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="pm-form-card">
+
+                            <div class="pm-form-header">
+
+                                <div>
+                                    <div class="pm-form-title">
+                                        Report Types
+                                    </div>
+
+                                    <div class="pm-form-subtitle">
+                                        Add report references used for this checklist
+                                    </div>
+                                </div>
+
+                                <div class="pm-badge">
+                                    Up to 3 reports
+                                </div>
+
+                            </div>
+
+                            <div class="pm-report-list">
+
+                                <div class="pm-report-item">
+
+                                    <div class="pm-report-number">
+                                        1
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <HxSelect TItem="string"
+                                            TValue="string"
+                                            Label="Primary Report"
+                                            Data="_pmChecklistEditForm.ReportTypePmOptions"
+                                            @bind-Value="_pmChecklistEditForm.ReportType1"
+                                            TextSelector="@(option => option)"
+                                            ValueSelector="@(option => option)"
+                                            ValidationMessageMode="ValidationMessageMode.Regular"
+                                            Nullable="true"
+                                            NullText="-select report type-"
+                                            NullDataText="Loading report types..." />
+                                    </div>
+
+                                </div>
+
+                                <div class="pm-report-item">
+
+                                    <div class="pm-report-number">
+                                        2
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <HxSelect TItem="string"
+                                            TValue="string"
+                                            Label="Secondary Report"
+                                            Data="_pmChecklistEditForm.ReportTypePmOptions"
+                                            @bind-Value="_pmChecklistEditForm.ReportType2"
+                                            TextSelector="@(option => option)"
+                                            ValueSelector="@(option => option)"
+                                            ValidationMessageMode="ValidationMessageMode.Regular"
+                                            Nullable="true"
+                                            NullText="-select report type-"
+                                            NullDataText="Loading report types..." />
+                                    </div>
+
+                                </div>
+
+                                <div class="pm-report-item">
+
+                                    <div class="pm-report-number">
+                                        3
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <HxSelect TItem="string"
+                                            TValue="string"
+                                            Label="Additional Report"
+                                            Data="_pmChecklistEditForm.ReportTypePmOptions"
+                                            @bind-Value="_pmChecklistEditForm.ReportType3"
+                                            TextSelector="@(option => option)"
+                                            ValueSelector="@(option => option)"
+                                            ValidationMessageMode="ValidationMessageMode.Regular"
+                                            Nullable="true"
+                                            NullText="-select report type-"
+                                            NullDataText="Loading report types..." />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="pm-form-card">
+                            <div class="pm-form-header">
+                                <div>
+                                    <div class="pm-form-title">
+                                        Additional Info
+                                    </div>
+
+                                    <div class="pm-form-subtitle">
+                                        Add additional info for additional information
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pm-mini-card">
+                                <HxInputTextArea Label="Additional Information"
+                                    Placeholder="(Optional)"
+                                    ValidationMessageMode="ValidationMessageMode.Regular"
+                                    @bind-Value="_pmChecklistEditForm.AdditionalInfo" /> 
+                            </div>
+                        </div>
+
+                    </div>
+
+                </EditForm>
+            }
+            else
+            {
+                if (_selectedPmChecklist is not null)
+                {
+                    <div class="d-flex flex-column gap-3">
+
+                        <div class="border rounded-3 p-3">
+                            <div class="d-flex justify-content-between align-items-start">
+
+                                <div>
+                                    <div class="text-secondary small">
+                                        Step
+                                    </div>
+
+                                    <div class="fw-semibold fs-5">
+                                        @_selectedPmChecklist.Step
+                                    </div>
+                                </div>
+
+                                <span class="badge @GetStatusBadgeClass(_selectedPmChecklist.IsDeleted)">
+                                    @GetStatusFormatted(_selectedPmChecklist.IsDeleted)
+                                </span>
+
+                            </div>
+                        </div>
+
+                        <div class="border rounded-3 p-3">
+
+                            <div class="text-secondary small mb-2">
+                                Scope Section
+                            </div>
+
+                            <div class="fw-semibold">
+                                @_selectedPmChecklist.ScopeSection
+                            </div>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+
+                                    <div class="text-secondary small mb-2">
+                                        Maintenance Cycle
+                                    </div>
+
+                                    <div class="fw-semibold">
+                                        @GetMaintenanceCycleFormatted(
+                                            _selectedPmChecklist.MaintenanceCycle)
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+
+                                    <div class="text-secondary small mb-2">
+                                        Maintenance Scopes
+                                    </div>
+
+                                    <div class="fw-semibold">
+                                        @_selectedPmChecklist.GetMaintenanceScopes()
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+
+                                    <div class="text-secondary small mb-2">
+                                        Display Order
+                                    </div>
+
+                                    <div class="fw-semibold">
+                                        @_selectedPmChecklist.DisplayOrder
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+
+                                    <div class="text-secondary small mb-2">
+                                        Step Reference
+                                    </div>
+
+                                    <div class="fw-semibold">
+                                        @(_selectedPmChecklist.StepReferenceName ?? "-")
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="border rounded-3 p-3">
+
+                            <div class="text-secondary small mb-3">
+                                Report Types
+                            </div>
+
+                            <div class="d-flex flex-column gap-2">
+
+                                @{
+                                    List<string?> reportTypes =
+                                    [
+                                        _selectedPmChecklist.ReportType1,
+                                        _selectedPmChecklist.ReportType2,
+                                        _selectedPmChecklist.ReportType3
+                                    ];
+                                }
+
+                                @foreach ((string? report, int index) in reportTypes
+                                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                                    .Select((value, index) => (value, index)))
+                                {
+                                    <div class="border rounded-2 px-3 py-2 d-flex align-items-center">
+
+                                        <div class="me-3 fw-bold text-secondary">
+                                            @(index + 1).
+                                        </div>
+
+                                        <div>
+                                            @report
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <div class="border rounded-3 p-3 h-100">
+
+                            <div class="text-secondary small mb-2">
+                                Additional Information
+                            </div>
+
+                            <div class="fw-semibold">
+                                @(_selectedPmChecklist.AdditionalInfo ?? "-")
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+            }
+
+        </BodyTemplate>
+        <FooterTemplate>
+            <div class="d-flex w-100 justify-content-between mt-2">
+                <div class="kv-right">
+                    <span>Step ID: @_selectedPmChecklist?.Id</span>
+
+                    <button class="copy-btn" @onclick="CopyAuditIdAsync" title="Copy">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+
+                    @if(_copyLabelStatus)
+                    {
+                        <div class="copy-status">
+                            Copied!
+                        </div>
+                    }
+                </div>
+
+                @if(_editFormView)
+                {
+                    <div class="d-flex gap-2">
+                        <HxButton Text="Cancel"
+                            Color="ThemeColor.Secondary"
+                            OnClick="ToggleEditForm"/>
+
+                        <HxButton Text="Confirm"
+                            Icon="BootstrapIcon.Check2Square"
+                            Color="ThemeColor.Success"
+                            OnClick="SubmitEditPmAsync"/>
+                    </div>
+                }
+                else
+                {
+                    <RequireAuth Policy="@RbacPolicy.CanManagePmChecklist" Redirect=false>
+                        <HxButton Text="Edit"
+                            Icon="BootstrapIcon.PencilSquare"
+                            Color="ThemeColor.Warning"
+                            OnClick="ToggleEditForm"/>
+                    </RequireAuth>
+                }
+            </div>
+        </FooterTemplate>
+    </HxModal>
+
+
+
+    <HxModal Title="Filter"
+        @ref="_modalFilter"
+        Size="ModalSize.Regular"
+        Animated="true"
+        Centered="true">
+        <BodyTemplate>
+            @* <HxInputText Label="Filter by scope section"
+                Value="@_filterForm.ScopeSection"
+                ValueChanged="OnFilterScopeSectionChangedAsync"
+                ValueExpression="() => _filterForm.ScopeSection"
+                CssClass="mb-2"/> *@
+
+            <HxSelect TItem="string"
+                TValue="string"
+                Label="Filter by scope section"
+                Data="_scopeSectionOptions"
+                Value="@_filterForm.ScopeSection"
+                ValueChanged="OnFilterScopeSectionChangedAsync"
+                ValueExpression="() => _filterForm.ScopeSection"
+                TextSelector="@(option => option)"
+                ValueSelector="@(option => option)"
+                Nullable="true"
+                NullText="-select scope section-"
+                NullDataText="Loading scope section..."
+                CssClass="mb-2" />
+
+            <HxInputNumber TValue="int?"
+                Label="Filter by maintenance cycle (month)"
+                Decimals="0"
+                Value="@_filterForm.MaintenanceCycle"
+                ValueChanged="async value => await OnFilterMaintenanceCycleChangedAsync((int?)value)"
+                ValueExpression="() => _filterForm.MaintenanceCycle"
+                CssClass="mb-2" />
+
+            <HxRadioButtonList Label="Delete Status"
+                TItem="IsDeletedOption"
+                TValue="IsDeletedOption"
+                Data="@_filterForm.StatusOptions"
+                Value="_filterForm.IsDeleted"
+                ValueExpression="() => _filterForm.IsDeleted"
+                ValueChanged="OnFilterIsDeletedChangedAsync"
+                ItemTextSelector="@(employee => employee.ToString())"
+                ItemValueSelector="@(employee => employee)"
+                RenderMode="RadioButtonListRenderMode.ButtonGroup"
+                Outline="true"
+                Inline="true"
+                AutoSort="false"
+                Color="ThemeColor.Primary"
+                CssClass="mb-2"/>
+
+        </BodyTemplate>
+        <FooterTemplate>
+            <HxButton Text="Reset Filter"
+                Color="ThemeColor.Danger"
+                OnClick="ResetFilterAsync"/>
+        </FooterTemplate>
+    </HxModal>
+
+
+}
+
+@code{
+    private HxModal? _modalFilter;
+    private HxModal? _modalDetail;
+    private HxModal? _modalConfirmation;
+
+    private bool _editFormView = false;
+    private bool _createFormView = false;
+    private bool _reorderView = false;
+    private bool _copyLabelStatus = false;
+    private bool _isConsent = false;
+
+    private async Task ShowModalFilterAsync()
+    {
+        if (_modalFilter is not null)
+            await _modalFilter.ShowAsync();
+    }
+
+    private string GetMaintenanceCycleFormatted(int cycle)
+        => $"{cycle} Month{(cycle > 1 ? "s" : "")}";
+
+    private string GetStatusFormatted(bool isDeleted)
+        => isDeleted switch
+        {
+            true => "Deleted",
+            false => "Active"
+        };
+
+    private string? GetRowCssClass(PmChecklistDto item)
+        => item.IsDeleted
+            ? "table-danger"
+            : null;
+
+    private string GetStatusBadgeClass(bool isDeleted)
+        => isDeleted
+            ? "bg-danger"
+            : "bg-success";
+
+    private async Task OpenDetailModalAsync(PmChecklistDto value)
+    {
+        _editFormView = false;
+        _selectedPmChecklist = value;
+
+        if (_modalDetail is not null)
+        {
+            await _modalDetail.ShowAsync();
+        }
+    }
+
+    private async Task CopyAuditIdAsync()
+    {
+        _copyLabelStatus = true;
+        StateHasChanged();
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _selectedPmChecklist?.Id.ToString());
+
+        await Task.Delay(1500);
+        _copyLabelStatus = false;
+        StateHasChanged();
+    }
+
+    private void ToggleEditForm()
+    {
+        _editFormView = !_editFormView;
+
+        if (_editFormView && _selectedPmChecklist is not null)
+        {
+            _pmChecklistEditForm.SetValues(_selectedPmChecklist);
+            _editContextEditPm = new EditContext(_pmChecklistEditForm);
+        }
+    }
+
+    private void ToggleCreateForm()
+    {
+        _createFormView = !_createFormView;
+        _isConsent = false;
+    }
+
+    private Task HandleModalHiddenAsync()
+    {
+        StateHasChanged();
+
+        _selectedPmChecklist = default!;
+        _editFormView = false;
+        _copyLabelStatus = false;
+        _editContextEditPm = null;
+        _pmChecklistEditForm = new();
+
+        return Task.CompletedTask;
+    }
+
+    private Task ToggleReorderView()
+    {
+        _reorderView = !_reorderView;
+
+        return Task.CompletedTask;
+    }
+
+    private async Task ShowModalConfirmation()
+    {
+        if(_modalConfirmation is not null)
+            await _modalConfirmation.ShowAsync();
+    }
+
+    private string GetAdditionalInfoStyle(string? value)
+        => value is null
+            ? "no-additional"
+            : "with-additional"; 
+}

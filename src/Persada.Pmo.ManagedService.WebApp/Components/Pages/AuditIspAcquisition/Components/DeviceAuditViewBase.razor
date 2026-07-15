@@ -1,0 +1,16 @@
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+
+@code
+{
+    [Inject] IConfiguration Configuration { get; set; } = default!;
+
+    protected string GetPhotoUrl(string? filename)
+    {
+        string hostname = Configuration["S3:IspAcquisition:Endpoint"]!;
+        string bucket = Configuration["ASPNETCORE_ENVIRONMENT"] == "Production"
+            ? Configuration["S3:IspAcquisition:Bucket"]!
+            : Configuration["S3:IspAcquisition:BucketProdDebug"]!;
+
+        return $"https://{hostname}/{bucket}/{filename}";
+    }
+}

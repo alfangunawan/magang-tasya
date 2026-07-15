@@ -1,0 +1,319 @@
+@using Persada.Pmo.ManagedService.Core.Models.Dtos
+@using Persada.Pmo.ManagedService.Core.Models.Entities
+@rendermode InteractiveServer
+
+<h3 class="mb-0">Create Task</h3>
+<div style="color: #bbbbbb; margin-bottom: 15px;">Create audit isp acquisition task</div>
+
+<div class="form-card">
+    <h5 class="mb-3 d-flex gap-2">
+        <i class="bi bi-geo-alt"></i>
+        Audit Area
+    </h5>
+    <div class="form-layout" style="margin-bottom: 1.3rem;">
+        <div class="left">
+            <HxSearchBox DataProvider="IspAcquisitionsProviderResults"
+                Label="ISP"
+                TItem="IspAcquisition"
+                ItemTitleSelector="isp => isp.IspName"
+                ItemSubtitleSelector="isp => isp.ContactAddress"
+                ItemIconSelector="isp => GetIcon()"
+                Placeholder="Search ISP"
+                MinimumLength="0"
+                OnItemSelected="OnIspAcquisitionSelectedAsync">
+                <NotFoundTemplate>
+                    <div class="small py-2 px-3 text-muted">No ISP found...</div>
+                </NotFoundTemplate>
+            </HxSearchBox>
+
+            <HxSearchBox DataProvider="IspAreasProviderResults"
+                Label="Area"
+                TItem="IspAcquisitionArea"
+                ItemTitleSelector="area => area.Name"
+                Placeholder="Search area"
+                MinimumLength="0"
+                Enabled="HasSelectedIsp()"
+                OnItemSelected="OnIspAreaSelectedAsync">
+                <NotFoundTemplate>
+                    <div class="small py-2 px-3 text-muted">No Area found...</div>
+                </NotFoundTemplate>
+            </HxSearchBox>
+        </div>
+
+        <div class="right">
+            <div class="review-search-group">
+                <div class="label">ISP Name</div>
+                <div class="review-group">
+                    <i class="bi bi-building"></i>
+                    @if(_selectedIspAcquisition is not null)
+                    {
+                        <div class="review">
+                            <div class="review-value">@_selectedIspAcquisition?.IspName</div>
+                            <div class="review-desc">@_selectedIspAcquisition?.ContactAddress</div>
+                        </div>
+                    }else{
+                        <div class="review">
+                            <div class="review-value">-</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="review-search-group">
+                <div class="label">Area Name</div>
+                <div class="review-group">
+                    <i class="bi bi-geo-alt"></i>
+                    @if(_selectedIspArea is not null)
+                    {
+                        <div class="review">
+                            <div class="review-value">@_selectedIspArea?.Name</div>
+                            <div class="review-desc">@_selectedIspArea?.GetCoordinate()</div>
+                        </div>
+                    }else{
+                        <div class="review">
+                            <div class="review-value">-</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br>
+
+    <EditForm EditContext="@_editContext">
+        <DataAnnotationsValidator />
+
+        <div class="form-layout">
+            <div class="task-form">
+                <h5 class="mb-3 d-flex gap-2">
+                    <i class="bi bi-list-task"></i>
+                    Task Details
+                </h5>
+
+                <div class="form-layout">
+                    <HxSelect TItem="string" Enabled="HasSelectedArea()"
+                        TValue="string"
+                        Label="Task Type"
+                        Data="_taskTypeOptions"
+                        AutoSort="false"
+                        @bind-Value="_createAuditTaskForm.TaskType"
+                        TextSelector="@(taskType => taskType)"
+                        ValueSelector="@(taskType => taskType)"
+                        NullText="-select task type-" />
+
+                    <HxSelect TItem="string" Enabled="HasSelectedArea()"
+                        TValue="string"
+                        Label="Task Priority*"
+                        Data="_taskPriorityOptions"
+                        AutoSort="false"
+                        @bind-Value="_createAuditTaskForm.Priority"
+                        TextSelector="@(taskPriority => taskPriority)"
+                        ValueSelector="@(taskPriority => taskPriority)"
+                        ValidationMessageMode="ValidationMessageMode.None"
+                        NullText="" />
+                </div>
+
+                <div class="form-layout">
+                    <HxInputText Enabled="HasSelectedArea()"
+                        Label="Title*"
+                        ValidationMessageMode="ValidationMessageMode.None"
+                        @bind-Value="_createAuditTaskForm.Title" />
+
+                    <HxInputDate Enabled="HasSelectedArea()"
+                        Label="Due Date"
+                        @bind-Value="_createAuditTaskForm.DueDate"
+                        CalendarDateCustomizationProvider="GetDueDateConstraint" />
+                </div>
+
+                <HxInputTextArea Enabled="HasSelectedArea()"
+                    Label="Description*"
+                    ValidationMessageMode="ValidationMessageMode.None"
+                    @bind-Value="_createAuditTaskForm.Description" />
+
+                <HxInputTextArea Enabled="HasSelectedArea()"
+                    Label="Special Instruction"
+                    @bind-Value="_createAuditTaskForm.SpecialInstructions" />
+            </div>
+
+            <div class="right-form">
+                <div class="assign-to-form">
+                    <h5 class="mb-3 d-flex gap-2">
+                        <i class="bi bi-people"></i>
+                        Assign To
+                    </h5>
+
+                    <HxSearchBox DataProvider="AuditorProviderResults"
+                        Enabled="HasSelectedArea()"
+                        Label="Field Auditor"
+                        TItem="UserDto"
+                        MinimumLength="0"
+                        ItemTitleSelector="auditor => auditor.FullName"
+                        ItemSubtitleSelector="auditor => auditor.Role"
+                        ItemIconSelector="auditor => BootstrapIcon.Person"
+                        Placeholder="Search auditor"
+                        OnItemSelected="OnAuditorSelectedAsync">
+                        <NotFoundTemplate>
+                            <div class="small py-2 px-3 text-muted">No found...</div>
+                        </NotFoundTemplate>
+                    </HxSearchBox>
+
+                    <HxValidationMessage For="() => _createAuditTaskForm.NumberOfAssignedTo" />
+
+                    @* here *@
+                    <div class="assigned-list">
+                        @foreach (var auditor in _createAuditTaskForm.AssignedTo)
+                        {
+                            <div class="assigned-user">
+                                <div class="assigned-user-info">
+                                    <i class="bi bi-person-circle"></i>
+                                    <div class="assign-to-value">@auditor.Value</div>
+                                </div>
+
+                                <HxButton Icon="BootstrapIcon.Trash"
+                                    Size="ButtonSize.Small"
+                                    Color="ThemeColor.Danger"
+                                    Enabled="HasSelectedArea()"
+                                    OnClick="@(() => _createAuditTaskForm.RemoveAssignedTo(auditor.Key))" />
+                            </div>
+                        }
+                    </div>
+
+                    <HxValidationMessage For="() => _createAuditTaskForm.IspAcquisitionAreaId" />
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <HxButton
+                        Text="Create"
+                        Color="ThemeColor.Primary"
+                        OnValidClick="@ShowModalConfirmation" />
+                </div>
+            </div>
+        </div>
+
+
+    </EditForm>
+</div>
+
+<br>
+
+<HxModal Title="Confirmation"
+    @ref="_modalConfirmation"
+    Centered="true"
+    Animated="true"
+    Size="ModalSize.Large">
+    <BodyTemplate>
+        <div class="confirmation-layout">
+
+            <div class="confirmation-header">
+                <i class="bi bi-check2-circle"></i>
+                <div>
+                    Please confirm the audit task before creating it.
+                </div>
+            </div>
+
+            <div class="confirmation-grid">
+
+                <div class="confirmation-card">
+                    <div class="confirmation-title">
+                        <i class="bi bi-building"></i>
+                        ISP
+                    </div>
+
+                    <div class="confirmation-value">
+                        @(_selectedIspAcquisition?.IspName ?? "-")
+                    </div>
+
+                    <div class="confirmation-desc">
+                        @_selectedIspAcquisition?.ContactAddress
+                    </div>
+                </div>
+
+                <!-- Area -->
+                <div class="confirmation-card">
+                    <div class="confirmation-title">
+                        <i class="bi bi-geo-alt"></i>
+                        Area
+                    </div>
+
+                    <div class="confirmation-value">
+                        @(_selectedIspArea?.Name ?? "-")
+                    </div>
+
+                    <div class="confirmation-desc">
+                        @_selectedIspArea?.GetCoordinate()
+                    </div>
+                </div>
+
+                <div class="confirmation-card">
+                    <div class="confirmation-title">
+                        <i class="bi bi-list-task"></i>
+                        Task Details
+                    </div>
+
+                    <div class="confirmation-row">
+                        <span>Type</span>
+                        <span>@_createAuditTaskForm.TaskType</span>
+                    </div>
+
+                    <div class="confirmation-row">
+                        <span>Priority</span>
+                        <span>@_createAuditTaskForm.Priority</span>
+                    </div>
+
+                    <div class="confirmation-row">
+                        <span>Due Date</span>
+                        <span>@_createAuditTaskForm.DueDate.ToString("dd MMM yyyy")</span>
+                    </div>
+                </div>
+
+                <div class="confirmation-card">
+                    <div class="confirmation-title">
+                        <i class="bi bi-people"></i>
+                        Assigned Auditor
+                    </div>
+
+                    <div class="confirmation-assigned">
+                        @foreach (var auditor in _createAuditTaskForm.AssignedTo)
+                        {
+                            <div class="confirmation-user">
+                                <i class="bi bi-person-circle"></i>
+                                <span>@auditor.Value</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="confirmation-actions">
+                <HxButton Text="Create Task"
+                    Color="ThemeColor.Primary"
+                    OnClick="@CreateAuditTaskAsync" />
+            </div>
+
+        </div>
+    </BodyTemplate>
+</HxModal>
+
+@code {
+    private HxModal? _modalConfirmation;
+    private IconBase GetIcon()
+	{
+		return BootstrapIcon.Building;
+	}
+
+    private bool HasSelectedIsp()
+        => _selectedIspAcquisition is not null;
+
+    private bool HasSelectedArea()
+        => _selectedIspArea is not null;
+
+    private async Task ShowModalConfirmation()
+    {
+        if(_modalConfirmation is null)
+            return;
+
+        await _modalConfirmation.ShowAsync();
+    }
+}
